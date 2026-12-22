@@ -48,6 +48,26 @@ export const guideDraft = z.object({
   })),
 });
 export type GuideDraft = z.infer<typeof guideDraft>;
+
+type RawStage = { title?: unknown; onlyIf?: unknown; handsOnMinutes?: unknown };
+const rawStages = (draft: unknown, audience: Audience): RawStage[] => {
+  const stages = (draft as { routes?: Record<string, { stages?: unknown } | undefined> } | null)?.routes?.[audience]?.stages;
+  return Array.isArray(stages) ? stages.filter((s) => typeof s === "object" && s !== null) : [];
+};
+/**
+ * A model often leaves out a field that it would have set to null. This puts null back. If the same step had a value in
+ * the draft before, that value is kept, so that a repair cannot turn a step for some apps into a step for every app.
+ */
+export function fillOmitted(draft: unknown, before?: unknown): unknown {
+  const filled = structuredClone(draft);
+  for (const audience of AUDIENCES) {
+    const old = new Map(rawStages(before, audience).map((s) => [s.title, s]));
+    for (const stage of rawStages(filled, audience)) {
+      for (const field of ["onlyIf", "handsOnMinutes"] as const) if (stage[field] === undefined) stage[field] = old.get(stage.title)?.[field] ?? null;
+    }
+  }
+  return filled;
+}
 type DraftRoute = GuideDraft["routes"][Audience];
 export type Route = Omit<DraftRoute, "connectsThrough" | "stages"> & {
   /** Guides made before 22 December 2026 have no onlyIf. */

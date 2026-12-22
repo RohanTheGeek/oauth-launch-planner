@@ -252,3 +252,21 @@ test("goes on without the earlier thinking when the service rejects its signatur
   assert.deepEqual(requests[2]!.messages[2], requests[1]!.messages[2]);
   await assert.rejects(attempt(2), /signature/);
 });
+test("a repair that leaves out empty fields is accepted, and keeps a condition the first draft had", async () => {
+  const first = structuredClone(bad);
+  first.routes.anyone.stages[0]!.onlyIf = "you read mail";
+  const second = structuredClone(good) as any;
+  for (const route of Object.values(second.routes) as any[]) for (const s of route.stages) { delete s.onlyIf; delete s.handsOnMinutes; }
+  const r = await run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", first)]), reply("tool_use", [call("c", "submit_guide", second)])]).result;
+  assert.equal(r.stoppedEarly, undefined);
+  assert.equal(r.claims.length, 2);
+  assert.equal(r.routes.anyone.stages[0]!.onlyIf, "you read mail");
+  assert.equal(r.routes.my_team.stages[0]!.onlyIf, null);
+});
+test("a guide in the wrong shape can be sent again without using up the repair, but not forever", async () => {
+  const broken = { app: "Acme" };
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), ...[broken, bad, broken, good].map((d, i) => reply("tool_use", [call(`s${i}`, "submit_guide", d)]))]);
+  assert.equal((await result).claims.length, 2);
+  assert.equal(requests.length, 5);
+  await assert.rejects(run([1, 2, 3].map((i) => reply("tool_use", [call(`s${i}`, "submit_guide", broken)]))).result, /right shape/);
+});

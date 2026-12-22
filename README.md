@@ -1,5 +1,7 @@
 # OAuth launch planner
 
+**Live site: https://oauth-launch-planner-theta.vercel.app**
+
 What does it take to get an OAuth app approved? The answer depends on who needs to connect. Pick an app and an audience (your team, a few customers, or anyone) and get a plan: each step, who does it, where you wait, what to submit, and what the provider does not say.
 
 If the app is not in the library, an agent researches it live from the provider's own pages.
@@ -27,7 +29,7 @@ The library works without a key. On a hosted site, live research also needs priv
 1. One Claude agent searches the web and opens the provider's pages.
 2. It writes a draft made of claims. Each claim has an exact quote and a link.
 3. Code checks that every quote is on a page opened in this run, and that a claim adds no number of its own. Numbers in the summary, headlines and steps must be in a quote too.
-4. A second model, which cannot see the first one's reasoning, reads the text around each quote and drops claims that misread it.
+4. A second reader, a fresh conversation that cannot see the first one's reasoning, reads the text around each quote and drops claims that misread it.
 5. Failed claims go back to the agent once. Anything that still fails is removed. An approval verdict that loses its evidence, or rests only on forum posts, becomes "Not confirmed". So does "No approval" when each customer would have to register an app of their own. A summary or headline with an unsupported number is replaced by plain text built from the verdicts.
 6. If not one claim passes, there is no guide. If the repair does not finish or the second check cannot run, the guide says so at the top, and the next person who asks for the app gets a new run.
 
@@ -40,7 +42,8 @@ The progress list shows only things that have happened. Nothing in it is timed o
 - **Difficulty is a fixed rule, not the model's opinion.** It uses the approval verdict, the number of waits and your own estimated time (`lib/outlook.ts`). Steps you can launch without, such as an optional listing, are not counted. Steps that only some apps need, such as a security assessment for reading mail, are shown as an extra on top.
 - **A website can match the library.** An exact name or site opens the guide. Another page or subdomain, such as `developers.notion.com`, offers it before starting a paid run.
 - **Page text is treated as data.** The reader refuses private addresses, and stops when a site refuses it.
-- **Spending is limited.** 3 live runs per visitor and 15 per day by default, and a run has fixed limits on searches, pages and steps. A host such as Vercel stops a request after five minutes, so a long run saves its state and goes on in a new request. The page asks for that, so it has to stay open. A dropped connection or a reply in a broken format is sent again once.
+- **Spending is limited.** By default the limit is 3 live runs per visitor and 15 per day in total. The live site allows 12 per visitor, so that people who share a connection don't block each other. A run has fixed limits on searches, pages and steps. A host such as Vercel stops a request after five minutes, so a long run saves its state and goes on in a new request. The page asks for that, so it has to stay open. A dropped connection or a reply in a broken format is sent again once.
+- **Which model.** The live site researches with Claude Sonnet 5.6 (`RESEARCH_MODEL`), at half the price of Opus 5.6, which is the default in the code. Sonnet also does the second check, so the two readers share a model but not a conversation. In the [test runs](evals/README.md), Sonnet needed more repairs than Opus.
 - **Fallback model.** If a safety filter declines a request, the API retries it on Anthropic's default fallback model. The guide data records which model answered. This works only with Anthropic's own API.
 - **Two ways to reach the models.** With `ANTHROPIC_API_KEY`, Anthropic also runs the web searches. With `KIE_API_KEY`, the same Claude models come from kie.ai, a reseller, and a GPT model on the same key does the searching (`lib/kie.ts`). In both cases a quote counts only if it is on a page that the site opened itself.
 
@@ -57,7 +60,7 @@ Live research runs with the real model and a test of the second check are in [ev
 ## Limits
 
 - Three setups were tried in real accounts. Gmail was blocked before the first setup page. HubSpot was followed up to the access key. For Linear, one private test app was created and connected to its own workspace. Those three guides say what was seen. Nothing was submitted for review.
-- On the hosted site, three runs on 2026-12-22 passed every check: Calendly twice and Pipedrive once. They took 3.5 to 5.6 minutes. The two whose use was logged cost an estimated $0.38 and $0.43 at kie.ai's prices, without the second check, which is not counted. Earlier runs that day failed and led to fixes: Vercel's five-minute limit, a rejected conversation, and a second check that kie.ai answered with errors. The recovery steps for the last two are tested only against a stand-in, because the errors have not come back.
+- On the hosted site, three runs on 2026-12-22 passed every check: Calendly twice and Pipedrive once, all on Opus 5.6. The site was switched to Sonnet afterwards. Its first full run, for Zoom, kept 67 claims in 3.4 minutes for an estimated $0.30, but the repaired guide left out some fields, so the site used the first draft with a warning. That case is now handled and covered by tests, but no hosted run has shown it yet. The Opus runs took 3.5 to 5.6 minutes. The two whose use was logged cost an estimated $0.38 and $0.43 at kie.ai's prices, without the second check, which is not counted. Earlier runs that day failed and led to fixes: Vercel's five-minute limit, a rejected conversation, and a second check that kie.ai answered with errors. The recovery steps for the last two are tested only against a stand-in, because the errors have not come back.
 - Two runs of the same app can reach different verdicts. If a run cannot finish its repair, the site keeps the first draft if it has checked facts, and says so at the top.
 - The summary, headlines and steps are the AI's own words. Code checks the numbers in them, not their meaning. Numbers in names, such as TLS 1.2, are not checked. Number words count only before a unit, as in "two weeks", so a tally such as "two reviews" is not checked.
 - Hands-on times are estimates.

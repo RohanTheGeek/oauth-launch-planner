@@ -48,7 +48,7 @@ These came later the same day, on Claude Opus 5.6 through Claude Code, with the 
 
 ## Which model
 
-Opus 5.6 stays the default. Both of its drafts passed every check the first time, while both Sonnet 5.6 runs after the fixes needed a repair. Two runs each is too few to call this settled. Sonnet costs half as much per token and also gave usable guides, so `RESEARCH_MODEL` can switch to it.
+Opus 5.6 is the default in the code. The live site was switched to Sonnet 5.6 later that day to halve the cost. Both of its drafts passed every check the first time, while both Sonnet 5.6 runs after the fixes needed a repair. Two runs each is too few to call this settled. Sonnet costs half as much per token and also gave usable guides, so `RESEARCH_MODEL` switches to it.
 
 ## Reading the claims by hand
 

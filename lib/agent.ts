@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { guideDraft, verifyGuide, type VerifiedGuide } from "./guide.ts";
+import { fillOmitted, guideDraft, verifyGuide, type GuideDraft, type VerifiedGuide } from "./guide.ts";
 import { checkMeaning, type Judge } from "./meaning.ts";
 import { QUESTION_TEXT } from "./questions.ts";
 import { ReadError, type Page } from "./reader.ts";
@@ -119,7 +119,7 @@ export type RunState = {
   messages: ModelRequest["messages"]; container?: string; reminded: boolean; turns: number;
   servedBy: string[]; events: AgentEvent[]; usage: Usage; work: WorkState;
 };
-type WorkState = { pages: Page[]; readsStarted: number; submissions: number; firstDraft?: FinishedGuide; emptyRefused: boolean };
+type WorkState = { pages: Page[]; readsStarted: number; submissions: number; malformed?: number; submitted?: GuideDraft; firstDraft?: FinishedGuide; emptyRefused: boolean };
 export type Leg = { finished: ResearchResult } | { paused: RunState };
 
 // US dollars per million tokens, from Anthropic's price list on 2026-12-22.
@@ -185,6 +185,7 @@ export const LIMIT_REACHED = "The time or search limit is reached. Submit the gu
 
 // The API applies this limit to each request, not to the whole run.
 const SEARCHES_PER_REQUEST = 4;
+const MAX_MALFORMED = 2;
 
 const searchInput = z.object({ query: z.string() });
 // "direct" keeps each search as its own visible step instead of running inside generated code.
@@ -230,6 +231,8 @@ export function createWorkbench({ readPage, judge, emit, maxPages, from }: {
   const pages: Page[] = from?.pages ?? [];
   let readsStarted = from?.readsStarted ?? 0;
   let submissions = from?.submissions ?? 0;
+  let malformed = from?.malformed ?? 0;
+  let submitted = from?.submitted;
   let firstDraft = from?.firstDraft;
   let emptyRefused = from?.emptyRefused ?? false;
 
@@ -252,12 +255,14 @@ export function createWorkbench({ readPage, judge, emit, maxPages, from }: {
   }
 
   async function runSubmit(input: unknown): Promise<Outcome> {
-    const parsed = guideDraft.safeParse(input);
-    submissions++;
+    const parsed = guideDraft.safeParse(fillOmitted(input, submitted));
     if (!parsed.success) {
-      if (submissions > 1) throw new Error(`The guide did not have the right shape: ${z.prettifyError(parsed.error)}`);
+      // A wrong shape says nothing about the facts, so it does not use up the one repair.
+      if (++malformed > MAX_MALFORMED) throw new Error(`The guide did not have the right shape: ${z.prettifyError(parsed.error)}`);
       return { text: z.prettifyError(parsed.error), isError: true };
     }
+    submissions++;
+    submitted = parsed.data;
     emit({ type: "checking_guide", attempt: submissions });
     let checked = verifyGuide(parsed.data, pages);
     emit({ type: "quotes_checked", accepted: checked.claims.length, rejected: checked.rejected.length });
@@ -287,7 +292,7 @@ export function createWorkbench({ readPage, judge, emit, maxPages, from }: {
   const saved = (): FinishedGuide | undefined => firstDraft && firstDraft.claims.length > 0 ? { ...firstDraft, stoppedEarly: true } : undefined;
   /** The error for a model that stopped by itself. After an empty draft was refused, it had nothing to add, and that is an answer. */
   const stopped = (message: string) => (emptyRefused ? new NothingConfirmed("The model stopped after a draft in which no claim passed") : new Error(message));
-  const state = (): WorkState => ({ pages, readsStarted, submissions, firstDraft, emptyRefused });
+  const state = (): WorkState => ({ pages, readsStarted, submissions, malformed, submitted, firstDraft, emptyRefused });
   return { runRead, runSubmit, saved, stopped, state };
 }
 
