@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import Anthropic from "@anthropic-ai/sdk";
-import { isDropped, isReusable, NothingConfirmed, research, type AgentEvent, type ModelReply, type ModelRequest } from "../lib/agent.ts";
+import { isDropped, isReusable, NothingConfirmed, research, researchLeg, type AgentEvent, type ModelReply, type ModelRequest, type ResearchOptions, type RunState } from "../lib/agent.ts";
 import { makeDraft, official as page } from "./fixtures.ts";
 import { ReadError } from "../lib/reader.ts";
 
@@ -187,4 +187,47 @@ test("runs its own searches when the model service has none, and stops at the li
   assert.deepEqual(lastBlocks(requests[1]!).filter((b) => b.type === "tool_result").map((b) => b.is_error ?? false), [false, true, true]);
   assert.deepEqual(events.filter((e) => e.type === "searching" || e.type === "searched").map((e) => e.type), ["searching", "searching", "searched", "searched"]);
   assert.ok(!("fallbacks" in requests[0]!) && requests[0]!.tools!.every((t) => !("type" in t) || !t.type?.startsWith("web_search")));
+});
+
+test("a run that pauses after every reply ends with the same guide as one that does not", async () => {
+  const script = () => [
+    reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", bad)]), reply("tool_use", [call("c", "submit_guide", good)])];
+  const whole = await run(script()).result;
+
+  const replies = script();
+  const requests: ModelRequest[] = [];
+  let clock = 0;
+  const options: ResearchOptions = {
+    model: "claude-opus-5-6", now: () => clock, pauseAfterMs: 50,
+    send: async (r) => { requests.push(structuredClone(r)); clock += 100; return replies.shift()!; },
+    readPage: async () => page,
+    judge: async (items) => items.map((i) => ({ id: i.id, supported: true, reason: "" })),
+  };
+  let resume: RunState | undefined;
+  for (let legs = 1; ; legs++) {
+    const leg = await researchLeg("Acme", { ...options, resume });
+    if ("paused" in leg) { resume = JSON.parse(JSON.stringify(leg.paused)); clock += 5_000; continue; }
+    assert.equal(legs, 3);
+    assert.deepEqual(leg.finished.claims, whole.claims);
+    assert.deepEqual(leg.finished.events.map((e) => e.type), whole.events.map((e) => e.type));
+    assert.equal(leg.finished.usage.outputTokens, whole.usage.outputTokens);
+    assert.equal(leg.finished.durationMs, 300, "the wait between two requests is not counted");
+    break;
+  }
+  assert.equal(requests[2]!.messages.length, 5);
+});
+test("a run that fails after a pause keeps its checked first draft", async () => {
+  const { result } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", bad)])]);
+  assert.equal((await result).stoppedEarly, true);
+  let clock = 0;
+  const replies = [reply("tool_use", [call("a", "read_page", { url: page.url }), call("b", "submit_guide", bad)])];
+  const options: ResearchOptions = {
+    model: "claude-opus-5-6", now: () => clock, pauseAfterMs: 50, readPage: async () => page,
+    send: async () => { clock += 100; const next = replies.shift(); if (!next) throw new Error("down"); return next; },
+    judge: async (items) => items.map((i) => ({ id: i.id, supported: true, reason: "" })),
+  };
+  const first = await researchLeg("Acme", options);
+  assert.ok("paused" in first);
+  const second = await researchLeg("Acme", { ...options, resume: JSON.parse(JSON.stringify(first.paused)) });
+  assert.ok("finished" in second && second.finished.stoppedEarly && second.finished.claims.length === 1);
 });

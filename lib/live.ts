@@ -2,13 +2,15 @@ import Anthropic from "@anthropic-ai/sdk";
 import { defaultCredentials } from "@anthropic-ai/sdk/lib/credentials/credential-chain";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { MODELS, research, type AgentEvent, type Model, type ResearchResult } from "./agent.ts";
+import { MODELS, researchLeg, type AgentEvent, type Leg, type Model, type ResearchResult, type RunState } from "./agent.ts";
 import type { Judge } from "./meaning.ts";
 import { KIE_PRICES, kieClient, kieSearch } from "./kie.ts";
 import { createReader, firecrawlRenderer } from "./reader.ts";
 import type { Store } from "./store.ts";
 
 const HARD_STOP_MS = 280_000;
+/** Leaves most of the hosting limit for the longest single step, which is thinking about the guide and writing it. */
+const PAUSE_AFTER_MS = 100_000;
 export const JUDGE_MODEL = "claude-sonnet-5-6";
 export const verdicts = z.object({
   verdicts: z.array(z.object({ id: z.string(), reason: z.string().describe("One short sentence"), supported: z.boolean() })),
@@ -74,14 +76,23 @@ export async function whyLiveIsOff(store: Store | null, env: NodeJS.ProcessEnv =
     : "Live research needs a key. Add ANTHROPIC_API_KEY or KIE_API_KEY to .env.local and start the site again. The guides in the library work without it.";
 }
 
-/** One real research run: live search, live pages, live model. */
+/** One real research run in a single go, for places without a time limit such as the terminal. */
 export async function runLiveResearch(app: string, options: { model?: Model; onEvent?: (e: AgentEvent) => void } = {}): Promise<ResearchResult> {
+  const leg = await runLiveLeg(app, { ...options, pauseAfterMs: undefined });
+  if ("paused" in leg) throw new Error("A run without a pause time cannot pause");
+  return leg.finished;
+}
+
+/** A part of a real run: live search, live pages, live model. A host stops a request after five minutes, so a long run goes on in a new one. */
+export async function runLiveLeg(app: string, options: { model?: Model; onEvent?: (e: AgentEvent) => void; resume?: RunState; pauseAfterMs?: number } = {}): Promise<Leg> {
   const kieKey = process.env.KIE_API_KEY;
   const client = kieKey ? kieClient(kieKey) : new Anthropic();
   const signal = AbortSignal.timeout(HARD_STOP_MS);
   const firecrawlKey = process.env.FIRECRAWL_API_KEY;
-  return research(app, {
-    model: options.model ?? chosenModel(),
+  const { resume, pauseAfterMs } = { pauseAfterMs: PAUSE_AFTER_MS, ...options };
+  return researchLeg(app, {
+    model: resume?.model ?? options.model ?? chosenModel(),
+    resume, pauseAfterMs,
     ...(kieKey && { search: kieSearch(kieKey, signal), prices: KIE_PRICES }),
     send: (request, onStream) => {
       const stream = client.beta.messages.stream(request, { signal });

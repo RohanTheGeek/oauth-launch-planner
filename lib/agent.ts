@@ -30,8 +30,7 @@ export type NewEvent = AgentEvent extends infer E ? (E extends AgentEvent ? Omit
 const PASSING = new Set<AgentEvent["type"]>(["model_working", "searching", "opening_page", "writing_guide"]);
 
 /** Stamps each event, keeps the ones that belong in the record, and passes all of them on. */
-export function eventLog(startedAt: number, now: () => number, onEvent?: (event: AgentEvent) => void) {
-  const events: AgentEvent[] = [];
+export function eventLog(startedAt: number, now: () => number, onEvent?: (event: AgentEvent) => void, events: AgentEvent[] = []) {
   const emit = (event: NewEvent) => {
     const full = { atMs: now() - startedAt, ...event } as AgentEvent;
     if (!PASSING.has(full.type)) events.push(full);
@@ -108,7 +107,20 @@ export type ResearchOptions = {
   /** After this long, the model is told to submit what it has. */
   wrapUpMs?: number;
   now?: () => number;
+  /** Between two model replies, a leg that has run this long stops and hands over its state. */
+  pauseAfterMs?: number;
+  /** Continues a run from the state of its last leg. */
+  resume?: RunState;
 };
+
+/** Everything a run needs to go on in another request. It is plain JSON. */
+export type RunState = {
+  app: string; model: Model; elapsedMs: number;
+  messages: ModelRequest["messages"]; container?: string; reminded: boolean; turns: number;
+  servedBy: string[]; events: AgentEvent[]; usage: Usage; work: WorkState;
+};
+type WorkState = { pages: Page[]; readsStarted: number; submissions: number; firstDraft?: FinishedGuide; emptyRefused: boolean };
+export type Leg = { finished: ResearchResult } | { paused: RunState };
 
 // US dollars per million tokens, from Anthropic's price list on 2026-12-22.
 const PRICES = {
@@ -199,14 +211,14 @@ export const isDropped = (error: unknown) =>
   error instanceof Anthropic.AnthropicError && !(error instanceof Anthropic.CredentialsError) && !(error instanceof Anthropic.APIUserAbortError) && !(error instanceof Anthropic.APIError && error.status !== undefined);
 
 /** The two tools the model works with. Pages, limits and the one repair round are tracked here, whichever way the model is called. */
-export function createWorkbench({ readPage, judge, emit, maxPages }: {
-  readPage: ResearchOptions["readPage"]; judge: Judge; emit: (event: NewEvent) => void; maxPages: number;
+export function createWorkbench({ readPage, judge, emit, maxPages, from }: {
+  readPage: ResearchOptions["readPage"]; judge: Judge; emit: (event: NewEvent) => void; maxPages: number; from?: WorkState;
 }) {
-  const pages: Page[] = [];
-  let readsStarted = 0;
-  let submissions = 0;
-  let firstDraft: FinishedGuide | undefined;
-  let emptyRefused = false;
+  const pages: Page[] = from?.pages ?? [];
+  let readsStarted = from?.readsStarted ?? 0;
+  let submissions = from?.submissions ?? 0;
+  let firstDraft = from?.firstDraft;
+  let emptyRefused = from?.emptyRefused ?? false;
 
   async function runRead(input: unknown): Promise<Outcome> {
     const parsed = readPageInput.safeParse(input);
@@ -261,13 +273,23 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
   const saved = (): FinishedGuide | undefined => firstDraft && firstDraft.claims.length > 0 ? { ...firstDraft, stoppedEarly: true } : undefined;
   /** The error for a model that stopped by itself. After an empty draft was refused, it had nothing to add, and that is an answer. */
   const stopped = (message: string) => (emptyRefused ? new NothingConfirmed("The model stopped after a draft in which no claim passed") : new Error(message));
-  return { runRead, runSubmit, saved, stopped };
+  const state = (): WorkState => ({ pages, readsStarted, submissions, firstDraft, emptyRefused });
+  return { runRead, runSubmit, saved, stopped, state };
 }
 
-export async function research(app: string, options: ResearchOptions): Promise<ResearchResult> {
-  const { model, search, prices = PRICES, send, readPage, judge, onEvent, effort = "medium", maxPages = 12, maxSearches = 8, maxTurns = 16, wrapUpMs = 150_000, now = Date.now } = options;
-  const startedAt = now();
-  const { events, emit } = eventLog(startedAt, now, onEvent);
+/** Runs from start to finish in one go. */
+export async function research(app: string, options: Omit<ResearchOptions, "pauseAfterMs" | "resume">): Promise<ResearchResult> {
+  const leg = await researchLeg(app, options);
+  if ("paused" in leg) throw new Error("A run without a pause time cannot pause");
+  return leg.finished;
+}
+
+/** Runs until the guide is finished or, when a pause time is set, until the next request should take over. */
+export async function researchLeg(app: string, options: ResearchOptions): Promise<Leg> {
+  const { resume, pauseAfterMs = Infinity, model, search, prices = PRICES, send, readPage, judge, onEvent, effort = "medium", maxPages = 12, maxSearches = 8, maxTurns = 16, wrapUpMs = 150_000, now = Date.now } = options;
+  const legStartedAt = now();
+  const startedAt = legStartedAt - (resume?.elapsedMs ?? 0);
+  const { events, emit } = eventLog(startedAt, now, onEvent, resume?.events);
   const announced = new Set<string>();
   /** A search is seen twice, in the stream and in the finished reply. It is one event. */
   const announceSearch = (id: string, query: string) => {
@@ -277,24 +299,25 @@ export async function research(app: string, options: ResearchOptions): Promise<R
   };
   const watch = createStreamWatcher(emit, announceSearch);
 
-  const servedBy = new Set<string>();
-  const usage: Usage = { inputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens: 0, searches: 0, estimatedUsd: 0 };
-  const messages: ModelRequest["messages"] = [{ role: "user", content: `Research this app: ${app}` }];
-  let container: string | undefined;
-  let reminded = false;
+  const servedBy = new Set<string>(resume?.servedBy);
+  const usage: Usage = resume?.usage ?? { inputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens: 0, searches: 0, estimatedUsd: 0 };
+  const messages: ModelRequest["messages"] = resume?.messages ?? [{ role: "user", content: `Research this app: ${app}` }];
+  let container = resume?.container;
+  let reminded = resume?.reminded ?? false;
 
-  const { runRead, runSubmit, saved, stopped } = createWorkbench({ readPage, judge, emit, maxPages });
+  const { runRead, runSubmit, saved, stopped, state } = createWorkbench({ readPage, judge, emit, maxPages, from: resume?.work });
   const finish = (guide: FinishedGuide): ResearchResult => ({
     ...guide, model, servedBy: [...servedBy], events, usage, durationMs: now() - startedAt,
   });
 
   try {
-    return finish(await work());
+    const outcome = await work();
+    return "paused" in outcome ? outcome : { finished: finish(outcome) };
   } catch (error) {
     const guide = saved();
     if (!guide) throw error;
     console.error("The run did not finish its repair, so its first draft is used", error);
-    return finish(guide);
+    return { finished: finish(guide) };
   }
 
   /** Sends the same request once more after a dropped connection or a reply that broke the tool's format. Both can succeed the second time. */
@@ -334,8 +357,11 @@ export async function research(app: string, options: ResearchOptions): Promise<R
     }
   }
 
-  async function work(): Promise<FinishedGuide> {
-    for (let turn = 0; turn < maxTurns; turn++) {
+  async function work(): Promise<FinishedGuide | { paused: RunState }> {
+    for (let turn = resume?.turns ?? 0; turn < maxTurns; turn++) {
+      if (now() - legStartedAt > pauseAfterMs) {
+        return { paused: { app, model, elapsedMs: now() - startedAt, messages, container, reminded, turns: turn, servedBy: [...servedBy], events, usage, work: state() } };
+      }
       const reply = await ask({
         model, max_tokens: 32_000, system: SYSTEM, tools: [search ? OWN_SEARCH : HOSTED_SEARCH, ...TOOLS], messages,
         output_config: { effort }, cache_control: { type: "ephemeral" },

@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { BlobError, get, put } from "@vercel/blob";
+import { BlobError, del, get, put } from "@vercel/blob";
+import type { RunState } from "./agent.ts";
 import type { Guide } from "./types.ts";
 
 export type StoredGuide = Guide & { id: string };
@@ -12,6 +13,10 @@ export type Store = {
   findByApp(appKey: string): Promise<string | null>;
   /** Counts a run before it starts, because a run costs money even when it fails. A refused run is not counted. */
   reserve(visitor: string, limits: Limits): Promise<Reservation>;
+  /** Keeps an unfinished run for the next request. */
+  pause(id: string, state: RunState): Promise<void>;
+  /** Hands an unfinished run over once. After that it is gone, so a counted run cannot be repeated for free. */
+  resume(id: string): Promise<RunState | null>;
 };
 
 export type Limits = { perVisitor: number; perDay: number };
@@ -40,6 +45,7 @@ export { appKey } from "./app-key.ts";
 /** For local development. Counters last until the process stops. */
 export function fileStore(dir: string): Store {
   const days = new Map<string, Day>();
+  const paused = new Map<string, RunState>();
   const read = async (name: string) => {
     try { return await readFile(join(dir, name), "utf8"); }
     catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
@@ -61,6 +67,12 @@ export function fileStore(dir: string): Store {
       days.set(today(), day);
       return addRun(day, visitor, limits);
     },
+    async pause(id, state) { paused.set(id, state); },
+    async resume(id) {
+      const state = paused.get(id) ?? null;
+      paused.delete(id);
+      return state;
+    },
   };
 }
 
@@ -70,6 +82,8 @@ export type Files = {
   write(path: string, text: string): Promise<void>;
   /** Writes only if the file is still at this version, or still missing when the version is null. Returns false if someone else was first. */
   writeIf(path: string, text: string, version: string | null): Promise<boolean>;
+  /** Deletes the file if it is still at this version. Returns false if someone else was first. */
+  removeIf(path: string, version: string): Promise<boolean>;
 };
 
 /** Private files in Vercel Blob. */
@@ -88,6 +102,15 @@ export const blobFiles: Files = {
     } catch (error) {
       // Blob has no separate error for a file that already exists, so a changed version is what tells a lost race from a real failure.
       if (error instanceof BlobError && ((await blobFiles.read(path))?.version ?? null) !== version) return false;
+      throw error;
+    }
+  },
+  async removeIf(path, version) {
+    try {
+      await del(path, { ifMatch: version });
+      return true;
+    } catch (error) {
+      if (error instanceof BlobError && (await blobFiles.read(path))?.version !== version) return false;
       throw error;
     }
   },
@@ -122,6 +145,12 @@ export function sharedStore(files: Files): Store {
         await new Promise((resolve) => setTimeout(resolve, Math.random() * 50 * (attempt + 1)));
       }
       throw new Error("Could not count this run, so it was not started");
+    },
+    pause: (id, state) => files.write(`runs/${id}.json`, JSON.stringify(state)),
+    async resume(id) {
+      const path = `runs/${id}.json`;
+      const file = VALID_ID.test(id) ? await files.read(path) : null;
+      return file && await files.removeIf(path, file.version) ? (JSON.parse(file.text) as RunState) : null;
     },
   };
 }

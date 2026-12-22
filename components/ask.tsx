@@ -75,21 +75,27 @@ export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
     setEvents([]);
     setState({ step: "running", app: name });
     try {
-      const response = await fetch("/api/research", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: name }) });
-      if (response.headers.get("content-type")?.includes("application/json")) {
-        const answer = (await response.json()) as { id?: string; message?: string };
-        if (answer.id) return open(answer.id);
-        return setState({ step: "failed", message: answer.message ?? "The research could not start. Try again in a minute." });
-      }
-      if (!response.ok || !response.body) throw new Error(`Unexpected answer ${response.status}`);
-      for await (const line of readLines(response.body)) {
-        if (line.type === "event") setEvents((all) => [...all, line.event]);
-        if (line.type === "error") return setState({ step: "failed", message: line.message });
-        if (line.type === "done") return open(line.id);
+      let next: { app: string } | { resume: string } | null = { app: name };
+      // A long run is spread over several requests, because the host stops each one after five minutes.
+      while (next) {
+        const response: Response = await fetch("/api/research", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(next) });
+        next = null;
+        if (response.headers.get("content-type")?.includes("application/json")) {
+          const answer = (await response.json()) as { id?: string; message?: string };
+          if (answer.id) return open(answer.id);
+          return setState({ step: "failed", message: answer.message ?? "The research could not start. Try again in a minute." });
+        }
+        if (!response.ok || !response.body) throw new Error(`Unexpected answer ${response.status}`);
+        for await (const line of readLines(response.body)) {
+          if (line.type === "event") setEvents((all) => [...all, line.event]);
+          if (line.type === "error") return setState({ step: "failed", message: line.message });
+          if (line.type === "done") return open(line.id);
+          if (line.type === "continue") next = { resume: line.id };
+        }
       }
       throw new Error("The stream ended early");
     } catch {
-      setState({ step: "failed", message: "The connection was lost. The research may still finish. If it does, entering the same app in a few minutes opens the guide." });
+      setState({ step: "failed", message: "The connection was lost before the guide opened. Enter the same app again in a few minutes. If the guide was saved, it opens at once." });
     }
   }
 
@@ -110,7 +116,7 @@ export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
             choices={AUDIENCES.map((a) => ({ key: a, label: AUDIENCE_NAME[a], note: AUDIENCE_NOTE[a] }))} />
         </h1>
         <button ref={button} type="submit" aria-disabled={running}>{running ? "Researching" : "Plan the launch"}</button>
-        <p className="ask-note">Enter a name or a website. {live ? "If the app is not in the library, an agent reads the provider’s public pages now, which can take up to five minutes. It does not sign in anywhere or register an app for you." : "Live research is off here, so only the apps below have a guide."}</p>
+        <p className="ask-note">Enter a name or a website. {live ? "If the app is not in the library, an agent reads the provider’s public pages now, which usually takes three to six minutes. It does not sign in anywhere or register an app for you." : "Live research is off here, so only the apps below have a guide."}</p>
       </form>
       {state.step === "offer" && (
         <div className="log" role="status">

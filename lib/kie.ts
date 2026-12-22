@@ -8,7 +8,7 @@ import type { Prices, Search } from "./agent.ts";
  */
 const KIE = "https://api.kie.ai";
 const SEARCH_MODEL = "gpt-6-1-terra";
-const SEARCH_TIMEOUT_MS = 45_000;
+const SEARCH_TIMEOUT_MS = 25_000;
 const USD_PER_CREDIT = 0.005;
 
 /** US dollars per million tokens, from kie.ai's price list on 2026-12-22. */

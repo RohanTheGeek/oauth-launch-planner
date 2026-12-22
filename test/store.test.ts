@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { RunState } from "../lib/agent.ts";
 import { guideKeys } from "../lib/app-key.ts";
 import { appKey, fileStore, newGuideId, sharedStore, type Files, type StoredGuide } from "../lib/store.ts";
 
@@ -22,6 +23,7 @@ function memoryFiles() {
       set(path, text);
       return true;
     },
+    async removeIf(path, version) { await pause(); return files.get(path)?.version === version && files.delete(path); },
   };
   return { api, writes: () => writes };
 }
@@ -108,4 +110,12 @@ test("a refused run writes nothing, so repeated requests cannot use up the stora
   for (let i = 0; i < 5; i++) results.push(await s.reserve("a", limits));
   assert.deepEqual(results, ["ok", "ok", "visitor_limit", "visitor_limit", "visitor_limit"]);
   assert.equal(writes(), 2);
+});
+test("an unfinished run is handed over once, even to two requests at the same moment", async () => {
+  const s = sharedStore(memoryFiles().api);
+  await s.pause("abc123defg", { app: "Acme" } as RunState);
+  const taken = await Promise.all([s.resume("abc123defg"), s.resume("abc123defg")]);
+  assert.deepEqual(taken.map((r) => r?.app).sort(), ["Acme", undefined]);
+  assert.equal(await s.resume("abc123defg"), null);
+  assert.equal(await s.resume("../days/x"), null);
 });

@@ -40,7 +40,7 @@ The progress list shows only things that have happened. Nothing in it is timed o
 - **Difficulty is a fixed rule, not the model's opinion.** It uses the approval verdict, the number of waits and your own estimated time (`lib/outlook.ts`). Steps you can launch without, such as an optional listing, are not counted. Steps that only some apps need, such as a security assessment for reading mail, are shown as an extra on top.
 - **A website can match the library.** An exact name or site opens the guide. Another page or subdomain, such as `developers.notion.com`, offers it before starting a paid run.
 - **Page text is treated as data.** The reader refuses private addresses, and stops when a site refuses it.
-- **Spending is limited.** 3 live runs per visitor and 15 per day by default, and each run stops within 5 minutes. A dropped connection or a reply in a broken format is sent again once.
+- **Spending is limited.** 3 live runs per visitor and 15 per day by default, and a run has fixed limits on searches, pages and steps. A host such as Vercel stops a request after five minutes, so a long run saves its state and goes on in a new request. The page asks for that, so it has to stay open. A dropped connection or a reply in a broken format is sent again once.
 - **Fallback model.** If a safety filter declines a request, the API retries it on Anthropic's default fallback model. The guide data records which model answered. This works only with Anthropic's own API.
 - **Two ways to reach the models.** With `ANTHROPIC_API_KEY`, Anthropic also runs the web searches. With `KIE_API_KEY`, the same Claude models come from kie.ai, a reseller, and a GPT model on the same key does the searching (`lib/kie.ts`). In both cases a quote counts only if it is on a page that the site opened itself.
 
@@ -57,7 +57,7 @@ Live research runs with the real model and a test of the second check are in [ev
 ## Limits
 
 - Three setups were tried in real accounts. Gmail was blocked before the first setup page. HubSpot was followed up to the access key. For Linear, one private test app was created and connected to its own workspace. Those three guides say what was seen. Nothing was submitted for review.
-- The website has run live research with the real model only through Claude Code on a developer's own computer. It has never run with an API key, so its cost is not measured.
+- The website has run live research with the real model only through Claude Code on a developer's own computer. The cost of a hosted run is not measured yet.
 - Two runs of the same app can reach different verdicts. Large providers can also pass the five-minute limit. The site then keeps the first draft if it has checked facts, and says so at the top.
 - The summary, headlines and steps are the AI's own words. Code checks the numbers in them, not their meaning. Numbers in names, such as TLS 1.2, are not checked. Number words count only before a unit, as in "two weeks", so a tally such as "two reviews" is not checked.
 - Hands-on times are estimates.
