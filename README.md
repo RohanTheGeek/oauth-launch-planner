@@ -1,6 +1,10 @@
 # OAuth launch planner
 
-**Live site: https://oauth-launch-planner-theta.vercel.app**
+**Try it here: https://oauth-launch-planner-theta.vercel.app**
+
+- **Ready guides** open straight away, and you can open as many as you like. Type Gmail, LinkedIn or Notion.
+- **Live research** starts when you type an app that has no guide yet. It takes about 3 to 6 minutes, and the page has to stay open.
+- Live research runs on my own API key, so it is limited to 12 new apps a day per visitor and 15 a day for the whole site. The count resets at 00:00 UTC. To go past that, run it on your own computer with your own key (see [Run it](#run-it)).
 
 What does it take to get an OAuth app approved? The answer depends on who needs to connect. Pick an app and an audience (your team, a few customers, or anyone) and get a plan: each step, who does it, where you wait, what to submit, and what the provider does not say.
 
