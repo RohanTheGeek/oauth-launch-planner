@@ -7,14 +7,16 @@ import quickbooks from "../guides/quickbooks.json";
 import teamleader from "../guides/teamleader-focus.json";
 import type { Guide } from "./types.ts";
 
-export type LibraryGuide = Guide & { slug: string };
+/** Whether Composio runs a shared OAuth app for this toolkit, read from its toolkit page on 22 December 2026. */
+export type ComposioApp = { managed: boolean; toolkit: string; note?: string };
+export type LibraryGuide = Guide & { slug: string; aliases: string[]; composio: ComposioApp };
 
 export const LIBRARY = [
-  { slug: "gmail", ...gmail },
-  { slug: "hubspot", ...hubspot },
-  { slug: "linear", ...linear },
-  { slug: "linkedin-company-pages", ...linkedinPages },
-  { slug: "notion", ...notion },
-  { slug: "quickbooks", ...quickbooks },
-  { slug: "teamleader-focus", ...teamleader },
+  { slug: "gmail", aliases: ["gmail.com", "mail.google.com", "Google Mail"], composio: { managed: true, toolkit: "gmail" }, ...gmail },
+  { slug: "hubspot", aliases: ["hubspot.com", "app.hubspot.com", "developers.hubspot.com"], composio: { managed: true, toolkit: "hubspot" }, ...hubspot },
+  { slug: "linear", aliases: ["linear.app"], composio: { managed: true, toolkit: "linear" }, ...linear },
+  { slug: "linkedin-company-pages", aliases: ["LinkedIn pages", "LinkedIn Community Management API"], composio: { managed: true, toolkit: "linkedin", note: "By default it asks for a member's profile, email and posting rights. It does not ask for company page permissions, so company pages still need your own app." }, ...linkedinPages },
+  { slug: "notion", aliases: ["notion.so", "notion.com"], composio: { managed: true, toolkit: "notion" }, ...notion },
+  { slug: "quickbooks", aliases: ["QuickBooks", "quickbooks.intuit.com", "quickbooks.com"], composio: { managed: true, toolkit: "quickbooks" }, ...quickbooks },
+  { slug: "teamleader-focus", aliases: ["Teamleader", "teamleader.eu", "focus.teamleader.eu"], composio: { managed: false, toolkit: "teamleader" }, ...teamleader },
 ] as LibraryGuide[];

@@ -5,10 +5,12 @@ import { useState, type FormEvent } from "react";
 import type { StreamLine } from "../app/api/research/route.ts";
 import type { AgentEvent } from "../lib/agent.ts";
 import { describeEvent } from "../lib/events.ts";
+import { findInLibrary } from "../lib/find.ts";
 import { AUDIENCES, type Audience } from "../lib/questions.ts";
 import { AUDIENCE_NAME } from "../lib/words.ts";
 
-type State = { step: "idle" } | { step: "running"; app: string } | { step: "failed"; message: string };
+type Entry = { slug: string; app: string; aliases: string[] };
+type State = { step: "idle" } | { step: "offer"; app: string; near: Entry[] } | { step: "running"; app: string } | { step: "failed"; message: string };
 
 /** Reads a stream of JSON lines as they arrive. */
 async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamLine> {
@@ -24,19 +26,23 @@ async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<Stre
   }
 }
 
-export function Ask({ library }: { library: { slug: string; app: string }[] }) {
+export function Ask({ library }: { library: Entry[] }) {
   const router = useRouter();
   const [app, setApp] = useState("");
   const [audience, setAudience] = useState<Audience>("anyone");
   const [state, setState] = useState<State>({ step: "idle" });
   const [events, setEvents] = useState<AgentEvent[]>([]);
 
-  async function start(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const name = app.trim();
-    const ready = library.find((g) => g.app.toLowerCase() === name.toLowerCase());
-    if (ready) return router.push(`/guides/${ready.slug}?for=${audience}`);
+    const { exact, near } = findInLibrary(name, library);
+    if (exact) return router.push(`/guides/${exact.slug}?for=${audience}`);
+    if (near.length > 0) return setState({ step: "offer", app: name, near });
+    return research(name);
+  }
 
+  async function research(name: string) {
     setEvents([]);
     setState({ step: "running", app: name });
     try {
@@ -62,19 +68,28 @@ export function Ask({ library }: { library: { slug: string; app: string }[] }) {
   const shown = events.filter((e) => e.type !== "model_replied");
   return (
     <section className="ask">
-      <form onSubmit={start}>
+      <form onSubmit={submit}>
         <h1>
           <label htmlFor="app">I want to connect my product to</label>{" "}
-          <input id="app" value={app} onChange={(e) => setApp(e.target.value)} placeholder="Linear" required minLength={2} maxLength={60} autoComplete="off" disabled={running} />{" "}
+          <input id="app" value={app} onChange={(e) => setApp(e.target.value)} placeholder="Linear" required minLength={2} maxLength={100} autoComplete="off" disabled={running} />{" "}
           <label htmlFor="audience">for</label>{" "}
           <select id="audience" value={audience} onChange={(e) => setAudience(e.target.value as Audience)} disabled={running}>
             {AUDIENCES.map((a) => <option key={a} value={a}>{AUDIENCE_NAME[a].toLowerCase()}</option>)}
           </select>
         </h1>
         <button type="submit" disabled={running}>{running ? "Researching" : "Plan the launch"}</button>
-        <p className="ask-note">If the app is not in the library, an agent reads the provider’s pages now. That can take a few minutes.</p>
+        <p className="ask-note">Enter a name or a website. If the app is not in the library, an agent reads the provider’s pages now, which can take up to five minutes.</p>
       </form>
-      {state.step !== "idle" && (
+      {state.step === "offer" && (
+        <div className="log" role="status">
+          <p className="log-title">The library has a guide for part of {state.app}.</p>
+          <div className="actions">
+            {state.near.map((g) => <button key={g.slug} type="button" onClick={() => router.push(`/guides/${g.slug}?for=${audience}`)}>Open {g.app}</button>)}
+            <button type="button" className="quiet" onClick={() => research(state.app)}>Research {state.app} instead</button>
+          </div>
+        </div>
+      )}
+      {(state.step === "running" || state.step === "failed") && (
         <div className="log" aria-live="polite">
           {state.step === "running" && <p className="log-title">Researching {state.app}. Keep this page open.</p>}
           <ol>

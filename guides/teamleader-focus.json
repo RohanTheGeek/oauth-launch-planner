@@ -1,330 +1,784 @@
 {
   "app": "Teamleader Focus",
   "provider": "Teamleader",
-  "summary": "Internal use is self-serve: fill in the basics, save, and use the credentials. A public marketplace listing is reviewed and needs a screen recording and a permanent test user. No review time is published on the pages read.",
-  "checkedAt": "2026-12-22",
+  "summary": "For internal or private use you can register an integration and connect without submitting it for review, but Teamleader's help center says that offering it to other customers means publishing it on the Marketplace, which Teamleader tests and evaluates first. The main obstacle is that review, for which I found no published duration or rejection process, and the pages do not say whether a few pilot accounts could connect to an unpublished integration.",
+  "checkedAt": "2026-12-22T13:30:43.268Z",
   "claims": [
     {
       "id": "c1",
       "question": "create_app",
-      "statement": "Register the integration on the Teamleader Marketplace build page to get its client ID and secret.",
+      "statement": "You register your integration as an OAuth 2 client on the Teamleader Marketplace before starting.",
       "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
-      "quote": "you will need to register your integration (an OAuth 2 client) on our Marketplace",
+      "quote": "Before starting, you will need to register your integration (an OAuth 2 client) on our Marketplace.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:57.070Z"
     },
     {
       "id": "c2",
-      "question": "who_can_create",
-      "statement": "Developers can start with a free trial account and ask support to turn it into a sandbox.",
-      "sourceUrl": "https://support.focus.teamleader.eu/hc/en-150/articles/25693133999633-Getting-started-How-can-I-test-my-API-V2-integration",
-      "quote": "contact our support team to help you convert your free trial account into a sandbox account",
+      "question": "create_app",
+      "statement": "Your integration's client ID and secret are found on the Marketplace build page.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "Replace the values below with your integration's information found on the marketplace build page.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:57.070Z"
     },
     {
       "id": "c3",
-      "question": "redirects_and_secrets",
-      "statement": "Only redirect addresses listed in the integration's settings are accepted.",
-      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
-      "quote": "Only redirect URIs matching one of these whitelisted URIs will be accepted.",
+      "question": "who_can_create",
+      "statement": "The OAuth client ID and secret are filled in automatically when you are logged in to the Build Page.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872770-getting-started-can-i-build-a-custom-integration-with-teamleader-focus",
+      "quote": "You can go ahead and connect to the integration with your oAuth Client ID and secret, which get filled out automatically if you're logged in to the page.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:58.792Z"
     },
     {
       "id": "c4",
-      "question": "scopes",
-      "statement": "You choose every permission when you register the integration.",
+      "question": "redirects_and_secrets",
+      "statement": "Only redirect URIs that match the list configured on your integration's settings page are accepted.",
       "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
-      "quote": "it is required to select all scopes your integration wants access to",
+      "quote": "Only redirect URIs matching one of these whitelisted URIs will be accepted.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:57.070Z"
     },
     {
       "id": "c5",
-      "question": "private_use",
-      "statement": "For internal use, fill in the basics and save. No review step is mentioned.",
-      "sourceUrl": "https://support.focus.teamleader.eu/hc/en-150/articles/25691048319377-Getting-started-Can-I-build-a-custom-integration-with-Teamleader-Focus",
-      "quote": "If the integration is only for internal or private use, it's sufficient to fill in the basics and click save changes",
+      "question": "redirects_and_secrets",
+      "statement": "The client secret must not be shared or embedded in client-side code.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "Note that the client_secret key should not be shared or embedded in client-side code.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:57.070Z"
     },
     {
       "id": "c6",
-      "question": "public_access",
-      "statement": "A public marketplace listing has to meet all requirements and be submitted for review.",
-      "sourceUrl": "https://support.focus.teamleader.eu/hc/en-150/articles/25691048319377-Getting-started-Can-I-build-a-custom-integration-with-Teamleader-Focus",
-      "quote": "make sure you've completed all requirements before you submit for review",
+      "question": "scopes",
+      "statement": "When you register an integration you must select all the scopes it wants to access.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "When you register an integration on our Marketplace, it is required to select all scopes your integration wants access to.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:57.070Z"
     },
     {
       "id": "c7",
-      "question": "review_requirements",
-      "statement": "Teamleader asks for a permanent user in your product's test account.",
-      "sourceUrl": "https://support.focus.teamleader.eu/hc/en-150/articles/25692187820561-Getting-started-How-do-I-publish-my-integration-on-the-Teamleader-Focus-Marketplace",
-      "quote": "Send an invite for a permanent user in the test account of your integration",
+      "question": "scopes",
+      "statement": "The Contacts endpoints require the contacts scope.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/api/contacts",
+      "quote": "Required scopes: contacts",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:28:28.396Z"
     },
     {
       "id": "c8",
-      "question": "review_requirements",
-      "statement": "Teamleader asks for an mp4 recording of how a customer connects the two products.",
-      "sourceUrl": "https://support.focus.teamleader.eu/hc/en-150/articles/25692187820561-Getting-started-How-do-I-publish-my-integration-on-the-Teamleader-Focus-Marketplace",
-      "quote": "Include a screen recording including the steps the customer will need to take to connect the 2 applications (format mp4)",
+      "question": "private_use",
+      "statement": "For internal or private use, it is enough to fill in the basics and save the integration on the Build Page.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872770-getting-started-can-i-build-a-custom-integration-with-teamleader-focus",
+      "quote": "If the integration is only for internal or private use, it's sufficient to fill in the basics and click save changes at the end of the page.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:58.792Z"
     },
     {
       "id": "c9",
-      "question": "review_requirements",
-      "statement": "The listing needs a description in English and another language.",
-      "sourceUrl": "https://support.focus.teamleader.eu/hc/en-150/articles/25692187820561-Getting-started-How-do-I-publish-my-integration-on-the-Teamleader-Focus-Marketplace",
-      "quote": "You've added a clear description in English and one other language of your choice",
+      "question": "private_use",
+      "statement": "After saving a private integration, you can go ahead and connect to it with your OAuth client ID and secret.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872770-getting-started-can-i-build-a-custom-integration-with-teamleader-focus",
+      "quote": "You can go ahead and connect to the integration with your oAuth Client ID and secret",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:58.792Z"
     },
     {
       "id": "c10",
-      "question": "token_lifetime",
-      "statement": "Access tokens usually last 1 hour.",
-      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
-      "quote": "Access tokens expire shortly (usually 1 hour) after they are issued",
+      "question": "private_use",
+      "statement": "You can have a separate test account for building your integration, arranged by contacting Teamleader by email.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872673-getting-started-what-is-api-in-teamleader-focus",
+      "quote": "If you'd like to create your own integration, it's possible to have a separate test account.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:28:13.410Z"
     },
     {
       "id": "c11",
-      "question": "token_lifetime",
-      "statement": "Each refresh token works only once.",
-      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
-      "quote": "refresh tokens can only be used once to get a new access token and refresh token",
+      "question": "public_access",
+      "statement": "To give other customers the chance to use your integration, you publish it via the Teamleader Marketplace.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872673-getting-started-what-is-api-in-teamleader-focus",
+      "quote": "Would you like to give other customers the chance to use your integration? In that case, you publish your integration via our Marketplace.",
       "evidence": "documented",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:28:13.410Z"
+    },
+    {
+      "id": "c12",
+      "question": "public_access",
+      "statement": "After you request publication, Teamleader contacts you to test and evaluate the integration and see if it is fit for publishing.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "Once we've received your request for publication, we’ll get in touch with you to test and evaluate your integration and see if it’s fit for publishing to the larger public.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c13",
+      "question": "review_requirements",
+      "statement": "You submit the integration for review on the Dev Portal.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "On our Dev Portal you can submit your integration for review.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c14",
+      "question": "review_requirements",
+      "statement": "For public Marketplace publication, the integration must be a cloud solution that is easy to access and installs within a couple of clicks.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "You want the integration to be public on the Teamleader Focus Marketplace;\nThe integration is a Cloud solution, which is easy to access and can be installed within a couple of clicks;",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c15",
+      "question": "review_requirements",
+      "statement": "For public Marketplace publication, you need a clear description in English and one other language of your choice.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "You want the integration to be public on the Teamleader Focus Marketplace;\nThe integration is a Cloud solution, which is easy to access and can be installed within a couple of clicks;\nYou've added a clear description in English and one other language of your choice;",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c16",
+      "question": "review_requirements",
+      "statement": "For public Marketplace publication, you need to provide a link to the developer's website.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "You want the integration to be public on the Teamleader Focus Marketplace;\nThe integration is a Cloud solution, which is easy to access and can be installed within a couple of clicks;\nYou've added a clear description in English and one other language of your choice;\nYou've provided a link to the developer's website;",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c17",
+      "question": "review_requirements",
+      "statement": "For public Marketplace publication, you must provide support in the customer's local language.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "You want the integration to be public on the Teamleader Focus Marketplace;\nThe integration is a Cloud solution, which is easy to access and can be installed within a couple of clicks;\nYou've added a clear description in English and one other language of your choice;\nYou've provided a link to the developer's website;\nYou provide support in the local language of the customer;",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c18",
+      "question": "review_requirements",
+      "statement": "For public Marketplace publication, you need a link to a support or contact page where users can get help.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "You want the integration to be public on the Teamleader Focus Marketplace;\nThe integration is a Cloud solution, which is easy to access and can be installed within a couple of clicks;\nYou've added a clear description in English and one other language of your choice;\nYou've provided a link to the developer's website;\nYou provide support in the local language of the customer;\nYou've provided a link to a support or contact page to allow users to reach out to someone when they need help;",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c19",
+      "question": "review_requirements",
+      "statement": "For public Marketplace publication, you need a link to a related support article that helps users find the information they need.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "You want the integration to be public on the Teamleader Focus Marketplace;\nThe integration is a Cloud solution, which is easy to access and can be installed within a couple of clicks;\nYou've added a clear description in English and one other language of your choice;\nYou've provided a link to the developer's website;\nYou provide support in the local language of the customer;\nYou've provided a link to a support or contact page to allow users to reach out to someone when they need help;\nYou've provided a link to a related support article and help users find the information they need.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c20",
+      "question": "review_requirements",
+      "statement": "Before publishing, you are asked to invite a permanent user into your integration's test account so Teamleader support can access the integration.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "Send an invite for a permanent user in the test account of your integration so that our support team can access the integration you implemented;",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c21",
+      "question": "review_requirements",
+      "statement": "Before publishing, you are asked to send an mp4 screen recording of the steps a customer takes to connect the two applications.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "Include a screen recording including the steps the customer will need to take to connect the 2 applications (format mp4)",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c22",
+      "question": "review_requirements",
+      "statement": "Before publishing, you are asked to accept the Teamleader Focus Marketplace Terms.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+      "quote": "Before actually publishing the integration we will also request you to:\nSend an invite for a permanent user in the test account of your integration so that our support team can access the integration you implemented;\nInclude a screen recording including the steps the customer will need to take to connect the 2 applications (format mp4) and send it to [email protected];\nAccept our Teamleader Focus Marketplace Terms.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "id": "c23",
+      "question": "token_lifetime",
+      "statement": "Access tokens expire usually 1 hour after they are issued.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "Access tokens expire shortly (usually 1 hour) after they are issued for security reasons.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:26:57.070Z"
+    },
+    {
+      "id": "c24",
+      "question": "token_lifetime",
+      "statement": "Each refresh token can be used only once to get a new access token and refresh token.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "Note that refresh tokens can only be used once to get a new access token and refresh token.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:26:57.070Z"
+    },
+    {
+      "id": "c25",
+      "question": "token_lifetime",
+      "statement": "Refresh tokens keep working until the user revokes them or uninstalls your integration.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "Refresh tokens will continue functioning until the user revokes them or uninstalls your integration.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:26:57.070Z"
+    },
+    {
+      "id": "c26",
+      "question": "token_lifetime",
+      "statement": "An authorization code can be exchanged only once and expires 10 minutes after it is issued.",
+      "sourceUrl": "https://developer.focus.teamleader.eu/docs/authentication",
+      "quote": "Note that authorization codes can only be exchanged for an access token once and expire 10 minutes after issuance.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:26:57.070Z"
+    },
+    {
+      "id": "c27",
+      "question": "public_access",
+      "statement": "Some types of integrations require admin rights in Teamleader Focus.",
+      "sourceUrl": "https://support.focus.teamleader.eu/en/articles/872584-getting-started-how-do-i-add-an-integration-to-my-teamleader-focus-account",
+      "quote": "Some types of integrations require admin rights in Teamleader Focus in order to access them.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:28:13.026Z"
     }
   ],
   "rejected": [],
   "routes": {
     "my_team": {
       "approval": "none",
-      "headline": "Fill in the basics, save, and connect. The internal route has no review step on the pages read.",
+      "headline": "Register the integration, save the basics and connect your own account; no publication request is needed for internal use.",
       "claimIds": [
-        "c5"
+        "c8",
+        "c9"
       ],
       "stages": [
         {
-          "title": "Get an account to build in",
+          "title": "Sign in to the Marketplace Build page",
           "holder": "you",
-          "detail": "Start a trial, then ask support to convert it so that your work does not expire with it.",
+          "detail": "Log in so the client ID and secret are filled in.",
           "claimIds": [
+            "c3",
             "c2"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 10
         },
         {
-          "title": "Register the integration",
+          "title": "Register the integration and choose scopes",
           "holder": "you",
-          "detail": "Choose the permissions and add your redirect address. Copy the client ID and secret into your secret store.",
+          "detail": "Fill in the basics, add your redirect URIs, select every scope you need and save. Keep the client secret server-side.",
           "claimIds": [
             "c1",
-            "c3",
-            "c4"
+            "c8",
+            "c6",
+            "c4",
+            "c5"
           ],
           "handsOnMinutes": 15
         },
         {
-          "title": "Build the connection",
+          "title": "Build the OAuth flow and token refresh",
           "holder": "agent",
-          "detail": "Write the sign-in flow. Save the new refresh token every time, because the old one stops working.",
+          "detail": "Implement the authorization code flow and save the new refresh token after every refresh.",
           "claimIds": [
-            "c10",
-            "c11"
+            "c23",
+            "c24",
+            "c26"
           ],
-          "handsOnMinutes": 60
+          "handsOnMinutes": 3
+        },
+        {
+          "title": "Authorize your account and test",
+          "holder": "you",
+          "detail": "Log in, approve the integration and make a first API call.",
+          "claimIds": [
+            "c9"
+          ],
+          "handsOnMinutes": 10
         }
       ]
     },
     "few_customers": {
-      "approval": "unknown",
-      "headline": "The pages read cover internal use and public listing, but not sharing an unlisted integration with a few customers. Ask before you promise it.",
-      "claimIds": [],
+      "approval": "needed",
+      "headline": "The only documented way to offer your integration to other customers is Marketplace publication after Teamleader's testing; ask Teamleader whether pilots may connect to an unpublished integration.",
+      "claimIds": [
+        "c11",
+        "c12"
+      ],
       "stages": [
         {
-          "title": "Get an account to build in",
+          "title": "Register the integration and choose scopes",
           "holder": "you",
-          "detail": "Start a trial, then ask support to convert it so that your work does not expire with it.",
-          "claimIds": [
-            "c2"
-          ],
-          "handsOnMinutes": 15
-        },
-        {
-          "title": "Register the integration",
-          "holder": "you",
-          "detail": "Choose the permissions and add your redirect address. Copy the client ID and secret into your secret store.",
+          "detail": "Create it on the Marketplace Build page, add redirect URIs and select all required scopes.",
           "claimIds": [
             "c1",
-            "c3",
-            "c4"
+            "c2",
+            "c4",
+            "c6"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 20
         },
         {
-          "title": "Build the connection",
+          "title": "Build and test the OAuth flow",
           "holder": "agent",
-          "detail": "Write the sign-in flow. Save the new refresh token every time, because the old one stops working.",
+          "detail": "Implement the code flow with single-use refresh tokens and test it against your own account.",
           "claimIds": [
-            "c10",
+            "c8",
+            "c9",
+            "c24"
+          ],
+          "handsOnMinutes": 3
+        },
+        {
+          "title": "Ask Teamleader about unpublished pilot access",
+          "holder": "you",
+          "detail": "Email the publication contact on the help page and ask whether named pilot accounts can connect before publication. Also ask how long review takes.",
+          "claimIds": [
+            "c8",
             "c11"
           ],
-          "handsOnMinutes": 60
-        },
-        {
-          "title": "Ask whether an unlisted integration can be shared",
-          "holder": "you",
-          "detail": "Write to marketplace@teamleader.eu and keep the answer in writing.",
-          "claimIds": [],
           "handsOnMinutes": 10
         },
         {
-          "title": "Wait for the answer",
+          "title": "Prepare the listing and support pages",
+          "holder": "you",
+          "detail": "Write the descriptions in two languages and set up the website, support page and help article links.",
+          "claimIds": [
+            "c15",
+            "c16",
+            "c17",
+            "c18",
+            "c19"
+          ],
+          "handsOnMinutes": 180
+        },
+        {
+          "title": "Submit for review on the Dev Portal",
+          "holder": "you",
+          "detail": "Check every listed requirement, then submit.",
+          "claimIds": [
+            "c13",
+            "c14"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Wait for Teamleader to test and evaluate",
           "holder": "provider",
-          "detail": "Do not schedule customers until you have it.",
-          "claimIds": [],
+          "detail": "Teamleader contacts you to test the integration. I found no published duration.",
+          "claimIds": [
+            "c12"
+          ],
           "handsOnMinutes": null
+        },
+        {
+          "title": "Send test access, recording and accept terms",
+          "holder": "you",
+          "detail": "Invite a permanent user into the test account, send the mp4 recording and accept the Marketplace Terms.",
+          "claimIds": [
+            "c20",
+            "c21",
+            "c22"
+          ],
+          "handsOnMinutes": 45
+        },
+        {
+          "title": "Connect the first pilot customer",
+          "holder": "you",
+          "detail": "Once published, have the customer add the integration; some integration types need admin rights.",
+          "claimIds": [
+            "c11",
+            "c27"
+          ],
+          "handsOnMinutes": 15
         }
       ]
     },
     "anyone": {
       "approval": "needed",
-      "headline": "Teamleader tests and evaluates an integration before it is listed in its marketplace.",
+      "headline": "You must request Marketplace publication and go through Teamleader's testing and evaluation before opening the integration to other customers.",
       "claimIds": [
-        "c6"
+        "c11",
+        "c12"
       ],
       "stages": [
         {
-          "title": "Get an account to build in",
+          "title": "Register the integration and choose scopes",
           "holder": "you",
-          "detail": "Start a trial, then ask support to convert it so that your work does not expire with it.",
-          "claimIds": [
-            "c2"
-          ],
-          "handsOnMinutes": 15
-        },
-        {
-          "title": "Register the integration",
-          "holder": "you",
-          "detail": "Choose the permissions and add your redirect address. Copy the client ID and secret into your secret store.",
+          "detail": "Create it on the Marketplace Build page, add redirect URIs and select all required scopes.",
           "claimIds": [
             "c1",
-            "c3",
-            "c4"
+            "c2",
+            "c4",
+            "c6"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Build and test the OAuth flow",
+          "holder": "agent",
+          "detail": "Implement the code flow, keep the secret server-side and handle single-use refresh tokens.",
+          "claimIds": [
+            "c5",
+            "c23",
+            "c24"
+          ],
+          "handsOnMinutes": 3
+        },
+        {
+          "title": "Prepare the listing and support pages",
+          "holder": "you",
+          "detail": "Write the descriptions in two languages and set up the website, support page, help article and local-language support.",
+          "claimIds": [
+            "c15",
+            "c16",
+            "c17",
+            "c18",
+            "c19"
+          ],
+          "handsOnMinutes": 180
+        },
+        {
+          "title": "Submit for review on the Dev Portal",
+          "holder": "you",
+          "detail": "Confirm the integration is a cloud solution that installs in a few clicks, then submit.",
+          "claimIds": [
+            "c13",
+            "c14"
           ],
           "handsOnMinutes": 15
         },
         {
-          "title": "Build the connection",
-          "holder": "agent",
-          "detail": "Write the sign-in flow. Save the new refresh token every time, because the old one stops working.",
+          "title": "Wait for Teamleader to test and evaluate",
+          "holder": "provider",
+          "detail": "Teamleader contacts you to test the integration. I found no published duration.",
           "claimIds": [
-            "c10",
-            "c11"
+            "c12"
           ],
-          "handsOnMinutes": 60
+          "handsOnMinutes": null
         },
         {
-          "title": "Prepare the listing",
+          "title": "Send test access, recording and accept terms",
           "holder": "you",
-          "detail": "Write the descriptions and set up a support page. Your agent can draft and translate the text.",
+          "detail": "Invite a permanent user into the test account, send the mp4 recording and accept the Marketplace Terms.",
           "claimIds": [
-            "c9"
-          ],
-          "handsOnMinutes": 90
-        },
-        {
-          "title": "Record the connection and invite a tester",
-          "holder": "you",
-          "detail": "Record every step a customer takes, and create a test user that will not expire.",
-          "claimIds": [
-            "c7",
-            "c8"
+            "c20",
+            "c21",
+            "c22"
           ],
           "handsOnMinutes": 45
         },
         {
-          "title": "Submit for review",
+          "title": "Let customers connect from the Marketplace",
           "holder": "you",
-          "detail": "Check the full list of requirements first.",
+          "detail": "After publication, verify a first real customer connection.",
           "claimIds": [
-            "c6"
+            "c11",
+            "c27"
           ],
-          "handsOnMinutes": 10
-        },
-        {
-          "title": "Wait for testing and evaluation",
-          "holder": "provider",
-          "detail": "Teamleader contacts you to test the integration. It publishes no time for this on the pages read.",
-          "claimIds": [],
-          "handsOnMinutes": null
+          "handsOnMinutes": 15
         }
       ]
     }
   },
   "submissionPack": [
     {
-      "item": "Description in English and one more language",
+      "item": "A cloud-hosted integration that installs within a couple of clicks",
       "claimIds": [
-        "c9"
+        "c14"
       ]
     },
     {
-      "item": "Permanent test user in your product",
+      "item": "A clear description in English and one other language",
       "claimIds": [
-        "c7"
+        "c15"
       ]
     },
     {
-      "item": "mp4 recording of the connection steps",
+      "item": "A link to your developer website",
       "claimIds": [
-        "c8"
+        "c16"
+      ]
+    },
+    {
+      "item": "Support in the customer's local language",
+      "claimIds": [
+        "c17"
+      ]
+    },
+    {
+      "item": "A link to a support or contact page",
+      "claimIds": [
+        "c18"
+      ]
+    },
+    {
+      "item": "A link to a related support article",
+      "claimIds": [
+        "c19"
+      ]
+    },
+    {
+      "item": "A test account with an invitation for a permanent Teamleader support user",
+      "claimIds": [
+        "c10",
+        "c20"
+      ]
+    },
+    {
+      "item": "An mp4 screen recording of the customer's connection steps",
+      "claimIds": [
+        "c21"
+      ]
+    },
+    {
+      "item": "Someone with authority to accept the Marketplace Terms",
+      "claimIds": [
+        "c22"
       ]
     }
   ],
   "notFound": [
     {
+      "question": "who_can_create",
+      "nextStep": "Log in to the Build page and check whether your plan and user role let you create an integration; if not, ask marketplace@teamleader.eu (address seen in search results)."
+    },
+    {
+      "question": "redirects_and_secrets",
+      "nextStep": "Rules for app names, localhost or HTTPS redirects in production, and secret rotation were not found. The docs' PHP example uses a localhost redirect; check the integration settings form for the rest."
+    },
+    {
+      "question": "scopes",
+      "nextStep": "Read the scope list on the integration settings page and the 'Required scopes' line on each API reference section. Ask api@teamleader.eu whether any scope needs extra approval."
+    },
+    {
+      "question": "public_access",
+      "nextStep": "Ask Teamleader whether accounts other than your own can authorize an unpublished integration, for example for a pilot."
+    },
+    {
       "question": "review_time",
-      "nextStep": "Ask marketplace@teamleader.eu how long testing and evaluation take. The pages read give no time."
+      "nextStep": "Ask marketplace@teamleader.eu for the current review timeline before setting a launch date."
     },
     {
       "question": "cost",
-      "nextStep": "Ask marketplace@teamleader.eu whether a listing has a fee. The pages read name none."
+      "nextStep": "Read the Marketplace Terms for listing fees or revenue share and ask whether a security assessment is required and what the test account costs."
     },
     {
       "question": "rejection",
-      "nextStep": "Check your listing against the published requirements. The pages read do not describe rejection."
+      "nextStep": "Request the Marketplace Terms and ask marketplace@teamleader.eu about rejection reasons, resubmission and removal."
     }
   ],
   "sources": [
     {
       "url": "https://developer.focus.teamleader.eu/docs/authentication",
       "title": "Authentication | Teamleader Developers",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:57.070Z"
     },
     {
-      "url": "https://support.focus.teamleader.eu/hc/en-150/articles/25693133999633-Getting-started-How-can-I-test-my-API-V2-integration",
-      "title": "Getting started: How can I test my API V2 integration? | Support Centre",
-      "readAt": "2026-12-22"
-    },
-    {
-      "url": "https://support.focus.teamleader.eu/hc/en-150/articles/25691048319377-Getting-started-Can-I-build-a-custom-integration-with-Teamleader-Focus",
+      "url": "https://support.focus.teamleader.eu/en/articles/872770-getting-started-can-i-build-a-custom-integration-with-teamleader-focus",
       "title": "Getting started: Can I build a custom integration with Teamleader Focus? | Support Centre",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:26:58.792Z"
     },
     {
-      "url": "https://support.focus.teamleader.eu/hc/en-150/articles/25692187820561-Getting-started-How-do-I-publish-my-integration-on-the-Teamleader-Focus-Marketplace",
+      "url": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
       "title": "Getting started: How do I publish my integration on the Teamleader Focus Marketplace? | Support Centre",
-      "readAt": "2026-12-22"
+      "readAt": "2026-12-22T13:27:00.272Z"
+    },
+    {
+      "url": "https://marketplace.focus.teamleader.eu/eu/en/build/integrations",
+      "title": "Login Teamleader Focus",
+      "readAt": "2026-12-22T13:27:17.654Z"
+    },
+    {
+      "url": "https://developer.focus.teamleader.eu/docs/api",
+      "title": "API Reference | Teamleader Developers",
+      "readAt": "2026-12-22T13:28:11.574Z"
+    },
+    {
+      "url": "https://support.focus.teamleader.eu/en/articles/872584-getting-started-how-do-i-add-an-integration-to-my-teamleader-focus-account",
+      "title": "Getting started: How do I add an integration to my Teamleader Focus account? | Support Centre",
+      "readAt": "2026-12-22T13:28:13.026Z"
+    },
+    {
+      "url": "https://support.focus.teamleader.eu/en/articles/872673-getting-started-what-is-api-in-teamleader-focus",
+      "title": "Getting started: What is API in Teamleader Focus? | Support Centre",
+      "readAt": "2026-12-22T13:28:13.410Z"
+    },
+    {
+      "url": "https://developer.focus.teamleader.eu/docs/api/contacts",
+      "title": "Contacts | Teamleader Developers",
+      "readAt": "2026-12-22T13:28:28.396Z"
+    },
+    {
+      "url": "https://developer.focus.teamleader.eu/docs/api/contacts-list",
+      "title": "contacts.list | Teamleader Developers",
+      "readAt": "2026-12-22T13:28:35.528Z"
+    },
+    {
+      "url": "https://developer.focus.teamleader.eu/docs/general-principles",
+      "title": "General Principles | Teamleader Developers",
+      "readAt": "2026-12-22T13:28:42.378Z"
+    },
+    {
+      "url": "https://developer.focus.teamleader.eu/docs/introduction",
+      "title": "Introduction | Teamleader Developers",
+      "readAt": "2026-12-22T13:28:48.128Z"
     }
-  ]
+  ],
+  "run": {
+    "runner": "claude-code",
+    "model": "claude-sonnet-5-6",
+    "durationMs": 263773,
+    "meaningCheck": "passed",
+    "events": [
+      {
+        "atMs": 3311,
+        "type": "searched",
+        "query": "Teamleader Focus API OAuth create integration marketplace developer"
+      },
+      {
+        "atMs": 3775,
+        "type": "searched",
+        "query": "Teamleader Focus marketplace integration review publish requirements developer portal"
+      },
+      {
+        "atMs": 29435,
+        "type": "page_read",
+        "url": "https://developer.focus.teamleader.eu/docs/authentication",
+        "title": "Authentication | Teamleader Developers",
+        "via": "rendered",
+        "characters": 8992
+      },
+      {
+        "atMs": 31157,
+        "type": "page_read",
+        "url": "https://support.focus.teamleader.eu/en/articles/872770-getting-started-can-i-build-a-custom-integration-with-teamleader-focus",
+        "title": "Getting started: Can I build a custom integration with Teamleader Focus? | Support Centre",
+        "via": "direct",
+        "characters": 1963
+      },
+      {
+        "atMs": 32637,
+        "type": "page_read",
+        "url": "https://support.focus.teamleader.eu/en/articles/872861-getting-started-how-do-i-publish-my-integration-on-the-teamleader-focus-marketplace",
+        "title": "Getting started: How do I publish my integration on the Teamleader Focus Marketplace? | Support Centre",
+        "via": "direct",
+        "characters": 2316
+      },
+      {
+        "atMs": 50019,
+        "type": "page_read",
+        "url": "https://marketplace.focus.teamleader.eu/eu/en/build/integrations",
+        "title": "Login Teamleader Focus",
+        "via": "rendered",
+        "characters": 2081
+      },
+      {
+        "atMs": 53514,
+        "type": "searched",
+        "query": "\"Teamleader Focus Marketplace Terms\" integration developer terms rejection remove integration"
+      },
+      {
+        "atMs": 53926,
+        "type": "searched",
+        "query": "Teamleader API scopes list OAuth integration publish review how long \"Teamleader\" marketplace approval"
+      },
+      {
+        "atMs": 97661,
+        "type": "page_failed",
+        "url": "https://developer.focus.teamleader.eu/integrations",
+        "reason": "The page showed no content, even in a browser"
+      },
+      {
+        "atMs": 103940,
+        "type": "page_read",
+        "url": "https://developer.focus.teamleader.eu/docs/api",
+        "title": "API Reference | Teamleader Developers",
+        "via": "rendered",
+        "characters": 510
+      },
+      {
+        "atMs": 105392,
+        "type": "page_read",
+        "url": "https://support.focus.teamleader.eu/en/articles/872584-getting-started-how-do-i-add-an-integration-to-my-teamleader-focus-account",
+        "title": "Getting started: How do I add an integration to my Teamleader Focus account? | Support Centre",
+        "via": "direct",
+        "characters": 2804
+      },
+      {
+        "atMs": 105775,
+        "type": "page_read",
+        "url": "https://support.focus.teamleader.eu/en/articles/872673-getting-started-what-is-api-in-teamleader-focus",
+        "title": "Getting started: What is API in Teamleader Focus? | Support Centre",
+        "via": "direct",
+        "characters": 2336
+      },
+      {
+        "atMs": 115800,
+        "type": "searched",
+        "query": "Teamleader Focus Marketplace Terms developers pdf legal \"Marketplace Terms\" Teamleader"
+      },
+      {
+        "atMs": 120762,
+        "type": "page_read",
+        "url": "https://developer.focus.teamleader.eu/docs/api/contacts",
+        "title": "Contacts | Teamleader Developers",
+        "via": "rendered",
+        "characters": 714
+      },
+      {
+        "atMs": 127894,
+        "type": "page_read",
+        "url": "https://developer.focus.teamleader.eu/docs/api/contacts-list",
+        "title": "contacts.list | Teamleader Developers",
+        "via": "rendered",
+        "characters": 8338
+      },
+      {
+        "atMs": 134743,
+        "type": "page_read",
+        "url": "https://developer.focus.teamleader.eu/docs/general-principles",
+        "title": "General Principles | Teamleader Developers",
+        "via": "rendered",
+        "characters": 5295
+      },
+      {
+        "atMs": 140493,
+        "type": "page_read",
+        "url": "https://developer.focus.teamleader.eu/docs/introduction",
+        "title": "Introduction | Teamleader Developers",
+        "via": "rendered",
+        "characters": 551
+      },
+      {
+        "atMs": 194530,
+        "type": "checking_guide",
+        "attempt": 1
+      },
+      {
+        "atMs": 207605,
+        "type": "guide_checked",
+        "accepted": 20,
+        "rejected": 7,
+        "attempt": 1
+      },
+      {
+        "atMs": 244866,
+        "type": "checking_guide",
+        "attempt": 2
+      },
+      {
+        "atMs": 255632,
+        "type": "guide_checked",
+        "accepted": 27,
+        "rejected": 0,
+        "attempt": 2
+      }
+    ]
+  }
 }

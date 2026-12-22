@@ -105,3 +105,11 @@ test("says so when the meaning check could not run, and still keeps the quoted c
   assert.equal(r.meaningCheck, "failed");
   assert.equal(r.claims.length, 2);
 });
+test("keeps the checked first draft if the run is cut off during the repair", async () => {
+  const r = await run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", bad)])]).result;
+  assert.equal(r.claims.length, 1);
+  assert.equal(r.stoppedEarly, true);
+});
+test("still fails if the run is cut off before any draft", async () => {
+  await assert.rejects(run([reply("tool_use", [call("a", "read_page", { url: page.url })])]).result, /script ran out/);
+});

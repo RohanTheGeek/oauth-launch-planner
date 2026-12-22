@@ -6,7 +6,7 @@ import { appKey, getStore, newGuideId, reserveRun, type StoredGuide } from "../.
 
 export const maxDuration = 300;
 
-const body = z.object({ app: z.string().trim().min(2).max(60), fresh: z.boolean().default(false) });
+const body = z.object({ app: z.string().trim().min(2).max(100), fresh: z.boolean().default(false) });
 const limit = (name: string, fallback: number) => {
   const value = Number(process.env[name]);
   return Number.isInteger(value) && value >= 0 && process.env[name] ? value : fallback;
@@ -23,7 +23,7 @@ const refuse = (status: number, message: string) => Response.json({ message }, {
 export async function POST(request: Request): Promise<Response> {
   const parsed = body.safeParse(await request.json().catch(() => null));
   const key = parsed.success ? appKey(parsed.data.app) : "";
-  if (!parsed.success || !key) return refuse(400, "Enter an app name between 2 and 60 characters.");
+  if (!parsed.success || !key) return refuse(400, "Enter an app name or website between 2 and 100 characters.");
   const { app, fresh } = parsed.data;
 
   const store = getStore();
@@ -46,9 +46,9 @@ export async function POST(request: Request): Promise<Response> {
       // If the visitor leaves, the run still finishes and is saved, because it has already been paid for.
       const write = (line: StreamLine) => { try { controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`)); } catch {} };
       try {
-        const { model, servedBy, durationMs, usage, events, meaningCheck, problems: _, officialDomains: __, ...guide } =
+        const { model, servedBy, durationMs, usage, events, meaningCheck, stoppedEarly, problems: _, officialDomains: __, ...guide } =
           await runLiveResearch(app, { onEvent: (event) => write({ type: "event", event }) });
-        const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, durationMs, usage, events, meaningCheck } };
+        const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, durationMs, usage, events, meaningCheck, stoppedEarly } };
         await store.save(saved, key);
         write({ type: "done", id: saved.id });
       } catch (error) {

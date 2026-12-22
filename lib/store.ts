@@ -19,9 +19,7 @@ const COUNTER_SECONDS = 2 * 24 * 60 * 60;
 
 export const newGuideId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => (n % 36).toString(36)).join("");
 
-export function appKey(name: string): string {
-  return name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-}
+export { appKey } from "./app-key.ts";
 
 /** For local development. Counters last until the process stops. */
 export function fileStore(dir: string): Store {

@@ -1,18 +1,20 @@
 import { QUESTION_TEXT, type Audience } from "./questions.ts";
+import { outlook } from "./outlook.ts";
 import type { Guide } from "./types.ts";
-import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME } from "./words.ts";
+import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes } from "./words.ts";
 
 type Exported = Pick<Guide, "app" | "provider" | "summary" | "checkedAt" | "claims" | "routes" | "submissionPack" | "notFound">;
 
 /** The chosen route as Markdown, to paste into a ticket or give to a coding agent. */
 export function toMarkdown(guide: Exported, audience: Audience): string {
   const route = guide.routes[audience];
+  const { level, yourMinutes } = outlook(guide, audience);
   const claims = new Map(guide.claims.map((c) => [c.id, c]));
   const facts = (ids: string[]) => ids.flatMap((id) => claims.get(id) ?? [])
     .map((c) => `   - ${c.statement} (${EVIDENCE_NAME[c.evidence]}: "${c.quote}" ${c.sourceUrl})`);
   return [
     `# ${guide.app}: OAuth launch plan`,
-    `Who connects: ${AUDIENCE_NAME[audience]}. ${APPROVAL_NAME[route.approval]}. Checked on ${formatDate(guide.checkedAt)}.`,
+    `Who connects: ${AUDIENCE_NAME[audience]}. ${APPROVAL_NAME[route.approval]}. Difficulty: ${LEVEL_NAME[level]}. About ${minutes(yourMinutes)} of your own time, by estimate. Checked on ${formatDate(guide.checkedAt)}.`,
     route.headline,
     "## Steps",
     route.stages.map((s, i) => [

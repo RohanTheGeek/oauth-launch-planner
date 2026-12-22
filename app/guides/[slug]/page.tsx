@@ -12,5 +12,6 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
 }
 
 export default async function LibraryGuidePage({ params, searchParams }: PageProps<"/guides/[slug]">) {
-  return <GuideView guide={find((await params).slug)} initial={audienceFrom((await searchParams).for)} />;
+  const { composio, ...guide } = find((await params).slug);
+  return <GuideView guide={guide} composio={composio} initial={audienceFrom((await searchParams).for)} />;
 }

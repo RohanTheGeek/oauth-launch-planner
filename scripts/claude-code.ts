@@ -73,7 +73,7 @@ export async function researchWithClaudeCode(app: string, { model, onEvent, env 
   const judge: Judge = (items) => ask(items).catch((error) => { console.error("Second check failed:", error); throw error; });
   // Some documentation sites show their text only in a browser.
   const chromium = process.env.CHROMIUM_PATH;
-  const { runRead, runSubmit } = createWorkbench({ readPage: createReader({ renderPage: chromium ? chromiumRenderer(chromium) : undefined }), judge, emit, maxPages: MAX_PAGES });
+  const { runRead, runSubmit, saved } = createWorkbench({ readPage: createReader({ renderPage: chromium ? chromiumRenderer(chromium) : undefined }), judge, emit, maxPages: MAX_PAGES });
 
   const abortController = new AbortController();
   const timer = setTimeout(() => abortController.abort(), HARD_STOP_MS);
@@ -118,10 +118,12 @@ export async function researchWithClaudeCode(app: string, { model, onEvent, env 
     }
   } catch (error) {
     // A guide that was already accepted is kept, even if the session then ends badly.
+    finished ??= saved();
     if (!finished) throw failure ?? error;
   } finally {
     clearTimeout(timer);
   }
+  finished ??= saved();
   if (!finished) throw new Error("Claude finished without an accepted guide");
   return { ...finished, runner: "claude-code", model, events, usage, judgeUsage, durationMs: Date.now() - startedAt };
 }

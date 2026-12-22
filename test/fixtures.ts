@@ -13,6 +13,7 @@ const route = (approval: "none" | "needed" | "unknown", claimIds: string[]) => (
 /** A draft that passes every check. */
 export const makeDraft = (over: Partial<GuideDraft> = {}): GuideDraft => ({
   app: "Acme", provider: "Acme Inc", officialDomains: ["acme.com"], summary: "s",
+  oauth: { support: "available", note: "Acme offers OAuth", claimIds: ["c1"] }, otherMeanings: [],
   claims: [
     { id: "c1", question: "create_app", statement: "Create it in workspace settings", sourceUrl: official.url, quote: "Create a new OAuth application in workspace settings" },
     { id: "c2", question: "public_access", statement: "Apps for other companies are reviewed", sourceUrl: official.url, quote: "Apps used by other companies must pass review." },

@@ -82,3 +82,10 @@ test("labels a forum answer as reported, even on the provider's own domain", () 
   d.claims[0]!.sourceUrl = doc;
   assert.equal(verifyGuide(d, [official, makePage(doc, official.text)]).claims[0]?.evidence, "documented");
 });
+test("does not say an app lacks OAuth without evidence", () => {
+  const oauth = { support: "not_available" as const, note: "Only API keys", claimIds: ["c9"] };
+  const g = verifyGuide(makeDraft({ oauth }), [official]);
+  assert.equal(g.oauth.support, "unclear");
+  assert.ok(g.problems.some((p) => /OAuth/.test(p)));
+  assert.equal(verifyGuide(makeDraft({ oauth: { ...oauth, claimIds: ["c1"] } }), [official]).oauth.support, "not_available");
+});

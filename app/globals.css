@@ -44,6 +44,7 @@ button.quiet:hover { background: var(--line); }
 .ask-note { margin-top: 0.9rem; color: var(--muted); }
 .log { margin-top: 2rem; padding: 1.25rem 1.5rem; background: var(--wash); border-radius: 6px; }
 .log-title { font-weight: 700; }
+.log button.quiet { background: #fff; }
 .log ol { list-style: none; margin: 0.5rem 0 0; padding: 0; }
 .log li { display: grid; grid-template-columns: 3.5rem 1fr; padding: 0.2rem 0; overflow-wrap: anywhere; }
 .log time { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -79,7 +80,13 @@ button.quiet:hover { background: var(--line); }
 .audience input { position: absolute; opacity: 0; }
 .audience-name { display: block; font-weight: 700; }
 .guide > section:first-of-type { margin-top: 2.5rem; }
-.effort { margin-top: 1rem; }
+.outlook { margin-top: 1.5rem; }
+.outlook > div { grid-template-columns: 7rem 1fr; padding: 0.6rem 0; }
+.notice { margin-top: 1.75rem; padding: 1rem 1.25rem; background: var(--wash); border-left: 4px solid var(--provider); border-radius: 4px; }
+.other { margin-top: 1rem; }
+.level { display: block; padding-left: 1.25rem; color: var(--muted); }
+section > p + p { margin-top: 0.75rem; }
+section > h2 + p { margin-top: 0.75rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
 /* The line shows who holds the work: it moves between lanes at each handoff */
@@ -128,5 +135,6 @@ dd { margin: 0; max-width: var(--measure); }
   .audience label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; border-bottom-width: 2px; }
   .audience label:first-of-type, .audience label:last-of-type { border-radius: 0; }
   dl > div { grid-template-columns: 1fr; }
+  .library .level { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .log-working span { animation: none; } }

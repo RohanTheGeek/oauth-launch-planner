@@ -26,6 +26,12 @@ export const guideDraft = z.object({
   provider: z.string().describe("The company that runs it, such as Google for Gmail"),
   officialDomains: z.array(z.string()).describe("Domains where the provider publishes its own documentation, such as slack.com"),
   summary: z.string().describe("Two plain sentences: is approval needed, for whom, and what is the main obstacle"),
+  otherMeanings: z.array(z.string()).describe("Other products that the developer's words could mean, such as Google Ads if they typed Google. Empty when there is no real doubt"),
+  oauth: z.object({
+    support: z.enum(["available", "not_available", "unclear"]).describe("Whether outside developers can register an OAuth app with this provider. not_available needs a claim that shows it"),
+    note: z.string().describe("One plain sentence. If OAuth is not available, say what developers use instead"),
+    claimIds,
+  }),
   claims: z.array(z.object({
     id: z.string().describe("c1, c2 and so on"),
     question,
@@ -50,6 +56,7 @@ export type RejectedClaim = DraftClaim & { reason: string; detail?: string };
 export type VerifiedGuide = {
   claims: Claim[];
   rejected: RejectedClaim[];
+  oauth: GuideDraft["oauth"];
   routes: Record<Audience, Route>;
   submissionPack: GuideDraft["submissionPack"];
   notFound: GuideDraft["notFound"];
@@ -126,6 +133,12 @@ export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyM
     };
   };
   const routes = { my_team: checkRoute("my_team"), few_customers: checkRoute("few_customers"), anyone: checkRoute("anyone") };
+  const oauthIds = supported(draft.oauth.claimIds);
+  const oauthUnproven = draft.oauth.support === "not_available" && oauthIds.length === 0;
+  if (oauthUnproven) problems.push("no evidence: nothing that passed shows that OAuth is not available. Support it or use unclear");
+  const oauth = oauthUnproven
+    ? { support: "unclear" as const, note: "The pages read do not settle whether outside developers can register an OAuth app.", claimIds: [] }
+    : { ...draft.oauth, claimIds: oauthIds };
   const submissionPack = draft.submissionPack.map((p) => ({ ...p, claimIds: supported(p.claimIds) })).filter((p) => p.claimIds.length > 0);
 
   // A stated gap is kept even when the question has a claim: that claim may cover only one product or tier.
@@ -137,5 +150,5 @@ export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyM
     notFound.push({ question: q, nextStep: "Check the provider's developer documentation or ask its developer support." });
     if (!failed.has(q)) problems.push(`unanswered: ${q}. Add a claim or list it in notFound with a next step`);
   }
-  return { claims, rejected, routes, submissionPack, notFound, problems };
+  return { claims, rejected, oauth, routes, submissionPack, notFound, problems };
 }
