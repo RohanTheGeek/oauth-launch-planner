@@ -40,6 +40,20 @@ These came later the same day, on Claude Opus 5.6 through Claude Code, with the 
 | Airtable, on the website | The guide was saved although the visitor had left |
 | Pipedrive, from its web address | 201 s, 41 claims kept |
 
+### Runs on the live site
+
+These went through the public site, with the models reached through kie.ai. Costs are estimates at kie.ai's prices. The Opus costs leave out the second check.
+
+| App | Model | Time | Cost | Result |
+|---|---|---|---|---|
+| Calendly | Opus 5.6 | 265 s | not logged | Passed every check |
+| Calendly | Opus 5.6 | 336 s | $0.38 | Passed every check |
+| Pipedrive | Opus 5.6 | 210 s | $0.43 | Passed every check |
+| Zoom | Sonnet 5.6 | 204 s | $0.30 | 67 claims kept. The repaired guide left out some fields, so the site used the first draft with a warning. Fixed since, and covered by tests |
+| Typeform | Sonnet 5.6 | 179 s | $0.19 | 24 claims kept. Passed every check |
+
+Earlier runs that day failed and led to fixes: Vercel's five-minute limit, a rejected conversation, and a second check that kie.ai answered with errors. The recovery steps for the last two are tested only against a stand-in.
+
 ## What the runs changed
 
 - **Too cautious on approval.** Run 2 read that a Linear app can be set to public, but would not say that no approval is needed. The instructions now define "none", "needed" and "unknown". Run 6 gives an answer.
