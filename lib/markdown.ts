@@ -1,0 +1,25 @@
+import { QUESTION_TEXT, type Audience } from "./questions.ts";
+import type { Guide } from "./types.ts";
+import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME } from "./words.ts";
+
+type Exported = Pick<Guide, "app" | "provider" | "summary" | "checkedAt" | "claims" | "routes" | "submissionPack" | "notFound">;
+
+/** The chosen route as Markdown, to paste into a ticket or give to a coding agent. */
+export function toMarkdown(guide: Exported, audience: Audience): string {
+  const route = guide.routes[audience];
+  const claims = new Map(guide.claims.map((c) => [c.id, c]));
+  const facts = (ids: string[]) => ids.flatMap((id) => claims.get(id) ?? [])
+    .map((c) => `   - ${c.statement} (${EVIDENCE_NAME[c.evidence]}: "${c.quote}" ${c.sourceUrl})`);
+  return [
+    `# ${guide.app}: OAuth launch plan`,
+    `Who connects: ${AUDIENCE_NAME[audience]}. ${APPROVAL_NAME[route.approval]}. Checked on ${formatDate(guide.checkedAt)}.`,
+    route.headline,
+    "## Steps",
+    route.stages.map((s, i) => [
+      `${i + 1}. **${s.title}**. ${HOLDER_NAME[s.holder](guide.provider)}. ${s.detail}`,
+      ...(s.claimIds.length > 0 ? facts(s.claimIds) : ["   - General advice, no source."]),
+    ].join("\n")).join("\n"),
+    guide.submissionPack.length > 0 && `## Have ready before you apply\n${guide.submissionPack.map((p) => `- [ ] ${p.item}`).join("\n")}`,
+    guide.notFound.length > 0 && `## Not found\n${guide.notFound.map((n) => `- ${QUESTION_TEXT[n.question]} ${n.nextStep}`).join("\n")}`,
+  ].filter(Boolean).join("\n\n") + "\n";
+}

@@ -1,0 +1,34 @@
+# Live test results, 22 December 2026
+
+These are real model runs, made through Claude Code on a Raspberry Pi (`npm run my-claude`). Claude Code adds its own instructions and uses its own web search, so the times are not the website's times. No API cost was measured.
+
+## Does the second check catch misreadings?
+
+`judge-items.json` holds 18 claims about LinkedIn. Each has a real quote, but four misread it. Example: "Community Management review can take up to 30 business days" quotes a sentence about a different API.
+
+One run on Claude Sonnet 5.6 caught **4 of 4** misread claims and kept **14 of 14** correct ones. This is a small set from one provider.
+
+## Research runs
+
+| Run | App | Model | Time | Claims kept | Gaps listed | Approval: my team / few customers / anyone |
+|---|---|---|---|---|---|---|
+| 2 | Linear | Sonnet 5.6 | 89 s | 32 | 6 | unknown / unknown / unknown |
+| 3 | Teamleader Focus | Sonnet 5.6 | 84 s | 13 | 8 | none / unknown / needed |
+| 4 | LinkedIn company pages | Sonnet 5.6 | 110 s | 39 | 4 | needed / needed / needed |
+| 5 | Teamleader Focus, after fixes | Sonnet 5.6 | 264 s | 27 | 7 | none / needed / needed |
+| 6 | Linear, after fixes | Sonnet 5.6 | 158 s | 32 | 5 | none / none / none |
+| 7 | Teamleader Focus, after fixes | Opus 5.6 | 186 s | 28 | 8 | none / unknown / needed |
+
+The full results are in `runs/`.
+
+## What the runs changed
+
+- **Too cautious on approval.** Run 2 read that a Linear app can be set to public, but would not say that no approval is needed. The instructions now define "none", "needed" and "unknown". Run 6 gives an answer.
+- **Pages that need a browser.** Run 3 could not open Teamleader's developer pages. The test command can now use a local Chromium, and the website can use Firecrawl. Claims went from 13 to 27.
+
+## What to keep in mind
+
+- **Two good runs can disagree.** For a few Teamleader customers, run 5 says "needed" and run 7 says "unknown". Run 5 opened a help page saying that you publish on the Marketplace to reach other customers. Run 7 did not open it. Both say the pages do not settle whether a pilot can use an unpublished integration.
+- **Repairs cost time.** In run 5, seven correct-looking claims were sent back and passed on the second try. Later runs record the reasons.
+- **Quotes were checked by code during each run.** They show that the words are on the page. They do not show that a provider's page is up to date.
+- No step was tried in a real provider account.

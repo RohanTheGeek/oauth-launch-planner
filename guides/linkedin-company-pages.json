@@ -1,0 +1,478 @@
+{
+  "app": "LinkedIn company pages",
+  "provider": "LinkedIn",
+  "summary": "Managing company pages needs LinkedIn's Community Management API, which LinkedIn approves in two rounds. The main obstacles are that only registered organizations qualify, and that LinkedIn publishes no review time for it.",
+  "checkedAt": "2026-12-22",
+  "claims": [
+    {
+      "id": "c1",
+      "question": "create_app",
+      "statement": "Create an app in the Developer Portal, then turn on products for it.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "quote": "LinkedIn products can be enabled after creating a new application.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c2",
+      "question": "who_can_create",
+      "statement": "Community Management is open only to registered legal organizations with a commercial use.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "quote": "only available to registered legal organizations for commercial use cases only",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c3",
+      "question": "redirects_and_secrets",
+      "statement": "Redirect addresses must be absolute, and anything after a question mark is ignored.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "quote": "URLs must be absolute: https://dev.example.com/auth/linkedin/callback not /auth/linkedin/callback Parameters are ignored",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c4",
+      "question": "private_use",
+      "statement": "Only the open permissions, such as sign-in and Share on LinkedIn, need no special approval.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "quote": "are the only permissions that are available to all developers without special approval",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c5",
+      "question": "scopes",
+      "statement": "Community Management must be the only product on its app, so it needs a separate app from sign-in.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+      "quote": "requires that it be the only product associated with a developer application due to legal and security constraints",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c6",
+      "question": "scopes",
+      "statement": "The Community Management development tier allows 500 calls per app in 24 hours.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+      "quote": "500 API calls for an app for 24 hrs",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c7",
+      "question": "public_access",
+      "statement": "Community Management starts on the development tier, and the standard tier needs a separate application.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+      "quote": "All applications start with Development tier. You must apply separately to upgrade to the Standard tier.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c8",
+      "question": "review_requirements",
+      "statement": "The company page's super admin must verify the app.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "quote": "Ensure a super admin of the LinkedIn Page associated with your organization has verified your application.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c9",
+      "question": "review_requirements",
+      "statement": "The Community Management standard tier needs a screen recording of the app.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "quote": "complete this access request form and submit a screen recording of your app",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c10",
+      "question": "review_requirements",
+      "statement": "After applying, you have 21 days to finish the company and use-case survey.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+      "quote": "You must complete this survey within 21 days from the date it is triggered.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c11",
+      "question": "review_time",
+      "statement": "The Advertising API standard-tier review can take up to 30 business days. This figure is not for Community Management.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+      "quote": "The review process can take up to 30 business days due to the high volume of requests.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c12",
+      "question": "token_lifetime",
+      "statement": "Access tokens last 60 days.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "quote": "Currently, all access tokens are issued with a 60-day lifespan.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c13",
+      "question": "token_lifetime",
+      "statement": "Only a limited set of partners can refresh tokens without the member returning.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "quote": "Programmatic refresh tokens are available for a limited set of partners.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c14",
+      "question": "rejection",
+      "statement": "A rejected development-tier request cannot be retried on the same app. You need a new app.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "quote": "You won't be able to re-apply for Development tier access with your existing app.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c15",
+      "question": "review_requirements",
+      "statement": "Every developer must complete an access request form before using the Community Management APIs.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "quote": "To access the Community Management APIs, every developer must complete an access request form(s)",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c16",
+      "question": "review_requirements",
+      "statement": "Applicants must verify a business email address. Personal addresses do not pass.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "quote": "Personal email addresses won't pass the vetting process.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    }
+  ],
+  "rejected": [],
+  "routes": {
+    "my_team": {
+      "approval": "needed",
+      "headline": "Even your own company page needs the first approval. That tier is for building and testing, and it limits daily calls.",
+      "claimIds": [
+        "c15"
+      ],
+      "stages": [
+        {
+          "title": "Check that you qualify",
+          "holder": "you",
+          "detail": "You need a registered organization, a business email address and a LinkedIn Page whose super admin can help.",
+          "claimIds": [
+            "c2",
+            "c16"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create a separate app",
+          "holder": "you",
+          "detail": "Do not reuse the app you use for sign-in. This product has to be alone on its app.",
+          "claimIds": [
+            "c1",
+            "c5"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Get the app verified by your Page",
+          "holder": "you",
+          "detail": "Ask the super admin of your company's LinkedIn Page to verify the app.",
+          "claimIds": [
+            "c8"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Draft the access request",
+          "holder": "agent",
+          "detail": "Have your agent draft the use case and list the data you use. Check every answer yourself.",
+          "claimIds": [
+            "c15"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Request development access",
+          "holder": "you",
+          "detail": "Submit the request in the Developer Portal, then finish the survey before it expires.",
+          "claimIds": [
+            "c10"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Wait for the first review",
+          "holder": "provider",
+          "detail": "Watch your business email. A rejected request means starting again with a new app.",
+          "claimIds": [
+            "c14"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Build and test the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow, plan for members to reconnect, and stay inside the call limit.",
+          "claimIds": [
+            "c3",
+            "c6",
+            "c12",
+            "c13"
+          ],
+          "handsOnMinutes": 240
+        }
+      ]
+    },
+    "few_customers": {
+      "approval": "needed",
+      "headline": "The first approval lets you build and test. Its daily call limit is shared by all your customers.",
+      "claimIds": [
+        "c15"
+      ],
+      "stages": [
+        {
+          "title": "Check that you qualify",
+          "holder": "you",
+          "detail": "You need a registered organization, a business email address and a LinkedIn Page whose super admin can help.",
+          "claimIds": [
+            "c2",
+            "c16"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create a separate app",
+          "holder": "you",
+          "detail": "Do not reuse the app you use for sign-in. This product has to be alone on its app.",
+          "claimIds": [
+            "c1",
+            "c5"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Get the app verified by your Page",
+          "holder": "you",
+          "detail": "Ask the super admin of your company's LinkedIn Page to verify the app.",
+          "claimIds": [
+            "c8"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Draft the access request",
+          "holder": "agent",
+          "detail": "Have your agent draft the use case and list the data you use. Check every answer yourself.",
+          "claimIds": [
+            "c15"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Request development access",
+          "holder": "you",
+          "detail": "Submit the request in the Developer Portal, then finish the survey before it expires.",
+          "claimIds": [
+            "c10"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Wait for the first review",
+          "holder": "provider",
+          "detail": "Watch your business email. A rejected request means starting again with a new app.",
+          "claimIds": [
+            "c14"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Build and test the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow, plan for members to reconnect, and stay inside the call limit.",
+          "claimIds": [
+            "c3",
+            "c6",
+            "c12",
+            "c13"
+          ],
+          "handsOnMinutes": 240
+        }
+      ]
+    },
+    "anyone": {
+      "approval": "needed",
+      "headline": "Plan for two approvals, one after the other, before customers can rely on it.",
+      "claimIds": [
+        "c15",
+        "c7"
+      ],
+      "stages": [
+        {
+          "title": "Check that you qualify",
+          "holder": "you",
+          "detail": "You need a registered organization, a business email address and a LinkedIn Page whose super admin can help.",
+          "claimIds": [
+            "c2",
+            "c16"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create a separate app",
+          "holder": "you",
+          "detail": "Do not reuse the app you use for sign-in. This product has to be alone on its app.",
+          "claimIds": [
+            "c1",
+            "c5"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Get the app verified by your Page",
+          "holder": "you",
+          "detail": "Ask the super admin of your company's LinkedIn Page to verify the app.",
+          "claimIds": [
+            "c8"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Draft the access request",
+          "holder": "agent",
+          "detail": "Have your agent draft the use case and list the data you use. Check every answer yourself.",
+          "claimIds": [
+            "c15"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Request development access",
+          "holder": "you",
+          "detail": "Submit the request in the Developer Portal, then finish the survey before it expires.",
+          "claimIds": [
+            "c10"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Wait for the first review",
+          "holder": "provider",
+          "detail": "Watch your business email. A rejected request means starting again with a new app.",
+          "claimIds": [
+            "c14"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Build and test the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow, plan for members to reconnect, and stay inside the call limit.",
+          "claimIds": [
+            "c3",
+            "c6",
+            "c12",
+            "c13"
+          ],
+          "handsOnMinutes": 240
+        },
+        {
+          "title": "Record the demo",
+          "holder": "you",
+          "detail": "Show the full sign-in flow and every feature you listed in your request.",
+          "claimIds": [
+            "c9"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Apply for the standard tier",
+          "holder": "you",
+          "detail": "Send the second form with your recording. Development access does not turn into this by itself.",
+          "claimIds": [
+            "c7",
+            "c9"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Wait for the second review",
+          "holder": "provider",
+          "detail": "LinkedIn publishes a time for its Advertising API review, but not for this one.",
+          "claimIds": [
+            "c11"
+          ],
+          "handsOnMinutes": null
+        }
+      ]
+    }
+  },
+  "submissionPack": [
+    {
+      "item": "Registered organization name, and a commercial use case",
+      "claimIds": [
+        "c2"
+      ]
+    },
+    {
+      "item": "Business email address that you can verify",
+      "claimIds": [
+        "c16"
+      ]
+    },
+    {
+      "item": "App verified by your LinkedIn Page's super admin",
+      "claimIds": [
+        "c8"
+      ]
+    },
+    {
+      "item": "Screen recording of the working app, for the standard tier",
+      "claimIds": [
+        "c9"
+      ]
+    }
+  ],
+  "notFound": [
+    {
+      "question": "review_time",
+      "nextStep": "Ask LinkedIn developer support for the Community Management review time. Its pages give none."
+    },
+    {
+      "question": "cost",
+      "nextStep": "Check the terms for the product you need. The pages read name no fee."
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "title": "Getting Access to LinkedIn APIs - LinkedIn | Microsoft Learn",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+      "title": "LinkedIn API Partner Support - LinkedIn | Microsoft Learn",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+      "title": "Increasing Access - LinkedIn | Microsoft Learn",
+      "readAt": "2026-12-22"
+    }
+  ]
+}

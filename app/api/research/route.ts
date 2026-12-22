@@ -1,0 +1,64 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import type { AgentEvent } from "../../../lib/agent.ts";
+import { runLiveResearch } from "../../../lib/live.ts";
+import { appKey, getStore, newGuideId, reserveRun, type StoredGuide } from "../../../lib/store.ts";
+
+export const maxDuration = 300;
+
+const body = z.object({ app: z.string().trim().min(2).max(60), fresh: z.boolean().default(false) });
+const limit = (name: string, fallback: number) => {
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value >= 0 && process.env[name] ? value : fallback;
+};
+
+/** One line of the response stream. */
+export type StreamLine =
+  | { type: "event"; event: AgentEvent }
+  | { type: "done"; id: string }
+  | { type: "error"; message: string };
+
+const refuse = (status: number, message: string) => Response.json({ message }, { status });
+
+export async function POST(request: Request): Promise<Response> {
+  const parsed = body.safeParse(await request.json().catch(() => null));
+  const key = parsed.success ? appKey(parsed.data.app) : "";
+  if (!parsed.success || !key) return refuse(400, "Enter an app name between 2 and 60 characters.");
+  const { app, fresh } = parsed.data;
+
+  const store = getStore();
+  const hasCredentials = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || !process.env.VERCEL);
+  if (!store || !hasCredentials) return refuse(503, "Live research is switched off on this site. The guides in the library still work.");
+
+  const savedId = fresh ? null : await store.findByApp(key);
+  if (savedId) return Response.json({ id: savedId });
+
+  // The address is hashed, so the store never holds it in readable form.
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const visitor = createHash("sha256").update(address).digest("hex").slice(0, 24);
+  const allowed = await reserveRun(store, visitor, { perVisitor: limit("RUNS_PER_VISITOR", 3), perDay: limit("RUNS_PER_DAY", 15) });
+  if (allowed === "visitor_limit") return refuse(429, "You have used today's live runs. Open a guide in the library, or come back tomorrow.");
+  if (allowed === "daily_limit") return refuse(429, "This site has used today's budget for live runs. Open a guide in the library, or come back tomorrow.");
+
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      // If the visitor leaves, the run still finishes and is saved, because it has already been paid for.
+      const write = (line: StreamLine) => { try { controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`)); } catch {} };
+      try {
+        const { model, servedBy, durationMs, usage, events, meaningCheck, problems: _, officialDomains: __, ...guide } =
+          await runLiveResearch(app, { onEvent: (event) => write({ type: "event", event }) });
+        const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, durationMs, usage, events, meaningCheck } };
+        await store.save(saved, key);
+        write({ type: "done", id: saved.id });
+      } catch (error) {
+        console.error("Research run failed", error);
+        const timedOut = error instanceof Error && /abort|timeout/i.test(`${error.name} ${error.message}`);
+        write({ type: "error", message: timedOut ? "The research took longer than the time limit, so nothing was saved. Try a more specific product name." : "The research stopped before a guide was ready, so nothing was saved. Try again in a minute." });
+      } finally {
+        try { controller.close(); } catch {}
+      }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
+}

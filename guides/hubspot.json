@@ -1,0 +1,506 @@
+{
+  "app": "HubSpot",
+  "provider": "HubSpot",
+  "summary": "HubSpot lets you connect up to 25 customer accounts without a review. Beyond that you need a Marketplace listing, which requires three active customers outside your company. New apps start in the command line tool, so many older tutorials no longer apply.",
+  "checkedAt": "2026-12-22",
+  "claims": [
+    {
+      "id": "c1",
+      "question": "create_app",
+      "statement": "Create the app from a terminal with HubSpot's command line tool.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+      "quote": "Run the command below in your terminal to create a new project with a boilerplate template to get you started. hs project create",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c2",
+      "question": "create_app",
+      "statement": "The older way, creating a public app on HubSpot's website, has been switched off since June 23, 2026.",
+      "sourceUrl": "https://developers.hubspot.com/changelog/legacy-public-app-creation-sunset",
+      "quote": "Existing accounts (created before May 26, 2026): Legacy public app creation is disabled as of June 23, 2026.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c3",
+      "question": "who_can_create",
+      "statement": "The person who installs the app must be a Super Admin or have Marketplace Access permission.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "Users installing apps in their HubSpot account must either be a Super Admin or have HubSpot Marketplace Access permissions.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c4",
+      "question": "redirects_and_secrets",
+      "statement": "An app can have up to 20 redirect addresses, all on HTTPS except localhost.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration",
+      "quote": "Each OAuth app must have at least one auth redirect URL and can have a maximum of 20. Redirect URLs must use HTTPS. The only exception is that http://localhost is allowed for testing.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c5",
+      "question": "scopes",
+      "statement": "HubSpot expects you to use every scope that you request, and to remove the rest.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "Your app must use all of the scopes that it requests during installation. Scopes that are not used must be removed.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c6",
+      "question": "private_use",
+      "statement": "An app with a fixed token works in 1 normal account at a time, without OAuth.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Static token apps: can only be installed in 1 standard HubSpot account at a time, and up to 10 developer test accounts.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c7",
+      "question": "private_use",
+      "statement": "A private OAuth app can be installed in up to 10 accounts that you approve.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Privately distributed OAuth apps: can be installed in up to 10 allowlisted accounts (not including developer test accounts).",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c8",
+      "question": "public_access",
+      "statement": "Until HubSpot has reviewed and listed the app, it can have 25 installs at most.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Until your app is reviewed by the HubSpot Ecosystem Quality team and listed on the Marketplace, you’ll be limited to 25 installs.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c9",
+      "question": "public_access",
+      "statement": "After listing, there is no install limit.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Marketplace OAuth app after being listed: can be installed in unlimited accounts.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c10",
+      "question": "public_access",
+      "statement": "You must sign HubSpot's Acceptable Use Policy before customers can install a marketplace app.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Until the AUP is signed, you won’t be able to install your app in accounts other than developer test accounts.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c11",
+      "question": "public_access",
+      "statement": "Until HubSpot has verified the app, installers see a warning and must type that they accept the risk.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Then type I accept the risk, and click Connect to authorize the app.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c12",
+      "question": "review_requirements",
+      "statement": "A listing needs at least three active installs in accounts that are not yours.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "Installs: your app must have at least three active, unique installs.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c13",
+      "question": "review_requirements",
+      "statement": "Those accounts must be real ones, outside your organization, with activity in the past 30 days.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "Active installs are the number of unique HubSpot production accounts, unaffiliated with your organization, showing successful app activity within the past 30 days.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c14",
+      "question": "review_requirements",
+      "statement": "You need public setup documentation written for the HubSpot integration.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "A link to publicly available setup documentation specific to your HubSpot integration.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c15",
+      "question": "review_requirements",
+      "statement": "Terms of service and a privacy policy must be live.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "URLs for your app’s Terms of Service and Privacy Policy must be live and up-to-date.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c16",
+      "question": "review_time",
+      "statement": "HubSpot does a first review within 10 business days.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c17",
+      "question": "review_time",
+      "statement": "Once HubSpot shares feedback, the rest should take no more than 60 days.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "The entire app review and feedback process should take no more than 60 days from the time feedback is shared.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c18",
+      "question": "rejection",
+      "statement": "HubSpot rejects listings that miss its criteria.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "App listing submissions are manually reviewed by the HubSpot Ecosystem Quality team and will be rejected if they do not meet the criteria outlined below.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c19",
+      "question": "token_lifetime",
+      "statement": "Access tokens last 30 minutes. Use the refresh token to get a new one.",
+      "sourceUrl": "https://developers.hubspot.com/docs/api-reference/legacy/authentication/manage-oauth-tokens",
+      "quote": "This token is provided as a Bearer token in the request, and expires after 30 minutes.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c20",
+      "question": "public_access",
+      "statement": "You can start with private distribution and switch to marketplace later without breaking existing installs.",
+      "sourceUrl": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "quote": "You can also start with a private distribution project-based app and switch it to marketplace distribution later without interrupting existing installs",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c21",
+      "question": "private_use",
+      "statement": "Accounts to approve are picked from a list of those your own HubSpot user can access.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "review the list of production accounts that your HubSpot user currently has access to",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c22",
+      "question": "review_requirements",
+      "statement": "An app that mainly links HubSpot to an outside AI tool must act with each user's own permissions, or be built on HubSpot's MCP server.",
+      "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "it must require user-level permissions by setting access to user-level or be built with HubSpot’s MCP Server.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    }
+  ],
+  "rejected": [],
+  "routes": {
+    "my_team": {
+      "approval": "none",
+      "headline": "The pages read show no review step. For a single account, a fixed token is simpler than OAuth.",
+      "claimIds": [
+        "c6"
+      ],
+      "stages": [
+        {
+          "title": "Install HubSpot's command line tool",
+          "holder": "you",
+          "detail": "Sign it in to your HubSpot account. Skip older tutorials that create the app on the website.",
+          "claimIds": [
+            "c1",
+            "c2"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create a private app with a fixed token",
+          "holder": "agent",
+          "detail": "Generate the project with static authentication and only the scopes you need.",
+          "claimIds": [
+            "c1",
+            "c6"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Install it and store the token",
+          "holder": "you",
+          "detail": "Install from the Distribution tab, then copy the token into your secret store.",
+          "claimIds": [
+            "c3",
+            "c6"
+          ],
+          "handsOnMinutes": 10
+        }
+      ]
+    },
+    "few_customers": {
+      "approval": "none",
+      "headline": "No review for up to 25 customer accounts, but customers see an unverified app warning.",
+      "claimIds": [
+        "c8",
+        "c11"
+      ],
+      "stages": [
+        {
+          "title": "Install HubSpot's command line tool",
+          "holder": "you",
+          "detail": "Sign it in to your HubSpot account. Skip older tutorials that create the app on the website.",
+          "claimIds": [
+            "c1",
+            "c2"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create the app",
+          "holder": "agent",
+          "detail": "Generate the project, then set the redirect address and the scopes in its configuration file.",
+          "claimIds": [
+            "c1",
+            "c4",
+            "c5"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow and refresh the access token before it expires.",
+          "claimIds": [
+            "c19"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Choose marketplace distribution",
+          "holder": "you",
+          "detail": "Private distribution stops at 10 accounts, picked from accounts you can already access. Marketplace distribution uses an install link.",
+          "claimIds": [
+            "c7",
+            "c8",
+            "c21"
+          ],
+          "handsOnMinutes": 5
+        },
+        {
+          "title": "Sign the Acceptable Use Policy",
+          "holder": "you",
+          "detail": "Read it first, because it binds your company. Then copy the install link.",
+          "claimIds": [
+            "c10"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Install with your first customers",
+          "holder": "you",
+          "detail": "Tell them about the warning screen. Each needs an admin who can install apps.",
+          "claimIds": [
+            "c3",
+            "c8",
+            "c11"
+          ],
+          "handsOnMinutes": 30
+        }
+      ]
+    },
+    "anyone": {
+      "approval": "needed",
+      "headline": "Past 25 accounts you need a Marketplace listing, and that listing needs three active outside customers first.",
+      "claimIds": [
+        "c8",
+        "c9",
+        "c12"
+      ],
+      "stages": [
+        {
+          "title": "Install HubSpot's command line tool",
+          "holder": "you",
+          "detail": "Sign it in to your HubSpot account. Skip older tutorials that create the app on the website.",
+          "claimIds": [
+            "c1",
+            "c2"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create the app",
+          "holder": "agent",
+          "detail": "Generate the project, then set the redirect address and the scopes in its configuration file.",
+          "claimIds": [
+            "c1",
+            "c4",
+            "c5"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow and refresh the access token before it expires.",
+          "claimIds": [
+            "c19"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Sign the Acceptable Use Policy",
+          "holder": "you",
+          "detail": "Read it first, because it binds your company. Then copy the install link.",
+          "claimIds": [
+            "c10"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Install with your first customers",
+          "holder": "you",
+          "detail": "Tell them about the warning screen. Each needs an admin who can install apps.",
+          "claimIds": [
+            "c3",
+            "c8",
+            "c11"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Get three customers using it",
+          "holder": "you",
+          "detail": "Start this early. It is the step you cannot rush, and test accounts do not count.",
+          "claimIds": [
+            "c12",
+            "c13"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Write the setup guide and listing",
+          "holder": "agent",
+          "detail": "Draft the setup guide, listing text and shared data table. Check that every scope is used.",
+          "claimIds": [
+            "c5",
+            "c14",
+            "c15",
+            "c22"
+          ],
+          "handsOnMinutes": 120
+        },
+        {
+          "title": "Submit the listing",
+          "holder": "you",
+          "detail": "Check every link first, because pages that do not load hold up the review.",
+          "claimIds": [
+            "c14",
+            "c18"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Wait for the listing review",
+          "holder": "provider",
+          "detail": "Your limit stays at 25 installs while you wait.",
+          "claimIds": [
+            "c8",
+            "c16",
+            "c17"
+          ],
+          "handsOnMinutes": null
+        }
+      ]
+    }
+  },
+  "submissionPack": [
+    {
+      "item": "Three active installs outside your organization",
+      "claimIds": [
+        "c12",
+        "c13"
+      ]
+    },
+    {
+      "item": "Public setup guide for the HubSpot integration",
+      "claimIds": [
+        "c14"
+      ]
+    },
+    {
+      "item": "Live terms of service and privacy policy",
+      "claimIds": [
+        "c15"
+      ]
+    },
+    {
+      "item": "A scope list with nothing unused",
+      "claimIds": [
+        "c5"
+      ]
+    }
+  ],
+  "notFound": [
+    {
+      "question": "cost",
+      "nextStep": "The pages read name no fee for the app or the listing. Check the Technology Partner Program Agreement."
+    },
+    {
+      "question": "who_can_create",
+      "nextStep": "The pages read cover who can install an app, not who can create one. Check your own role in HubSpot under Development."
+    },
+    {
+      "question": "rejection",
+      "nextStep": "The pages read do not say how to appeal or resubmit. Ask the Ecosystem Quality team when it sends feedback."
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+      "title": "Create a new app using the CLI - HubSpot docs",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration",
+      "title": "App configuration - HubSpot docs",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "title": "Manage apps in HubSpot - HubSpot docs",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "title": "Working with OAuth - HubSpot docs",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "title": "App listing requirements in the HubSpot Marketplace - HubSpot docs",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/changelog/legacy-public-app-creation-sunset",
+      "title": "Legacy Public App Creation Sunset",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "title": "New Marketplace Distribution App Install Limits",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/authentication/manage-oauth-tokens",
+      "title": "Manage OAuth access tokens using the v3 APIs - HubSpot docs",
+      "readAt": "2026-12-22"
+    }
+  ]
+}

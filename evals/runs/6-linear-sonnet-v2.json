@@ -1,0 +1,797 @@
+{
+  "app": "Linear (OAuth 2.0 apps for the Linear API, including agents)",
+  "provider": "Linear",
+  "officialDomains": [
+    "linear.app"
+  ],
+  "summary": "For a standard OAuth app, the pages show no Linear review before other workspaces can install it: you set the app's distribution to public, and review applies to the integration directory listing. The main things to watch are customer-side admin controls, and an agents guide that says to submit agents to the directory to make them available to other workspaces.",
+  "claims": [
+    {
+      "id": "c1",
+      "question": "create_app",
+      "statement": "You create an OAuth2 application in Linear and configure its redirect callback URLs.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "Create a new OAuth2 Application and configure the redirect callback URLs to your application.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c2",
+      "question": "create_app",
+      "statement": "OAuth applications are created and managed in Settings > Administration > API.",
+      "sourceUrl": "https://linear.app/docs/api-and-webhooks",
+      "quote": "Create and manage webhooks and OAuth applications in Settings > Administration > API.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:25.482Z"
+    },
+    {
+      "id": "c3",
+      "question": "who_can_create",
+      "statement": "You need admin permissions in the workspace to view the page where OAuth applications are managed.",
+      "sourceUrl": "https://linear.app/docs/api-and-webhooks",
+      "quote": "Admin permissions in your workspace are necessary to view this page.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:25.482Z"
+    },
+    {
+      "id": "c4",
+      "question": "create_app",
+      "statement": "Linear highly recommends a separate workspace for managing the OAuth2 application, because each admin user will have access to it.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "It is highly recommended you create a workspace for the purpose of managing the OAuth2 Application, as each admin user will have access.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c5",
+      "question": "redirects_and_secrets",
+      "statement": "In an app manifest, you register at least 1 and at most 32 redirect URIs, and they must be unique.",
+      "sourceUrl": "https://linear.app/developers/oauth-app-manifests",
+      "quote": "Required: yes\nMinimum items: 1\nMaximum items: 32\nValues must be unique",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:16.005Z"
+    },
+    {
+      "id": "c6",
+      "question": "redirects_and_secrets",
+      "statement": "Redirect URIs must be absolute HTTP or HTTPS URLs.",
+      "sourceUrl": "https://linear.app/developers/oauth-app-manifests",
+      "quote": "A redirect URI registered for the OAuth app. Repeat this parameter to provide multiple values.\nFormat: absolute HTTP or HTTPS URL",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:16.005Z"
+    },
+    {
+      "id": "c7",
+      "question": "redirects_and_secrets",
+      "statement": "The app name must be 2 to 80 characters and must not contain Linear, http:// or https://.",
+      "sourceUrl": "https://linear.app/developers/oauth-app-manifests",
+      "quote": "Min length: 2\nMax length: 80\nMust not contain Linear\nMust not contain http:// or https://",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:16.005Z"
+    },
+    {
+      "id": "c8",
+      "question": "redirects_and_secrets",
+      "statement": "Rotating the client secret immediately invalidates client credentials tokens, but not access or refresh tokens already granted to workspaces.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "Rotating your client secret immediately invalidates any client credentials tokens issued for your application. It does not revoke access or refresh tokens already granted to individual workspaces",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c9",
+      "question": "redirects_and_secrets",
+      "statement": "With the PKCE flow, the client secret is optional at the token exchange.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "client_secret\n(optional) Application’s client secret\ncode_verifier\n(required)",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c10",
+      "question": "scopes",
+      "statement": "The read scope is the default and is always present.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "read - (Default) Read access for the user’s account. This scope will always be present.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c11",
+      "question": "scopes",
+      "statement": "The write scope gives write access to the user's account, and Linear points apps that only create comments to a narrower scope.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "write - Write access for the user’s account. If your application only needs to create comments, use a more targeted scope",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c12",
+      "question": "scopes",
+      "statement": "The admin scope works only with the user actor and grants access to admin-level endpoints.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "admin - User actor only. Grants access to admin-level endpoints. Request it only when needed.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c13",
+      "question": "scopes",
+      "statement": "Narrower scopes include issues:create, for creating and updating issues and related actions.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "issues:create - Allows creating and updating issues, creating their attachments, subscribing and unsubscribing from issues, and uploading files and images.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c14",
+      "question": "scopes",
+      "statement": "Agents can request additional scopes so they can be mentioned and assigned; both are optional.",
+      "sourceUrl": "https://linear.app/developers/agents",
+      "quote": "the ability to mention and assign your agent is optional and must be requested through the use of two new additional scopes",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:27.083Z"
+    },
+    {
+      "id": "c15",
+      "question": "private_use",
+      "statement": "An app is private by default. The distribution setting controls whether it is available only in the current workspace or installable by others.",
+      "sourceUrl": "https://linear.app/developers/oauth-app-manifests",
+      "quote": "Whether the app should be available only in the current workspace or installable by other workspaces.\nAllowed values: private, public\nDefault: private",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:16.005Z"
+    },
+    {
+      "id": "c16",
+      "question": "public_access",
+      "statement": "Setting distribution to public makes the application publicly installable.",
+      "sourceUrl": "https://linear.app/developers/oauth-app-manifests",
+      "quote": "Whether the application is private to one workspace or publicly installable.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:16.005Z"
+    },
+    {
+      "id": "c17",
+      "question": "public_access",
+      "statement": "For agents, Linear's guide says to submit the agent to the integration directory to make it available to other workspaces.",
+      "sourceUrl": "https://linear.app/developers/agents",
+      "quote": "To make your agent available to other workspaces, submit your agent to Linear’s integration directory.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:27.083Z"
+    },
+    {
+      "id": "c18",
+      "question": "private_use",
+      "statement": "Installing an app with actor=app (agents and service accounts) requires admin permissions.",
+      "sourceUrl": "https://linear.app/developers/agents",
+      "quote": "Because this will be installed with a workspace scope admin permissions are required to complete the installation.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:27.083Z"
+    },
+    {
+      "id": "c19",
+      "question": "public_access",
+      "statement": "Third-party application approvals are available to customer workspaces on any paid plan.",
+      "sourceUrl": "https://linear.app/docs/third-party-application-approvals",
+      "quote": "Third-party application approvals are available on any paid plan.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:24.802Z"
+    },
+    {
+      "id": "c20",
+      "question": "public_access",
+      "statement": "Where approvals are on, a member who tries to install an app is shown a screen to request approval.",
+      "sourceUrl": "https://linear.app/docs/third-party-application-approvals",
+      "quote": "When a workspace member tries to install a third-party app, Linear will display a screen which allows the member to request approval",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:24.802Z"
+    },
+    {
+      "id": "c21",
+      "question": "review_requirements",
+      "statement": "To be listed in the integration directory, you fill out Linear's submission form.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "Fill out this form. It includes a sample page to give you a sense of copy style and length.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c22",
+      "question": "review_requirements",
+      "statement": "Directory assets go to integrations@linear.app or are linked in the form.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "Submit assets to integrations@linear.app or include a link in the form.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c23",
+      "question": "review_requirements",
+      "statement": "The listing needs a 320px by 320px color icon.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "Color icon 320px by 320px in .svg, .jpeg, or .png file format",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c24",
+      "question": "review_requirements",
+      "statement": "The listing needs a 320px x 320px white monochrome icon.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "Monochrome (white) icon 320px x 320px in.svg, .jpeg, or .png file format",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c25",
+      "question": "review_requirements",
+      "statement": "The listing takes showcase images, 3 at most, at 1600px x 1000px.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "Showcase images (1-3 max) 1600px x 1000px in .svg, .jpeg, or .png file format",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c26",
+      "question": "rejection",
+      "statement": "The directory accepts integrations Linear thinks are useful to the community and that are built by formal companies.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "We’ll accept integrations that we think are useful to the community and are built by formal companies.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c27",
+      "question": "rejection",
+      "statement": "The directory generally does not accept scripts, low-effort or vibe coded apps, or apps built by hobbyists, though you can email Linear to make a case.",
+      "sourceUrl": "https://linear.app/developers/integration-directory",
+      "quote": "We generally do not accept scripts, low-effort/vibe coded or apps built by hobbyists, but feel free to reach out to integrations@linear.app if you think it should be included.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "id": "c28",
+      "question": "cost",
+      "statement": "Developing agents in Linear costs nothing.",
+      "sourceUrl": "https://linear.app/developers/agents",
+      "quote": "It does not cost anything to develop agents in Linear.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:27.083Z"
+    },
+    {
+      "id": "c29",
+      "question": "cost",
+      "statement": "The pricing page lists API and webhook access as included on every plan.",
+      "sourceUrl": "https://linear.app/pricing",
+      "quote": "API and webhook access\nIncluded\nIncluded\nIncluded\nIncluded",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:27.828Z"
+    },
+    {
+      "id": "c30",
+      "question": "token_lifetime",
+      "statement": "With the authorization code grant, the access token is valid for 24 hours and must be refreshed when it expires.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "The access token is valid for 24 hours and will need to be refreshed when it expires.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c31",
+      "question": "token_lifetime",
+      "statement": "Each refresh token expires 30 days after issuance, and a successful refresh returns a new pair.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "Each refresh token expires 30 days after issuance. A successful refresh returns a new access token and refresh token",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "id": "c32",
+      "question": "token_lifetime",
+      "statement": "Client credentials tokens are valid for 30 days and come with no refresh token.",
+      "sourceUrl": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "Client-credentials tokens use the app actor, are valid for 30 days, and do not include a refresh token.",
+      "evidence": "documented",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    }
+  ],
+  "rejected": [],
+  "routes": {
+    "my_team": {
+      "approval": "none",
+      "headline": "Keep the app private and connect your own workspace; no Linear review appears on this path.",
+      "claimIds": [
+        "c15"
+      ],
+      "stages": [
+        {
+          "title": "Create the OAuth app as an admin",
+          "holder": "you",
+          "detail": "Open Settings > Administration > API, create the application, set your redirect URL and keep distribution private. Choose a name without \"Linear\" in it.",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c3",
+            "c7",
+            "c15"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Build the OAuth flow and token refresh",
+          "holder": "agent",
+          "detail": "Implement authorization and the callback, request only the scopes you need, and store and refresh the token pair.",
+          "claimIds": [
+            "c10",
+            "c11",
+            "c13",
+            "c30",
+            "c31"
+          ],
+          "handsOnMinutes": 3
+        },
+        {
+          "title": "Authorize your own workspace",
+          "holder": "you",
+          "detail": "Sign in and approve the consent screen. An agent or service account install (actor=app) needs a workspace admin.",
+          "claimIds": [
+            "c18"
+          ],
+          "handsOnMinutes": 3
+        }
+      ]
+    },
+    "few_customers": {
+      "approval": "none",
+      "headline": "Set the app to public and send pilot customers your authorization link; their own side may need to approve it, and agents have a caveat in Linear's docs.",
+      "claimIds": [
+        "c16"
+      ],
+      "stages": [
+        {
+          "title": "Create a public OAuth app",
+          "holder": "you",
+          "detail": "Preferably in a separate workspace, create the app as an admin with distribution set to public and your redirect URLs.",
+          "claimIds": [
+            "c3",
+            "c4",
+            "c16",
+            "c6"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Build the OAuth flow and token refresh",
+          "holder": "agent",
+          "detail": "Implement authorization, callback, per-workspace token storage and refresh.",
+          "claimIds": [
+            "c1",
+            "c30",
+            "c31"
+          ],
+          "handsOnMinutes": 3
+        },
+        {
+          "title": "Confirm agent distribution with Linear",
+          "holder": "you",
+          "detail": "Only if you are shipping an agent: Linear's agents guide says to submit to the directory for other workspaces, so ask integrations@linear.app whether a pilot can install before listing.",
+          "claimIds": [
+            "c17",
+            "c16"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Have each customer authorize the app",
+          "holder": "you",
+          "detail": "Send the authorization link. If the customer requires app approvals, their member requests it and waits for their side to approve.",
+          "claimIds": [
+            "c19",
+            "c20",
+            "c18"
+          ],
+          "handsOnMinutes": 10
+        }
+      ]
+    },
+    "anyone": {
+      "approval": "none",
+      "headline": "A public app is installable by other workspaces; a directory listing is a separate, reviewed step, which Linear's agents guide says to take for agents.",
+      "claimIds": [
+        "c16"
+      ],
+      "stages": [
+        {
+          "title": "Create a public OAuth app",
+          "holder": "you",
+          "detail": "Preferably in a separate workspace, create the app as an admin with distribution set to public and your production redirect URLs.",
+          "claimIds": [
+            "c3",
+            "c4",
+            "c16",
+            "c6"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Build the OAuth flow and token refresh",
+          "holder": "agent",
+          "detail": "Implement authorization, callback, per-workspace token storage and refresh.",
+          "claimIds": [
+            "c1",
+            "c30",
+            "c31"
+          ],
+          "handsOnMinutes": 3
+        },
+        {
+          "title": "Submit to the integration directory",
+          "holder": "you",
+          "detail": "Optional for a standard OAuth app as far as these pages show; for agents, the agents guide says to do it. Send the form and the listing assets.",
+          "claimIds": [
+            "c17",
+            "c21",
+            "c22",
+            "c23",
+            "c24",
+            "c25"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Wait for Linear's listing review",
+          "holder": "provider",
+          "detail": "Only applies if you submit a listing. No review time was found.",
+          "claimIds": [
+            "c26",
+            "c27"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Let customers authorize the app",
+          "holder": "you",
+          "detail": "Customers connect through your authorization link. Where they require app approvals, their own side approves first.",
+          "claimIds": [
+            "c16",
+            "c19",
+            "c20"
+          ],
+          "handsOnMinutes": 5
+        }
+      ]
+    }
+  },
+  "submissionPack": [
+    {
+      "item": "Completed integration directory submission form, including listing copy in the style of its sample page",
+      "claimIds": [
+        "c21"
+      ]
+    },
+    {
+      "item": "Color icon, 320px by 320px (.svg, .jpeg or .png)",
+      "claimIds": [
+        "c23"
+      ]
+    },
+    {
+      "item": "White monochrome icon, 320px x 320px (.svg, .jpeg or .png)",
+      "claimIds": [
+        "c24"
+      ]
+    },
+    {
+      "item": "Showcase images (1-3), 1600px x 1000px",
+      "claimIds": [
+        "c25"
+      ]
+    },
+    {
+      "item": "A way to send the assets: email to integrations@linear.app or a link in the form",
+      "claimIds": [
+        "c22"
+      ]
+    },
+    {
+      "item": "Evidence that a formal company built the integration and that it is useful to Linear users",
+      "claimIds": [
+        "c26",
+        "c27"
+      ]
+    }
+  ],
+  "notFound": [
+    {
+      "question": "review_time",
+      "nextStep": "Email integrations@linear.app and ask how long directory review currently takes; no timeline appeared on the pages read."
+    },
+    {
+      "question": "rejection",
+      "nextStep": "Ask integrations@linear.app whether a declined submission gets feedback and can be resubmitted. Only the directory acceptance criteria were found."
+    },
+    {
+      "question": "public_access",
+      "nextStep": "For agents, ask integrations@linear.app whether a public app can be installed by other workspaces before it is listed; the agents guide and the manifest reference leave this unclear."
+    },
+    {
+      "question": "scopes",
+      "nextStep": "No page read says a scope needs Linear's approval. Confirm with Linear if you plan to request admin or customer data scopes."
+    },
+    {
+      "question": "cost",
+      "nextStep": "Ask integrations@linear.app whether listing has a fee or needs a security assessment; neither was mentioned on the pages read. The no-cost statement found covers developing agents."
+    }
+  ],
+  "problems": [],
+  "meaningCheck": "passed",
+  "checkedAt": "2026-12-22T13:33:28.851Z",
+  "sources": [
+    {
+      "url": "https://linear.app/developers/oauth-2-0-authentication",
+      "title": "OAuth 2.0 authentication – Linear Developers",
+      "readAt": "2026-12-22T13:31:11.153Z"
+    },
+    {
+      "url": "https://linear.app/developers/integration-directory",
+      "title": "Integration Directory – Linear Developers",
+      "readAt": "2026-12-22T13:31:12.968Z"
+    },
+    {
+      "url": "https://linear.app/docs/integration-directory",
+      "title": "Integration Directory – Linear Docs",
+      "readAt": "2026-12-22T13:31:13.953Z"
+    },
+    {
+      "url": "https://linear.app/developers/oauth-app-manifests",
+      "title": "OAuth application manifests – Linear Developers",
+      "readAt": "2026-12-22T13:31:16.005Z"
+    },
+    {
+      "url": "https://linear.app/docs/third-party-application-approvals",
+      "title": "Third-Party App Approvals – Linear Docs",
+      "readAt": "2026-12-22T13:31:24.802Z"
+    },
+    {
+      "url": "https://linear.app/docs/api-and-webhooks",
+      "title": "API and Webhooks – Linear Docs",
+      "readAt": "2026-12-22T13:31:25.482Z"
+    },
+    {
+      "url": "https://linear.app/developers/oauth-actor-authorization",
+      "title": "OAuth actor authorization – Linear Developers",
+      "readAt": "2026-12-22T13:31:26.143Z"
+    },
+    {
+      "url": "https://linear.app/developers/agents",
+      "title": "Getting Started – Linear Developers",
+      "readAt": "2026-12-22T13:31:27.083Z"
+    },
+    {
+      "url": "https://linear.app/pricing",
+      "title": "Pricing – Linear",
+      "readAt": "2026-12-22T13:31:27.828Z"
+    },
+    {
+      "url": "https://linear.app/terms",
+      "title": "Terms of Service",
+      "readAt": "2026-12-22T13:31:35.937Z"
+    },
+    {
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLSdYKtml_JsVv-sXuP4_eiT-l-8K6IaoEQrxdAP_7w-mb1-hSQ/viewform?usp=sf_link",
+      "title": "Linear integration submission",
+      "readAt": "2026-12-22T13:31:36.918Z"
+    },
+    {
+      "url": "https://linear.app/legal",
+      "title": "Legal",
+      "readAt": "2026-12-22T13:31:43.855Z"
+    }
+  ],
+  "runner": "claude-code",
+  "model": "claude-sonnet-5-6",
+  "events": [
+    {
+      "atMs": 2537,
+      "type": "searched",
+      "query": "Linear OAuth 2.0 authentication developers create application"
+    },
+    {
+      "atMs": 2896,
+      "type": "searched",
+      "query": "Linear integration directory submission review requirements OAuth app"
+    },
+    {
+      "atMs": 11171,
+      "type": "searched",
+      "query": "Linear docs third-party application approvals admin OAuth app installation workspace"
+    },
+    {
+      "atMs": 11522,
+      "type": "page_read",
+      "url": "https://linear.app/developers/oauth-2-0-authentication",
+      "title": "OAuth 2.0 authentication – Linear Developers",
+      "via": "direct",
+      "characters": 19348
+    },
+    {
+      "atMs": 11641,
+      "type": "searched",
+      "query": "Linear OAuth app \"public\" toggle other workspaces install client credentials token developer settings who can create admin"
+    },
+    {
+      "atMs": 13336,
+      "type": "page_read",
+      "url": "https://linear.app/developers/integration-directory",
+      "title": "Integration Directory – Linear Developers",
+      "via": "direct",
+      "characters": 3130
+    },
+    {
+      "atMs": 14322,
+      "type": "page_read",
+      "url": "https://linear.app/docs/integration-directory",
+      "title": "Integration Directory – Linear Docs",
+      "via": "direct",
+      "characters": 3092
+    },
+    {
+      "atMs": 16373,
+      "type": "page_read",
+      "url": "https://linear.app/developers/oauth-app-manifests",
+      "title": "OAuth application manifests – Linear Developers",
+      "via": "direct",
+      "characters": 10891
+    },
+    {
+      "atMs": 25170,
+      "type": "page_read",
+      "url": "https://linear.app/docs/third-party-application-approvals",
+      "title": "Third-Party App Approvals – Linear Docs",
+      "via": "direct",
+      "characters": 2017
+    },
+    {
+      "atMs": 25850,
+      "type": "page_read",
+      "url": "https://linear.app/docs/api-and-webhooks",
+      "title": "API and Webhooks – Linear Docs",
+      "via": "direct",
+      "characters": 2906
+    },
+    {
+      "atMs": 25910,
+      "type": "searched",
+      "query": "Linear integration directory submission review time how long rejected OAuth app"
+    },
+    {
+      "atMs": 26282,
+      "type": "searched",
+      "query": "Linear API terms developer terms OAuth application suspend revoke violation"
+    },
+    {
+      "atMs": 26511,
+      "type": "page_read",
+      "url": "https://linear.app/developers/oauth-actor-authorization",
+      "title": "OAuth actor authorization – Linear Developers",
+      "via": "direct",
+      "characters": 3595
+    },
+    {
+      "atMs": 27451,
+      "type": "page_read",
+      "url": "https://linear.app/developers/agents",
+      "title": "Getting Started – Linear Developers",
+      "via": "direct",
+      "characters": 5746
+    },
+    {
+      "atMs": 28196,
+      "type": "page_read",
+      "url": "https://linear.app/pricing",
+      "title": "Pricing – Linear",
+      "via": "direct",
+      "characters": 4694
+    },
+    {
+      "atMs": 36305,
+      "type": "page_read",
+      "url": "https://linear.app/terms",
+      "title": "Terms of Service",
+      "via": "direct",
+      "characters": 36899
+    },
+    {
+      "atMs": 37287,
+      "type": "page_read",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLSdYKtml_JsVv-sXuP4_eiT-l-8K6IaoEQrxdAP_7w-mb1-hSQ/viewform?usp=sf_link",
+      "title": "Linear integration submission",
+      "via": "direct",
+      "characters": 596
+    },
+    {
+      "atMs": 44223,
+      "type": "page_read",
+      "url": "https://linear.app/legal",
+      "title": "Legal",
+      "via": "direct",
+      "characters": 454
+    },
+    {
+      "atMs": 44353,
+      "type": "searched",
+      "query": "site:linear.app developers \"public\" OAuth application other workspaces \"Public\" toggle integration install without review changelog"
+    },
+    {
+      "atMs": 87695,
+      "type": "checking_guide",
+      "attempt": 1
+    },
+    {
+      "atMs": 102137,
+      "type": "guide_checked",
+      "accepted": 31,
+      "rejected": 1,
+      "attempt": 1
+    },
+    {
+      "atMs": 131384,
+      "type": "checking_guide",
+      "attempt": 2
+    },
+    {
+      "atMs": 149219,
+      "type": "guide_checked",
+      "accepted": 32,
+      "rejected": 0,
+      "attempt": 2
+    }
+  ],
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "inputTokens": 100172,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 6999
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "inputTokens": 16,
+      "cacheReadTokens": 314438,
+      "cacheWriteTokens": 78150,
+      "outputTokens": 16361
+    }
+  ],
+  "judgeUsage": [
+    {
+      "model": "claude-haiku-5-5",
+      "inputTokens": 25006,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 21
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "inputTokens": 2,
+      "cacheReadTokens": 757,
+      "cacheWriteTokens": 24407,
+      "outputTokens": 1983
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "inputTokens": 25706,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 21
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "inputTokens": 2,
+      "cacheReadTokens": 757,
+      "cacheWriteTokens": 25105,
+      "outputTokens": 2447
+    }
+  ],
+  "durationMs": 157544
+}

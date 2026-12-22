@@ -1,0 +1,583 @@
+{
+  "app": "Gmail",
+  "provider": "Google",
+  "summary": "Gmail's rules depend on the scope you ask for. Sending mail is a sensitive scope. Reading mail is a restricted one, with a longer review and a yearly security assessment if data passes through a server. Apps used only inside your own Google Workspace organization skip verification.",
+  "checkedAt": "2026-12-22",
+  "claims": [
+    {
+      "id": "c1",
+      "question": "create_app",
+      "statement": "Create an OAuth client on the Clients page of the Google Auth Platform.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549257?hl=en",
+      "quote": "Navigate to the Google Auth Platform Clients page.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c2",
+      "question": "redirects_and_secrets",
+      "statement": "Google shows the client secret only when you create the client, so store it then.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549257?hl=en",
+      "quote": "Your application's client secret will only be shown after you create the client.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c3",
+      "question": "redirects_and_secrets",
+      "statement": "Redirect addresses must use HTTPS. Localhost is exempt.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549257?hl=en",
+      "quote": "Redirect URIs must use the HTTPS scheme, not plain HTTP. Localhost URIs (including localhost IP address URIs) are exempt from this rule.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c4",
+      "question": "scopes",
+      "statement": "Sending mail needs only gmail.send, which Google classes as sensitive.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "use the sensitive https://www.googleapis.com/auth/gmail.send scope instead",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c5",
+      "question": "scopes",
+      "statement": "Reading messages with gmail.readonly is a restricted scope, the strictest class.",
+      "sourceUrl": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "quote": "Restricted scopes Scope code Description https://mail.google.com/ Read, compose, send, and permanently delete all your email from Gmail. Note: Request this scope only if your application needs to immediately and permanently delete threads and messages, bypassing the trash. You can perform all other actions using less permissive scopes. https://www.googleapis.com/auth/gmail.readonly View your email messages and settings.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c6",
+      "question": "who_can_create",
+      "statement": "For internal use, the Google Cloud project must belong to your organization.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "The project must be owned by the organization, and its OAuth consent screen needs to be configured for an Internal user type.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c7",
+      "question": "private_use",
+      "statement": "An app used only inside your Google Workspace organization does not need verification.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "How can I mark my app as internal-only so it doesn't require verification?",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c8",
+      "question": "private_use",
+      "statement": "In testing mode, only up to 100 test users that you list can connect.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "Projects configured with a publishing status of Testing are limited to up to 100 test users listed in the OAuth consent screen.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c9",
+      "question": "token_lifetime",
+      "statement": "In testing mode, a user's access ends seven days after they agree, including the refresh token.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "Authorizations by a test user will expire seven days from the time of consent. If your OAuth client requests an offline access type and receives a refresh token, that token will also expire.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c10",
+      "question": "public_access",
+      "statement": "A public app that asks for certain user data must complete verification.",
+      "sourceUrl": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "quote": "If your public application uses scopes that permit access to certain user data, it must complete a verification process.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c11",
+      "question": "public_access",
+      "statement": "An unverified app is capped at 100 new users in total.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "100 new users in total, after the app presents the unverified app screen",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c12",
+      "question": "review_requirements",
+      "statement": "An app that can reach restricted data through a server needs a security assessment from an approved assessor.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Every app that requests access to Google users' restricted data and has the ability to access data from or through a third-party server must go through a security assessment from Google-empanelled security assessors.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c13",
+      "question": "review_requirements",
+      "statement": "You need a video that shows how a user grants access and how the app uses each scope.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Prepare a video that fully demonstrates how a user initiates and grants access to the requested scopes and shows, in detail, the usage of the granted sensitive and restricted scopes in the app.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c14",
+      "question": "review_requirements",
+      "statement": "Your privacy policy must sit on the same domain as your home page.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "The privacy policy must be visible to users, hosted within the same domain as your application's home page, and linked to on the OAuth consent screen",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c15",
+      "question": "review_requirements",
+      "statement": "You must prove that you own your domains in Google Search Console.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Verify ownership of your project's authorized domains within the Google Search Console.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c16",
+      "question": "review_time",
+      "statement": "Google estimates 10 business days for sensitive scopes.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "Sensitive Scope Verification Ensure that an app’s usage of sensitive scopes is not deceptive and in alignment with the appropriate use case, limited use, and minimum scope requirements, to protect user data per the Google API policy and the Additional Requirements for Specific API Scopes. 10 Business days",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c17",
+      "question": "review_time",
+      "statement": "Google estimates 6 weeks for restricted scopes, and says that its estimates are not guaranteed.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "Restricted Scope Verification Ensure that an app does not misuse user data obtained using restricted scopes per the Google API policy and the Additional Requirements for Specific API Scopes. An additional Security assessment is required to demonstrate a minimum level of capability in handling data securely and deleting user data upon user request. 6 weeks * Please note that these estimates are not guaranteed and will vary based on developer responsiveness",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c18",
+      "question": "review_time",
+      "statement": "In one Google forum post, a developer said that a sensitive scope review had been pending for about 12 weeks.",
+      "sourceUrl": "https://discuss.google.dev/t/oauth-verification-stuck-for-12-weeks/391690",
+      "quote": "I am requesting urgent manual assistance with an OAuth verification that has been pending for approximately 12 weeks (86+ days) with zero communication from your team.",
+      "evidence": "reported",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c19",
+      "question": "cost",
+      "statement": "Google charges no fee for the security assessment. You agree a price with the assessor.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "Google does not charge the developer any fees for security assessment. Security assessments are conducted by CASA authorized independent security assessors. The App Defense Alliance (ADA) provides industry standard based requirements against which the independent security assessor tests an app. The cost for such a service is agreed on between the developer and the assessor without any involvement from Google.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c20",
+      "question": "review_requirements",
+      "statement": "The security assessment has to be repeated at least every 12 months.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "apps must be reverified for compliance and complete a security assessment at least every 12 months after your assessor's Letter of Assessment (LOA) approval date.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c21",
+      "question": "token_lifetime",
+      "statement": "A Gmail refresh token stops working when the user changes their password.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2",
+      "quote": "The user changed passwords and the refresh token contains Gmail scopes.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c22",
+      "question": "rejection",
+      "statement": "After a rejection, users can no longer give the app the scopes that were not approved.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "If the app has been rejected for sensitive or restricted scopes, users’ access to the unapproved sensitive or restricted scopes in the app via OAuth will no longer work.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c23",
+      "question": "review_requirements",
+      "statement": "Google prohibits using Gmail data to train or improve general AI models.",
+      "sourceUrl": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "Google User Data may not be used to train or improve foundational models or be stored in conjunction with foundational models.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c24",
+      "question": "private_use",
+      "statement": "Workspace admins may have to allow an internal app before it can reach Gmail data.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "User authorization of scopes associated with restricted Google Workspace services, including high-risk Gmail and Drive scopes, might require additional configuration by your organization's administrators.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c25",
+      "question": "public_access",
+      "statement": "The cap on an unverified app lasts for the project's whole life. It never resets.",
+      "sourceUrl": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "The user cap applies over the entire lifetime of the project, and it cannot be reset or changed.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c26",
+      "question": "review_requirements",
+      "statement": "Your home page must be open to everyone, not only to signed-in users.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Your home page must be publicly accessible, and not just accessible to your site's logged-in users.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c27",
+      "question": "review_requirements",
+      "statement": "Your branding must be published before you can ask for a review of your scopes.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Note that you must have a published branding status before you can request verification for data access.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c28",
+      "question": "private_use",
+      "statement": "An app used by only a few people you know personally is also exempt from verification. They still see the warning screen.",
+      "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "if your app is used by only a few users, all of whom are known personally to you. You and your limited number of users might be comfortable with advancing through the unverified app screen",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    }
+  ],
+  "rejected": [],
+  "routes": {
+    "my_team": {
+      "approval": "none",
+      "headline": "No verification if everyone is in your Google Workspace organization and you mark the app Internal.",
+      "claimIds": [
+        "c7"
+      ],
+      "stages": [
+        {
+          "title": "Create the project in your organization",
+          "holder": "you",
+          "detail": "Set the user type to Internal. If you cannot see that option, the project is outside your organization.",
+          "claimIds": [
+            "c6",
+            "c7"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Choose the narrowest scope",
+          "holder": "you",
+          "detail": "This decides the size of the whole job. If your app only sends mail, stay on gmail.send and avoid the restricted class.",
+          "claimIds": [
+            "c4",
+            "c5"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create the project and OAuth client",
+          "holder": "you",
+          "detail": "Copy the client secret straight into your secret store. You cannot see it again.",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow, and send people back to sign-in when a refresh token stops working.",
+          "claimIds": [
+            "c9",
+            "c21"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Ask your Workspace admin to allow the app",
+          "holder": "you",
+          "detail": "Needed only if your admin restricts access to Gmail data.",
+          "claimIds": [
+            "c24"
+          ],
+          "handsOnMinutes": 10
+        }
+      ]
+    },
+    "few_customers": {
+      "approval": "needed",
+      "headline": "You can pilot with up to 100 listed test users, but each must reconnect every seven days. Lasting access needs verification.",
+      "claimIds": [
+        "c8",
+        "c9",
+        "c10"
+      ],
+      "stages": [
+        {
+          "title": "Choose the narrowest scope",
+          "holder": "you",
+          "detail": "This decides the size of the whole job. If your app only sends mail, stay on gmail.send and avoid the restricted class.",
+          "claimIds": [
+            "c4",
+            "c5"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create the project and OAuth client",
+          "holder": "you",
+          "detail": "Copy the client secret straight into your secret store. You cannot see it again.",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow, and send people back to sign-in when a refresh token stops working.",
+          "claimIds": [
+            "c9",
+            "c21"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Run a pilot in testing mode",
+          "holder": "you",
+          "detail": "Add each customer's email address as a test user. Tell them about the warning screen and the weekly reconnect.",
+          "claimIds": [
+            "c8",
+            "c9"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Start verification while the pilot runs",
+          "holder": "you",
+          "detail": "Follow the steps for anyone. Do not use the unverified cap as a launch plan, because it never resets.",
+          "claimIds": [
+            "c10",
+            "c11",
+            "c25"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Wait for verification",
+          "holder": "provider",
+          "detail": "Customers in the pilot keep reconnecting every seven days until this is done.",
+          "claimIds": [
+            "c9",
+            "c16",
+            "c17",
+            "c18"
+          ],
+          "handsOnMinutes": null
+        }
+      ]
+    },
+    "anyone": {
+      "approval": "needed",
+      "headline": "Verification is required. Reading mail through a server also brings a paid security assessment every year.",
+      "claimIds": [
+        "c10",
+        "c12",
+        "c19",
+        "c20"
+      ],
+      "stages": [
+        {
+          "title": "Choose the narrowest scope",
+          "holder": "you",
+          "detail": "This decides the size of the whole job. If your app only sends mail, stay on gmail.send and avoid the restricted class.",
+          "claimIds": [
+            "c4",
+            "c5"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Create the project and OAuth client",
+          "holder": "you",
+          "detail": "Copy the client secret straight into your secret store. You cannot see it again.",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in flow, and send people back to sign-in when a refresh token stops working.",
+          "claimIds": [
+            "c9",
+            "c21"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Publish a home page and privacy policy",
+          "holder": "agent",
+          "detail": "Have your agent draft both. State how you use Gmail data and whether any of it reaches an AI model.",
+          "claimIds": [
+            "c14",
+            "c23",
+            "c26"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Verify your domain and branding",
+          "holder": "you",
+          "detail": "Do this first. Google will not review your scopes until your branding is published.",
+          "claimIds": [
+            "c15",
+            "c27"
+          ],
+          "handsOnMinutes": 30
+        },
+        {
+          "title": "Record the demo video",
+          "holder": "you",
+          "detail": "Show the consent screen in English, with the app name and client ID visible. Then show every scope in use.",
+          "claimIds": [
+            "c13"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Submit your scopes for verification",
+          "holder": "you",
+          "detail": "Explain why a narrower scope would not work. Then watch the support and developer email addresses.",
+          "claimIds": [
+            "c10"
+          ],
+          "handsOnMinutes": 45
+        },
+        {
+          "title": "Wait for verification",
+          "holder": "provider",
+          "detail": "Plan for longer than the estimate, because Google does not guarantee it.",
+          "claimIds": [
+            "c16",
+            "c17",
+            "c18",
+            "c22"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Complete the security assessment",
+          "holder": "you",
+          "detail": "Only for restricted scopes used through a server. Ask several assessors for a price early.",
+          "claimIds": [
+            "c12",
+            "c19",
+            "c20"
+          ],
+          "handsOnMinutes": 480
+        }
+      ]
+    }
+  },
+  "submissionPack": [
+    {
+      "item": "Public home page that describes the app",
+      "claimIds": [
+        "c26"
+      ]
+    },
+    {
+      "item": "Privacy policy on the same domain, covering Gmail data",
+      "claimIds": [
+        "c14",
+        "c23"
+      ]
+    },
+    {
+      "item": "Proof of domain ownership in Search Console",
+      "claimIds": [
+        "c15"
+      ]
+    },
+    {
+      "item": "Unlisted YouTube video of the consent flow and every scope in use",
+      "claimIds": [
+        "c13"
+      ]
+    },
+    {
+      "item": "Security assessment, if you read mail through a server",
+      "claimIds": [
+        "c12"
+      ]
+    }
+  ],
+  "notFound": [
+    {
+      "question": "cost",
+      "nextStep": "Google publishes no price for the assessment. Ask several approved assessors for quotes before you commit to reading mail."
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "title": "Manage App Audience - Google Cloud Platform Console Help",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://support.google.com/cloud/answer/15549257?hl=en",
+      "title": "Manage OAuth Clients - Google Cloud Platform Console Help",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://support.google.com/cloud/answer/13465431?hl=en",
+      "title": "Security Assessment - Google Cloud Platform Console Help",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "title": "Restricted scope verification  |  App verification to use Google Authorization APIs  |  Google for Developers",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "Choose Gmail API scopes  |  Google for Developers",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.google.com/identity/protocols/oauth2",
+      "title": "Using OAuth 2.0 to Access Google APIs  |  Authorization  |  Google for Developers",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://discuss.google.dev/t/oauth-verification-stuck-for-12-weeks/391690",
+      "title": "OAuth Verification Stuck for ~12 Weeks - Google Cloud / Cloud Foundations & Onboarding - Google Developer forums",
+      "readAt": "2026-12-22"
+    }
+  ]
+}

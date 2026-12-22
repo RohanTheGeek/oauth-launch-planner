@@ -1,0 +1,84 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { verifyGuide } from "../lib/guide.ts";
+import { QUESTIONS } from "../lib/questions.ts";
+import { makeDraft, makePage, official } from "./fixtures.ts";
+
+test("passes a guide whose quotes, routes and gaps are all in order", () => {
+  const r = verifyGuide(makeDraft(), [official]);
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.claims.length, 2);
+  assert.equal(r.claims[0]?.evidence, "documented");
+});
+test("labels a claim from any other site as reported, including a lookalike domain", () => {
+  for (const url of ["https://forum.example.org/t/1", "https://notacme.com/oauth"]) {
+    const d = makeDraft(); d.claims[0]!.sourceUrl = url;
+    assert.equal(verifyGuide(d, [official, makePage(url, official.text)]).claims[0]?.evidence, "reported");
+  }
+});
+test("drops a claim citing a page that was never read", () => {
+  const d = makeDraft(); d.claims[0]!.sourceUrl = "https://docs.acme.com/invented";
+  const r = verifyGuide(d, [official]);
+  assert.equal(r.claims.length, 1);
+  assert.equal(r.rejected[0]?.reason, "page_not_read");
+});
+test("matches a source by the address first asked for, or with a different fragment", () => {
+  const d = makeDraft(); d.claims[0]!.sourceUrl = "https://old.acme.com/oauth#create";
+  assert.equal(verifyGuide(d, [{ ...official, requestedUrl: "https://old.acme.com/oauth" }]).claims[0]?.sourceUrl, official.url);
+});
+test("turns a question whose only claim failed into not found, never into silence", () => {
+  const d = makeDraft(); d.claims[0]!.quote = "Create it by calling our friendly sales team";
+  const r = verifyGuide(d, [official]);
+  assert.ok(r.notFound.some((n) => n.question === "create_app" && n.nextStep.length > 0));
+});
+test("reports a question the guide skipped", () => {
+  const r = verifyGuide(makeDraft({ notFound: [] }), [official]);
+  assert.equal(r.problems.length, QUESTIONS.length - 2);
+  assert.equal(r.notFound.length, QUESTIONS.length - 2);
+});
+test("keeps a stated gap even when another claim partly answers the same question", () => {
+  const d = makeDraft(); d.notFound.push({ question: "create_app", nextStep: "Ask about the enterprise version" });
+  assert.ok(verifyGuide(d, [official]).notFound.some((n) => n.nextStep === "Ask about the enterprise version"));
+});
+test("drops a claim that the meaning check says misreads its quote", () => {
+  const r = verifyGuide(makeDraft(), [official], new Map([["c1", "The quote is about something else"]]));
+  assert.deepEqual(r.claims.map((c) => c.id), ["c2"]);
+  assert.equal(r.rejected[0]?.reason, "misread");
+  assert.match(r.problems.join(), /about something else/);
+});
+test("shows approval as unknown when the evidence for it was dropped", () => {
+  const d = makeDraft(); d.claims[1]!.quote = "Review is required for every single company";
+  const r = verifyGuide(d, [official]);
+  assert.equal(r.routes.my_team.approval, "none");
+  assert.equal(r.routes.anyone.approval, "unknown");
+  assert.match(r.problems.join(), /anyone/);
+});
+test("replaces the wording of a route whose verdict lost its evidence", () => {
+  const d = makeDraft(); d.claims[1]!.quote = "Review is required for every single company"; d.routes.anyone.headline = "Review is needed";
+  assert.doesNotMatch(verifyGuide(d, [official]).routes.anyone.headline, /Review is needed/);
+});
+test("removes dropped claims from stages and the submission pack", () => {
+  const d = makeDraft({ submissionPack: [{ item: "Screen recording", claimIds: ["c1", "c2", "ghost"] }] }); d.claims[0]!.quote = "Create it by calling our friendly sales team";
+  const r = verifyGuide(d, [official]);
+  assert.deepEqual(r.routes.my_team.stages[0]?.claimIds, []);
+  assert.deepEqual(r.submissionPack, [{ item: "Screen recording", claimIds: ["c2"] }]);
+});
+test("drops a submission item that has no evidence left", () => {
+  assert.deepEqual(verifyGuide(makeDraft({ submissionPack: [{ item: "Blood sample", claimIds: [] }] }), [official]).submissionPack, []);
+});
+test("rejects two claims that share an id", () => {
+  const d = makeDraft(); d.claims[1]!.id = "c1";
+  assert.match(verifyGuide(d, [official]).problems.join(), /same id/);
+});
+test("labels a forum answer as reported, even on the provider's own domain", () => {
+  const forums = ["https://help.acme.com/s/question/123/how-long", "https://community.acme.com/t/how-long/9", "https://support.acme.com/mail/thread/55"];
+  for (const url of forums) {
+    const d = makeDraft();
+    d.claims[0]!.sourceUrl = url;
+    assert.equal(verifyGuide(d, [official, makePage(url, official.text)]).claims[0]?.evidence, "reported", url);
+  }
+  const doc = "https://docs.acme.com/marketing/community-management-review";
+  const d = makeDraft();
+  d.claims[0]!.sourceUrl = doc;
+  assert.equal(verifyGuide(d, [official, makePage(doc, official.text)]).claims[0]?.evidence, "documented");
+});

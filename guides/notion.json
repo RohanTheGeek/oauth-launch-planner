@@ -1,0 +1,346 @@
+{
+  "app": "Notion",
+  "provider": "Notion",
+  "summary": "Notion lets any workspace connect to your OAuth app without a review. The choice to get right is the installation scope, because it is fixed when you create the app. Only a Marketplace listing is reviewed, and a listing is optional.",
+  "checkedAt": "2026-12-22",
+  "claims": [
+    {
+      "id": "c1",
+      "question": "create_app",
+      "statement": "Create a connection in the Developer portal and choose OAuth as its authentication method.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Enter a connection name. Under Authentication method, choose OAuth. Add your redirect URIs, set Installable in to Any workspace, and select Create connection.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c2",
+      "question": "public_access",
+      "statement": "Which workspaces can install the app is decided when you create it and cannot be changed.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Installation scope is set once, at creation time, and can’t be changed afterward.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c3",
+      "question": "public_access",
+      "statement": "Customers can connect as soon as the app is configured. No review is needed for that.",
+      "sourceUrl": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c4",
+      "question": "public_access",
+      "statement": "A public app works without a Marketplace listing.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "Listing on the Marketplace is optional and helps your connection reach a wider audience, but your connection can be used via its OAuth flow without being listed.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c5",
+      "question": "who_can_create",
+      "statement": "The workspace you are in when you create the app becomes its home, and you cannot move it.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "The workspace you’re in becomes the connection’s development workspace. It can’t be changed later",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c6",
+      "question": "redirects_and_secrets",
+      "statement": "The client ID and secret are on the app's Configuration tab.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Then copy your OAuth client ID and OAuth client secret from the same tab.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c7",
+      "question": "scopes",
+      "statement": "You pick the app's capabilities on its Configuration tab.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "After creation, choose the connection’s capabilities on the Configuration tab.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c8",
+      "question": "scopes",
+      "statement": "Each user picks which pages the app can reach while they connect.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Public connections use the OAuth page picker, where users choose which pages to grant access to during the authorization flow.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c9",
+      "question": "private_use",
+      "statement": "For your own workspace, an internal connection with a fixed token skips OAuth. A workspace owner has to create it.",
+      "sourceUrl": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "The internal connection will be associated with the workspace of your choice. You are required to be a workspace owner to create a connection.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c10",
+      "question": "private_use",
+      "statement": "An OAuth app can be limited to a set of workspaces that you choose.",
+      "sourceUrl": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "An OAuth integration can be installed in any Notion workspace within its installation scope — a specific set chosen at creation time for scoped integrations, or any workspace for public integrations.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c11",
+      "question": "review_requirements",
+      "statement": "Notion does a security review before it lists an app on the Marketplace.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c12",
+      "question": "review_requirements",
+      "statement": "A listing needs a name, description, category, tags, images and a logo.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "Listing name and description Category and tags Listing images and logo",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c13",
+      "question": "review_time",
+      "statement": "Expect an answer on a Marketplace listing within 5 to 10 business days.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "After submission, expect to hear back from our team within 5-10 business days via email.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c14",
+      "question": "rejection",
+      "statement": "If a listing needs changes, Notion sends feedback and you can submit it again.",
+      "sourceUrl": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "If changes are required, the Notion team sends feedback and you can resubmit after making updates.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c15",
+      "question": "token_lifetime",
+      "statement": "Each refresh gives you a new access token and a new refresh token, so save both.",
+      "sourceUrl": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "Refreshing an access token will generate a new access token and a new refresh token.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    }
+  ],
+  "rejected": [],
+  "routes": {
+    "my_team": {
+      "approval": "none",
+      "headline": "No review. If it is only for your own workspace, a fixed token is simpler than OAuth.",
+      "claimIds": [
+        "c9",
+        "c10"
+      ],
+      "stages": [
+        {
+          "title": "Create an internal connection",
+          "holder": "you",
+          "detail": "A workspace owner creates it in the Developer portal and copies the token into your secret store.",
+          "claimIds": [
+            "c9"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Build with the token",
+          "holder": "agent",
+          "detail": "Send the token with each request, then share the pages it needs with the connection.",
+          "claimIds": [
+            "c9"
+          ],
+          "handsOnMinutes": 30
+        }
+      ]
+    },
+    "few_customers": {
+      "approval": "none",
+      "headline": "No review. Customers can connect as soon as your OAuth app is set up.",
+      "claimIds": [
+        "c3"
+      ],
+      "stages": [
+        {
+          "title": "Pick the workspace that will own the app",
+          "holder": "you",
+          "detail": "Use a company workspace, not a personal one. The app cannot move later.",
+          "claimIds": [
+            "c5"
+          ],
+          "handsOnMinutes": 5
+        },
+        {
+          "title": "Create the OAuth app",
+          "holder": "you",
+          "detail": "Choose Any workspace unless you are sure that you will never need more. This choice is permanent.",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c6"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in redirect and the callback. Save both tokens after every refresh.",
+          "claimIds": [
+            "c7",
+            "c8",
+            "c15"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Connect a second workspace",
+          "holder": "you",
+          "detail": "Go through sign-in as a customer would, and check which pages your app can see.",
+          "claimIds": [
+            "c8"
+          ],
+          "handsOnMinutes": 15
+        }
+      ]
+    },
+    "anyone": {
+      "approval": "none",
+      "headline": "Any workspace can connect without a review. Only a Marketplace listing is reviewed, and it is optional.",
+      "claimIds": [
+        "c3",
+        "c4"
+      ],
+      "stages": [
+        {
+          "title": "Pick the workspace that will own the app",
+          "holder": "you",
+          "detail": "Use a company workspace, not a personal one. The app cannot move later.",
+          "claimIds": [
+            "c5"
+          ],
+          "handsOnMinutes": 5
+        },
+        {
+          "title": "Create the OAuth app",
+          "holder": "you",
+          "detail": "Choose Any workspace unless you are sure that you will never need more. This choice is permanent.",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c6"
+          ],
+          "handsOnMinutes": 10
+        },
+        {
+          "title": "Build the connection",
+          "holder": "agent",
+          "detail": "Write the sign-in redirect and the callback. Save both tokens after every refresh.",
+          "claimIds": [
+            "c7",
+            "c8",
+            "c15"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Connect a second workspace",
+          "holder": "you",
+          "detail": "Go through sign-in as a customer would, and check which pages your app can see.",
+          "claimIds": [
+            "c8"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Optional: submit a Marketplace listing",
+          "holder": "you",
+          "detail": "Do it when you want Notion users to find you, and launch without waiting for it.",
+          "claimIds": [
+            "c4",
+            "c11",
+            "c12"
+          ],
+          "handsOnMinutes": 60
+        },
+        {
+          "title": "Optional: wait for the listing review",
+          "holder": "provider",
+          "detail": "Your app keeps working during this review.",
+          "claimIds": [
+            "c13",
+            "c14"
+          ],
+          "handsOnMinutes": null
+        }
+      ]
+    }
+  },
+  "submissionPack": [
+    {
+      "item": "Listing name, description, category and tags",
+      "claimIds": [
+        "c12"
+      ]
+    },
+    {
+      "item": "Listing images and logo",
+      "claimIds": [
+        "c12"
+      ]
+    },
+    {
+      "item": "A public OAuth app that any workspace can install",
+      "claimIds": [
+        "c2",
+        "c11"
+      ]
+    }
+  ],
+  "notFound": [
+    {
+      "question": "cost",
+      "nextStep": "The pages read name no fee. Check Notion's pricing page before you promise a cost."
+    },
+    {
+      "question": "who_can_create",
+      "nextStep": "The owner requirement is stated for internal connections only. Check in the Developer portal whether your role can create an OAuth one."
+    },
+    {
+      "question": "token_lifetime",
+      "nextStep": "The pages read give no expiry for either token. Read the expiry in the token response, and handle a failed refresh."
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "title": "Create a public Notion integration",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "title": "List your connection on the Notion Marketplace",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "title": "Notion API authorization",
+      "readAt": "2026-12-22"
+    }
+  ]
+}

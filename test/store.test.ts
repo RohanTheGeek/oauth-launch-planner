@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { appKey, fileStore, reserveRun, type StoredGuide } from "../lib/store.ts";
+
+const newStore = async () => fileStore(await mkdtemp(join(tmpdir(), "store-")));
+const guide = { id: "abc123defg", app: "Acme" } as StoredGuide;
+const limits = { perVisitor: 2, perDay: 3 };
+
+test("saves a guide and finds it by id and by app name", async () => {
+  const s = await newStore();
+  await s.save(guide, "acme");
+  assert.equal((await s.get("abc123defg"))?.app, "Acme");
+  assert.equal(await s.findByApp("acme"), "abc123defg");
+});
+test("returns nothing for an unknown or malformed id", async () => {
+  const s = await newStore();
+  assert.equal(await s.get("zzzzzzzzzz"), null);
+  assert.equal(await s.get("../../etc/passwd"), null);
+});
+test("treats spacing, case and punctuation in an app name as the same app", () => {
+  assert.equal(appKey("  Teamleader  FOCUS! "), appKey("teamleader focus"));
+});
+test("keeps names in other scripts apart", () => {
+  assert.notEqual(appKey("微信"), appKey("支付宝"));
+});
+test("stops one visitor after their limit but lets another continue", async () => {
+  const s = await newStore();
+  assert.deepEqual([await reserveRun(s, "a", limits), await reserveRun(s, "a", limits), await reserveRun(s, "a", limits), await reserveRun(s, "b", limits)], ["ok", "ok", "visitor_limit", "ok"]);
+});
+test("stops everyone once the day's limit is used", async () => {
+  const s = await newStore();
+  for (const v of ["a", "b", "c"]) assert.equal(await reserveRun(s, v, limits), "ok");
+  assert.equal(await reserveRun(s, "d", limits), "daily_limit");
+});
+test("counts correctly when runs start at the same moment", async () => {
+  const s = await newStore();
+  const results = await Promise.all("abcdef".split("").map((v) => reserveRun(s, v, limits)));
+  assert.equal(results.filter((r) => r === "ok").length, 3);
+});

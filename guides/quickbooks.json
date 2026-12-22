@@ -1,0 +1,562 @@
+{
+  "app": "QuickBooks Online",
+  "provider": "Intuit",
+  "summary": "QuickBooks needs an approved questionnaire before any app can reach a real company, even a private one. The questionnaire asks how you use AI with customer data. An App Store listing is optional and adds a technical, a security and a marketing review.",
+  "checkedAt": "2026-12-22",
+  "claims": [
+    {
+      "id": "c1",
+      "question": "create_app",
+      "statement": "Create the app in the Intuit Developer Portal and select the QuickBooks Online Accounting scope.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "quote": "When you create your app, select the QuickBooks Online Accounting scope.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c2",
+      "question": "redirects_and_secrets",
+      "statement": "The redirect address you send must match the listed one exactly, including letter case and a final slash.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "quote": "The redirect value must match the URI you listed in Step 7, including casing, http scheme, and trailing \"/.\"",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c3",
+      "question": "redirects_and_secrets",
+      "statement": "Test companies and real companies use different credentials.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "quote": "If you're implementing authorization for a live, in-production app, go to the Production section and select Keys & OAuth to get your credentials. If you're implementing authorization for testing with a sandbox company, go to the Development section and select Keys & OAuth to get your credentials.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c4",
+      "question": "scopes",
+      "statement": "Intuit recommends asking for scopes as features need them, not all at the start.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "quote": "We recommend apps request scopes incrementally based on your feature requirements, rather than all scopes up front.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c5",
+      "question": "private_use",
+      "statement": "Even a private app needs the App Assessment Questionnaire before it can connect to a real company.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "you will need to submit this questionnaire even if your app is not listed on the QuickBooks App store",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c6",
+      "question": "public_access",
+      "statement": "You get production credentials only after the questionnaire is submitted and the app is approved.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "you will not be able to access your production credentials until your questionnaire is submitted and your app is approved",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c7",
+      "question": "public_access",
+      "statement": "Listing on the App Store is optional. You can market the app yourself and skip that review.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store",
+      "quote": "if you don't want to list your app to the QuickBooks App Store, you're free to market your app privately and skip the review",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c8",
+      "question": "who_can_create",
+      "statement": "The questionnaire must be completed by someone allowed to answer for your organization.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "the questionnaire needs to be completed by someone who is authorized to answer on behalf of your organization",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c9",
+      "question": "who_can_create",
+      "statement": "Intuit's partner program is offered to partners in the US, UK, Australia and Canada, except Quebec.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "quote": "is available for partners based in the US, UK, Australia, and Canada (excluding Quebec).",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c10",
+      "question": "review_requirements",
+      "statement": "If you send customer data to an AI model, you must name the provider, the region and the contract that bans training on it.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "quote": "If it does, you'll be asked for the provider, the processing region, and whether a contract is in place that prohibits training on the data and limits retention.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c11",
+      "question": "review_requirements",
+      "statement": "You will be asked if your agent can change records without the user approving each action.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "quote": "You'll be asked to disclose whether your AI agent can create, modify, or delete QuickBooks records without the user approving each action.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c12",
+      "question": "review_requirements",
+      "statement": "Every app has a security review each year, listed or not.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "quote": "All apps on our platform will undergo an annual security review.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c13",
+      "question": "review_requirements",
+      "statement": "An App Store listing has a technical, a security and a marketing review.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store",
+      "quote": "The app review has three parts: a technical review, a security review, and a marketing review.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c14",
+      "question": "review_time",
+      "statement": "The status of your questionnaire usually shows on your dashboard within five minutes.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "Typically within five minutes, you will also see the status of your app assessment on your app dashboard.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c15",
+      "question": "review_time",
+      "statement": "A reply in Intuit's help forum gives 5 to 10 business days for private apps.",
+      "sourceUrl": "https://help.developer.intuit.com/s/question/0D5TR00001Rt3gw0AB/app-assessment-to-production-keys-current-turnaround-for-a-private-unlisted-app-and-is-any-review-beyond-the-security-questionnaire-needed-before-a-production-company-can-connect",
+      "quote": "Once you submit the App Assessment Security Questionnaire, the standard review time is typically 5–10 business days.",
+      "evidence": "reported",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c16",
+      "question": "review_time",
+      "statement": "For a listing, the technical review takes 10 business days after a first call.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store/what-to-expect-during-the-review",
+      "quote": "the response period is 10 business days once the developer confirms their readiness for the review to proceed",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c17",
+      "question": "review_time",
+      "statement": "For a listing, the security review takes up to 30 business days from the start of the scan.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store/what-to-expect-during-the-review",
+      "quote": "Up to 30 business days from the start of the scan, following completion of setup.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c18",
+      "question": "review_time",
+      "statement": "For a listing, the marketing review takes 5 business days and comes last.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store/what-to-expect-during-the-review",
+      "quote": "The response period is 5 business days following approval of the security review.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c19",
+      "question": "cost",
+      "statement": "The Builder tier has no program fee. It includes 500,000 metered read calls a month, and blocks calls above that.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/platform-service-fees",
+      "quote": "The Builder tier will include 500,000 CorePlus API credits per month. Any CorePlus calls made above the included monthly credit will be blocked.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c20",
+      "question": "token_lifetime",
+      "statement": "Access tokens last 60 minutes.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "quote": "Access tokens are valid for 60 minutes.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c21",
+      "question": "token_lifetime",
+      "statement": "Save the newest refresh token from every response, because its value changes.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "quote": "Always store the latest refresh_token value from the most recent API server response.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c22",
+      "question": "token_lifetime",
+      "statement": "A connection lasts five years at most, even if you keep refreshing it.",
+      "sourceUrl": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "quote": "The remaining time, in seconds, left in the token's five-year lifespan.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c23",
+      "question": "rejection",
+      "statement": "If you are turned down for something fixable, the dashboard shows why and you can submit again.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "You will see the reason(s) your app was not approved on your developer portal dashboard, and you will have a chance to update and resubmit your questionnaire.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c24",
+      "question": "rejection",
+      "statement": "You cannot edit your answers after you submit them.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "Only submit the questionnaire once you are finished as you will not be able to edit after submission.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c25",
+      "question": "review_requirements",
+      "statement": "With the facts in hand, the questionnaire takes about 40 minutes.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "quote": "Once you have collected the required data, it takes approximately 40 minutes to fully complete a questionnaire.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    }
+  ],
+  "rejected": [],
+  "routes": {
+    "my_team": {
+      "approval": "needed",
+      "headline": "Even for your own books, Intuit has to approve a questionnaire first. A test company needs no approval.",
+      "claimIds": [
+        "c5",
+        "c6"
+      ],
+      "stages": [
+        {
+          "title": "Create the app",
+          "holder": "you",
+          "detail": "Use a company developer account. Start with the development credentials.",
+          "claimIds": [
+            "c1",
+            "c3"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Build against a test company",
+          "holder": "agent",
+          "detail": "Write the sign-in flow. Save the newest refresh token every time, and plan for a reconnect.",
+          "claimIds": [
+            "c2",
+            "c4",
+            "c20",
+            "c21",
+            "c22"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Collect answers for the questionnaire",
+          "holder": "agent",
+          "detail": "List the data you use, where it is stored, any AI provider it reaches, and which actions need approval. Check every answer yourself.",
+          "claimIds": [
+            "c10",
+            "c11"
+          ],
+          "handsOnMinutes": 45
+        },
+        {
+          "title": "Submit the App Assessment Questionnaire",
+          "holder": "you",
+          "detail": "Someone allowed to answer for the company should submit it. Read it once more first, because you cannot edit it later.",
+          "claimIds": [
+            "c5",
+            "c8",
+            "c24",
+            "c25"
+          ],
+          "handsOnMinutes": 40
+        },
+        {
+          "title": "Wait for production credentials",
+          "holder": "provider",
+          "detail": "Intuit's help page and its forum give very different times, so allow two weeks.",
+          "claimIds": [
+            "c6",
+            "c14",
+            "c15",
+            "c23"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Connect a real company",
+          "holder": "you",
+          "detail": "Switch to the production credentials and test with your own books before a customer's.",
+          "claimIds": [
+            "c3",
+            "c6"
+          ],
+          "handsOnMinutes": 20
+        }
+      ]
+    },
+    "few_customers": {
+      "approval": "needed",
+      "headline": "The same questionnaire covers your customers too. You do not need an App Store listing.",
+      "claimIds": [
+        "c5",
+        "c7"
+      ],
+      "stages": [
+        {
+          "title": "Create the app",
+          "holder": "you",
+          "detail": "Use a company developer account. Start with the development credentials.",
+          "claimIds": [
+            "c1",
+            "c3"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Build against a test company",
+          "holder": "agent",
+          "detail": "Write the sign-in flow. Save the newest refresh token every time, and plan for a reconnect.",
+          "claimIds": [
+            "c2",
+            "c4",
+            "c20",
+            "c21",
+            "c22"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Collect answers for the questionnaire",
+          "holder": "agent",
+          "detail": "List the data you use, where it is stored, any AI provider it reaches, and which actions need approval. Check every answer yourself.",
+          "claimIds": [
+            "c10",
+            "c11"
+          ],
+          "handsOnMinutes": 45
+        },
+        {
+          "title": "Submit the App Assessment Questionnaire",
+          "holder": "you",
+          "detail": "Someone allowed to answer for the company should submit it. Read it once more first, because you cannot edit it later.",
+          "claimIds": [
+            "c5",
+            "c8",
+            "c24",
+            "c25"
+          ],
+          "handsOnMinutes": 40
+        },
+        {
+          "title": "Wait for production credentials",
+          "holder": "provider",
+          "detail": "Intuit's help page and its forum give very different times, so allow two weeks.",
+          "claimIds": [
+            "c6",
+            "c14",
+            "c15",
+            "c23"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Connect a real company",
+          "holder": "you",
+          "detail": "Switch to the production credentials and test with your own books before a customer's.",
+          "claimIds": [
+            "c3",
+            "c6"
+          ],
+          "handsOnMinutes": 20
+        }
+      ]
+    },
+    "anyone": {
+      "approval": "needed",
+      "headline": "The questionnaire is the only gate to launch. An App Store listing is optional and adds three more reviews.",
+      "claimIds": [
+        "c6",
+        "c7",
+        "c13"
+      ],
+      "stages": [
+        {
+          "title": "Create the app",
+          "holder": "you",
+          "detail": "Use a company developer account. Start with the development credentials.",
+          "claimIds": [
+            "c1",
+            "c3"
+          ],
+          "handsOnMinutes": 15
+        },
+        {
+          "title": "Build against a test company",
+          "holder": "agent",
+          "detail": "Write the sign-in flow. Save the newest refresh token every time, and plan for a reconnect.",
+          "claimIds": [
+            "c2",
+            "c4",
+            "c20",
+            "c21",
+            "c22"
+          ],
+          "handsOnMinutes": 90
+        },
+        {
+          "title": "Collect answers for the questionnaire",
+          "holder": "agent",
+          "detail": "List the data you use, where it is stored, any AI provider it reaches, and which actions need approval. Check every answer yourself.",
+          "claimIds": [
+            "c10",
+            "c11"
+          ],
+          "handsOnMinutes": 45
+        },
+        {
+          "title": "Submit the App Assessment Questionnaire",
+          "holder": "you",
+          "detail": "Someone allowed to answer for the company should submit it. Read it once more first, because you cannot edit it later.",
+          "claimIds": [
+            "c5",
+            "c8",
+            "c24",
+            "c25"
+          ],
+          "handsOnMinutes": 40
+        },
+        {
+          "title": "Wait for production credentials",
+          "holder": "provider",
+          "detail": "Intuit's help page and its forum give very different times, so allow two weeks.",
+          "claimIds": [
+            "c6",
+            "c14",
+            "c15",
+            "c23"
+          ],
+          "handsOnMinutes": null
+        },
+        {
+          "title": "Connect a real company",
+          "holder": "you",
+          "detail": "Switch to the production credentials and test with your own books before a customer's.",
+          "claimIds": [
+            "c3",
+            "c6"
+          ],
+          "handsOnMinutes": 20
+        },
+        {
+          "title": "Optional: submit an App Store listing",
+          "holder": "you",
+          "detail": "Prepare app cards, and a test account that the reviewers can use.",
+          "claimIds": [
+            "c7",
+            "c13"
+          ],
+          "handsOnMinutes": 120
+        },
+        {
+          "title": "Optional: wait for the three listing reviews",
+          "holder": "provider",
+          "detail": "They run one after the other. You can keep selling the app yourself in the meantime.",
+          "claimIds": [
+            "c16",
+            "c17",
+            "c18"
+          ],
+          "handsOnMinutes": null
+        }
+      ]
+    }
+  },
+  "submissionPack": [
+    {
+      "item": "Name of any AI provider, its processing region, and a contract that bans training",
+      "claimIds": [
+        "c10"
+      ]
+    },
+    {
+      "item": "List of actions your agent takes without approval",
+      "claimIds": [
+        "c11"
+      ]
+    },
+    {
+      "item": "Someone allowed to answer for the company",
+      "claimIds": [
+        "c8"
+      ]
+    },
+    {
+      "item": "For a listing only: app cards for each country, and a test account for reviewers",
+      "claimIds": [
+        "c13"
+      ]
+    }
+  ],
+  "notFound": [
+    {
+      "question": "who_can_create",
+      "nextStep": "The pages read do not say what applies outside the partner program's countries. If you are based elsewhere, ask Intuit support before you build."
+    },
+    {
+      "question": "review_time",
+      "nextStep": "Intuit's sources disagree on the questionnaire. Submit at least two weeks before launch, and open a support ticket if it stalls."
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "title": "Set up OAuth 2.0 · QuickBooks Online",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+      "title": "Publishing requirements and guidelines · QuickBooks Online",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store",
+      "title": "List your app on our marketplaces · QuickBooks Online",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store/what-to-expect-during-the-review",
+      "title": "What to expect during the app review process · QuickBooks Online",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
+      "title": "App assessment and compliance FAQ",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://help.developer.intuit.com/s/article/platform-service-fees",
+      "title": "Platform service fees for the Intuit App Partner Program",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://help.developer.intuit.com/s/question/0D5TR00001Rt3gw0AB/app-assessment-to-production-keys-current-turnaround-for-a-private-unlisted-app-and-is-any-review-beyond-the-security-questionnaire-needed-before-a-production-company-can-connect",
+      "title": "App assessment to production keys: current turnaround for a private (unlisted) app, and is any review beyond the security questionnaire needed before a production company can connect?",
+      "readAt": "2026-12-22"
+    }
+  ]
+}

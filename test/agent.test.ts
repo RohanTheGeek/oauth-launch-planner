@@ -1,0 +1,107 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { research, type AgentEvent, type ModelReply, type ModelRequest } from "../lib/agent.ts";
+import { makeDraft, official as page } from "./fixtures.ts";
+import { ReadError } from "../lib/reader.ts";
+
+// The model is scripted here. These tests cover the loop around it, not its research ability.
+const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, server_tool_use: { web_search_requests: 1 } };
+const reply = (stop_reason: string, content: unknown[]) => ({ model: "claude-opus-5-6", stop_reason, content, usage }) as unknown as ModelReply;
+const call = (id: string, name: string, input: unknown) => ({ type: "tool_use", id, name, input });
+const guide = (quote: string) => { const d = makeDraft(); d.claims[0]!.quote = quote; return d; };
+const good = guide("Create a new OAuth application in workspace settings");
+const bad = guide("Create one by phoning the sales team");
+
+function run(replies: ModelReply[], extra: Partial<Parameters<typeof research>[1]> = {}) {
+  const requests: ModelRequest[] = [];
+  const events: AgentEvent[] = [];
+  const result = research("Acme", {
+    model: "claude-opus-5-6",
+    send: async (r) => { requests.push(structuredClone(r)); const next = replies.shift(); if (!next) throw new Error("script ran out"); return next; },
+    readPage: async (url) => { if (url === page.url) return page; throw new ReadError("http_error", "404"); },
+    judge: async (items) => items.map((i) => ({ id: i.id, supported: true, reason: "" })),
+    onEvent: (e) => events.push(e), ...extra,
+  });
+  return { result, requests, events };
+}
+const lastBlocks = (r: ModelRequest) => r.messages.at(-1)!.content as any[];
+
+test("reads a page, then returns the checked guide", async () => {
+  const { result, events } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)])]);
+  const r = await result;
+  assert.equal(r.claims.length, 2);
+  assert.equal(r.sources.length, 1);
+  assert.deepEqual(events.map((e) => e.type).filter((t) => t !== "model_replied"), ["page_read", "checking_guide", "guide_checked"]);
+});
+test("answers every call in one message and passes on a failed read", async () => {
+  const { result, requests, events } = run([
+    reply("tool_use", [call("a", "read_page", { url: page.url }), call("b", "read_page", { url: "https://docs.acme.com/gone" })]),
+    reply("tool_use", [call("c", "submit_guide", good)])]);
+  await result;
+  const results = lastBlocks(requests[1]!).filter((b) => b.type === "tool_result");
+  assert.deepEqual(results.map((b) => [b.tool_use_id, b.is_error ?? false]), [["a", false], ["b", true]]);
+  assert.ok(events.some((e) => e.type === "page_failed"));
+});
+test("sends a failed quote back once, then keeps the repaired claim", async () => {
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", bad)]), reply("tool_use", [call("c", "submit_guide", good)])]);
+  assert.equal((await result).claims.length, 2);
+  assert.match(JSON.stringify(lastBlocks(requests[2]!)), /quote_not_on_page/);
+});
+test("drops the claim if the repair fails too", async () => {
+  const r = await run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", bad)]), reply("tool_use", [call("c", "submit_guide", bad)])]).result;
+  assert.equal(r.claims.length, 1);
+  assert.equal(r.rejected.length, 1);
+});
+test("resumes a paused turn without adding a message, and reuses its container", async () => {
+  const paused = { ...reply("pause_turn", [{ type: "text", text: "..." }]), container: { id: "box1", expires_at: "" } } as ModelReply;
+  const { result, requests } = run([paused, reply("tool_use", [call("b", "submit_guide", good)]), reply("tool_use", [call("c", "submit_guide", good)])]);
+  await result;
+  assert.equal(requests[1]!.messages.at(-1)!.role, "assistant");
+  assert.equal(requests[1]!.container, "box1");
+});
+test("never runs tools from a reply that was cut off", async () => {
+  const { result, events } = run([reply("max_tokens", [call("a", "read_page", { url: page.url })])]);
+  await assert.rejects(result, /max_tokens/);
+  assert.ok(!events.some((e) => e.type === "page_read"));
+});
+test("stops with a clear error when the model refuses", async () => {
+  await assert.rejects(run([reply("refusal", [])]).result, /refus/);
+});
+test("reminds the model once if it stops without submitting, then gives up", async () => {
+  await assert.rejects(run([reply("end_turn", []), reply("end_turn", [])]).result, /without submitting/);
+});
+test("refuses page reads over the limit", async () => {
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url }), call("b", "read_page", { url: "https://docs.acme.com/2" })]), reply("tool_use", [call("c", "submit_guide", good)])], { maxPages: 1 });
+  await result;
+  assert.match(JSON.stringify(lastBlocks(requests[1]!)[1]), /limit/);
+});
+test("tells the model to finish once the soft time limit has passed", async () => {
+  let t = 0;
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("c", "submit_guide", good)])], { now: () => (t += 100_000), wrapUpMs: 50_000 });
+  await result;
+  assert.match(JSON.stringify(lastBlocks(requests[1]!)), /Submit the guide now/);
+});
+test("tells the model to finish once the search limit for the whole run is used", async () => {
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("c", "submit_guide", good)])], { maxSearches: 1 });
+  await result;
+  assert.match(JSON.stringify(lastBlocks(requests[1]!)), /Submit the guide now/);
+});
+test("adds up tokens, searches and cost across requests", async () => {
+  const r = await run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)])]).result;
+  assert.equal(r.usage.inputTokens, 2000);
+  assert.equal(r.usage.searches, 2);
+  // 2000 x $4/M + 200 x $20/M + 2 searches x $0.01
+  assert.ok(Math.abs(r.usage.estimatedUsd - 0.032) < 1e-9);
+});
+test("sends a misread claim back once, with the reason", async () => {
+  let round = 0;
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)]), reply("tool_use", [call("c", "submit_guide", good)])],
+    { judge: async (items) => { round++; return items.map((i) => ({ id: i.id, supported: round > 1 || i.id !== "c2", reason: "wrong product" })); } });
+  assert.equal((await result).claims.length, 2);
+  assert.match(JSON.stringify(lastBlocks(requests[2]!)), /wrong product/);
+});
+test("says so when the meaning check could not run, and still keeps the quoted claims", async () => {
+  const r = await run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)])], { judge: async () => { throw new Error("overloaded"); } }).result;
+  assert.equal(r.meaningCheck, "failed");
+  assert.equal(r.claims.length, 2);
+});
