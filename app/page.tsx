@@ -20,7 +20,7 @@ export default async function Home() {
         <p className="lead">What stands between you and launch depends on who needs to connect.</p>
         <table className="library">
           <thead>
-            <tr><th scope="col">App</th>{AUDIENCES.map((a) => <th key={a} scope="col">{AUDIENCE_NAME[a]}</th>)}<th scope="col">Setup tried</th><th scope="col">Checked</th></tr>
+            <tr><th scope="col">App</th>{AUDIENCES.map((a) => <th key={a} scope="col">{AUDIENCE_NAME[a]}</th>)}<th scope="col">Checked</th></tr>
           </thead>
           <tbody>
             {LIBRARY.map((g) => (
@@ -32,7 +32,6 @@ export default async function Home() {
                     {g.routes[a].approval !== "unknown" && <span className="level">{LEVEL_NAME[outlook(g, a).level]}</span>}
                   </td>
                 ))}
-                <td data-label="Setup tried">{g.attempt ? <Link href={`/guides/${g.slug}#attempt`}>{g.attempt.reached}</Link> : "No"}</td>
                 <td data-label="Checked">{formatDate(g.checkedAt)}</td>
               </tr>
             ))}
