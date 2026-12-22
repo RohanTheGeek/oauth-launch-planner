@@ -18,5 +18,17 @@
       "The free account could open the projects and key pages without paying."
     ],
     "notTried": ["Creating the app, installing it and signing the Acceptable Use Policy. The attempt was set aside at the access key."]
+  },
+  "linear": {
+    "on": "2026-12-22",
+    "summary": "An agent created a private test OAuth app in a new Linear workspace. The workspace's owner signed up and signed in.",
+    "saw": [
+      "The app was created from one web form, under API in the workspace settings. No terms, payment or review step appeared.",
+      "The form accepted an http://localhost redirect address. The icon, developer URL and description could be left blank.",
+      "Next to the developer URL, the form said “Required for public applications.” The Public switch was off by default.",
+      "The new app was marked “Private to this workspace”, and its client ID and secret were available at once.",
+      "The consent page named the app, the workspace and the one permission we asked for: “Read access to your workspace”."
+    ],
+    "notTried": ["Approving the connection and exchanging the code for a token.", "Making the app public, installing it in a second workspace, and the directory listing."]
   }
 }

@@ -44,11 +44,12 @@ Claude, not a person, read all 215 kept claims next to their quotes. None contra
 
 ## Setup attempts
 
-Both on 22 December 2026, in the account owner's own browser. The owner did every sign-in.
+All on 22 December 2026, in the account owner's own browser. The owner did every sign-in.
 
 | Provider | How far it got | What changed in the guide |
 |---|---|---|
 | Google Cloud | Blocked before the first setup page, because the account had no 2-step verification | The Gmail guide now starts with it, from Google's own page |
 | HubSpot | The Development area of a new free account, up to the access key | The guide now says that the tool needs a personal access key and that a person creates it. This answered the open question about who can create an app |
+| Linear | A private test app was created in a new workspace and its consent page opened. The connection has not been approved yet | Nothing had to be corrected. The guide now lists what the form asks for |
 
 The guides list what was seen and what was not tried.
