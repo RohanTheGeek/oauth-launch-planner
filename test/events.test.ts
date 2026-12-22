@@ -18,7 +18,7 @@ test("follows a run from its first search to the second check", () => {
   assert.deepEqual(now(read), [0, "Deciding what to read or write next"]);
   assert.deepEqual(now([...read, draft[0]!]), [1, "Writing the guide"]);
   assert.deepEqual(now([...read, ...draft.slice(0, 2)]), [2, "Looking for each quote on its page"]);
-  assert.deepEqual(now([...read, ...draft]), [3, "A second model is comparing 9 claims with the pages"]);
+  assert.deepEqual(now([...read, ...draft]), [3, "A second reader is comparing 9 claims with the pages"]);
   assert.deepEqual(progress(at([...read, ...draft])).steps.map((s) => s.detail), ["1 search, 1 page read", "4,000 characters", "9 of 10 passed", ""]);
 });
 test("shows a repair as a step of its own, only when there is one", () => {
