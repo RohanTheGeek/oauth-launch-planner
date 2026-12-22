@@ -1,5 +1,5 @@
 import { QUESTION_TEXT, type Audience } from "./questions.ts";
-import { outlook } from "./outlook.ts";
+import { hasReview, outlook } from "./outlook.ts";
 import type { Guide } from "./types.ts";
 import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes, runWarning } from "./words.ts";
 
@@ -29,7 +29,7 @@ export function toMarkdown(guide: Exported, audience: Audience): string {
       guide.attempt.saw.map((s) => `- ${s}`).join("\n"),
       `Not tried:\n${guide.attempt.notTried.map((s) => `- ${s}`).join("\n")}`,
     ].join("\n\n"),
-    guide.submissionPack.length > 0 && `## Have ready before you apply\n${guide.submissionPack.map((p) => `- [ ] ${p.item}`).join("\n")}`,
+    hasReview(guide, audience) && guide.submissionPack.length > 0 && `## Have ready before you apply\n${guide.submissionPack.map((p) => `- [ ] ${p.item}`).join("\n")}`,
     guide.notFound.length > 0 && `## Not found\n${guide.notFound.map((n) => `- ${QUESTION_TEXT[n.question]} ${n.nextStep}`).join("\n")}`,
   ].filter(Boolean).join("\n\n") + "\n";
 }

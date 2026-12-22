@@ -27,3 +27,10 @@ test("does not offer a guide because of part of a word", () => {
   assert.deepEqual(findInLibrary("Line", library).near, []);
   assert.deepEqual(findInLibrary("Asana", library).near, []);
 });
+test("offers a guide for a small typing mistake, and never opens it", () => {
+  for (const [typed, slug] of [["Linaer", "linear"], ["Liner", "linear"], ["Lineaar", "linear"], ["linkdin", "linkedin-company-pages"]]) {
+    const found = findInLibrary(typed!, library);
+    assert.deepEqual([found.exact, found.near.map((g) => g.slug)], [undefined, [slug]], typed);
+  }
+  for (const other of ["Lineup", "linaer.app", "Linaer Calendar"]) assert.deepEqual(findInLibrary(other, library).near, [], other);
+});

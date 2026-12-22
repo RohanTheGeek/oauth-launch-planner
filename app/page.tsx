@@ -1,14 +1,20 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Ask } from "../components/ask.tsx";
 import { AUDIENCES } from "../lib/questions.ts";
 import { LIBRARY } from "../lib/library.ts";
+import { whyLiveIsOff } from "../lib/live.ts";
 import { outlook } from "../lib/outlook.ts";
+import { getStore } from "../lib/store.ts";
 import { APPROVAL_NAME, AUDIENCE_NAME, formatDate, LEVEL_NAME } from "../lib/words.ts";
 
-export default function Home() {
+export default async function Home() {
+  // Read for each request, so the note under the form matches the settings the server runs with.
+  await connection();
+  const live = (await whyLiveIsOff(getStore())) === null;
   return (
     <>
-      <Ask library={LIBRARY.map(({ slug, app, aliases }) => ({ slug, app, aliases }))} />
+      <Ask library={LIBRARY.map(({ slug, app, aliases }) => ({ slug, app, aliases }))} live={live} />
       <section>
         <h2>Ready to read</h2>
         <p className="lead">What stands between you and launch depends on who needs to connect.</p>

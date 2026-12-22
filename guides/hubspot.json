@@ -399,6 +399,19 @@
           "handsOnMinutes": null
         },
         {
+          "title": "Choose marketplace distribution",
+          "holder": "you",
+          "detail": "Private distribution stops at 10 accounts, and only a marketplace app can be listed. If you started with private distribution, you can switch without breaking existing installs.",
+          "claimIds": [
+            "c7",
+            "c8",
+            "c9",
+            "c20"
+          ],
+          "optional": false,
+          "handsOnMinutes": 5
+        },
+        {
           "title": "Sign the Acceptable Use Policy",
           "holder": "you",
           "detail": "Read it first, because it binds your company. Then copy the install link.",

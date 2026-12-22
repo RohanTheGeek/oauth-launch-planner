@@ -342,8 +342,8 @@
       ]
     },
     "few_customers": {
-      "approval": "needed",
-      "headline": "Google asks a public app to complete verification. Until then you can pilot in two limited ways: with listed test users who reconnect every seven days, or published but unverified, behind a warning screen and with a lifetime cap on users.",
+      "approval": "none",
+      "headline": "You can pilot without verification in two limited ways: with listed test users who reconnect every seven days, or published but unverified, behind a warning screen and with a lifetime cap on users. Beyond a pilot, Google asks a public app to complete verification.",
       "claimIds": [
         "c10",
         "c8",
@@ -408,13 +408,13 @@
             "c11",
             "c25"
           ],
-          "optional": false,
+          "optional": true,
           "handsOnMinutes": 30
         },
         {
           "title": "Wait for verification",
           "holder": "provider",
-          "detail": "Until this is done, the pilot keeps the limits of the way you chose.",
+          "detail": "The pilot can run in the meantime, within the limits of the way you chose.",
           "claimIds": [
             "c8",
             "c9",
@@ -423,7 +423,7 @@
             "c17",
             "c18"
           ],
-          "optional": false,
+          "optional": true,
           "handsOnMinutes": null
         }
       ]
@@ -530,11 +530,12 @@
           "handsOnMinutes": null
         },
         {
-          "title": "Complete the security assessment",
+          "title": "For restricted scopes used through a server: complete the security assessment",
           "holder": "you",
-          "detail": "Only for restricted scopes used through a server. Ask several assessors for a price early.",
+          "detail": "An app that only sends mail with gmail.send does not need this. Ask several assessors for a price early.",
           "claimIds": [
             "c12",
+            "c4",
             "c19",
             "c20"
           ],

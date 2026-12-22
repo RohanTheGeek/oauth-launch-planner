@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { StreamLine } from "../app/api/research/route.ts";
 import type { AgentEvent } from "../lib/agent.ts";
 import { describeEvent } from "../lib/events.ts";
@@ -26,15 +26,27 @@ async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<Stre
   }
 }
 
-export function Ask({ library }: { library: Entry[] }) {
+export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
   const router = useRouter();
   const [app, setApp] = useState("");
   const [audience, setAudience] = useState<Audience>("anyone");
   const [state, setState] = useState<State>({ step: "idle" });
+  const running = state.step === "running";
   const [events, setEvents] = useState<AgentEvent[]>([]);
+
+  const button = useRef<HTMLButtonElement>(null);
+  const here = useRef(false);
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []);
+
+  /** Opens the finished guide, unless the visitor has gone to another page since. */
+  const open = (id: string) => { if (here.current) router.push(`/g/${id}?for=${audience}`); };
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (running) return;
     const name = app.trim();
     const { exact, near } = findInLibrary(name, library);
     if (exact) return router.push(`/guides/${exact.slug}?for=${audience}`);
@@ -43,20 +55,22 @@ export function Ask({ library }: { library: Entry[] }) {
   }
 
   async function research(name: string) {
+    // The button that started this may be about to disappear, which would lose the keyboard position.
+    button.current?.focus();
     setEvents([]);
     setState({ step: "running", app: name });
     try {
       const response = await fetch("/api/research", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: name }) });
       if (response.headers.get("content-type")?.includes("application/json")) {
         const answer = (await response.json()) as { id?: string; message?: string };
-        if (answer.id) return router.push(`/g/${answer.id}?for=${audience}`);
+        if (answer.id) return open(answer.id);
         return setState({ step: "failed", message: answer.message ?? "The research could not start. Try again in a minute." });
       }
       if (!response.ok || !response.body) throw new Error(`Unexpected answer ${response.status}`);
       for await (const line of readLines(response.body)) {
         if (line.type === "event") setEvents((all) => [...all, line.event]);
         if (line.type === "error") return setState({ step: "failed", message: line.message });
-        if (line.type === "done") return router.push(`/g/${line.id}?for=${audience}`);
+        if (line.type === "done") return open(line.id);
       }
       throw new Error("The stream ended early");
     } catch {
@@ -64,28 +78,27 @@ export function Ask({ library }: { library: Entry[] }) {
     }
   }
 
-  const running = state.step === "running";
   const shown = events.filter((e) => e.type !== "model_replied");
   return (
     <section className="ask">
       <form onSubmit={submit}>
         <h1>
           <label htmlFor="app">I want to connect my product to</label>{" "}
-          <input id="app" value={app} onChange={(e) => setApp(e.target.value)} placeholder="Linear" required minLength={2} maxLength={100} autoComplete="off" disabled={running} />{" "}
+          <input id="app" value={app} onChange={(e) => setApp(e.target.value)} placeholder="Linear" required minLength={2} maxLength={100} autoComplete="off" readOnly={running} />{" "}
           <label htmlFor="audience">for</label>{" "}
           <select id="audience" value={audience} onChange={(e) => setAudience(e.target.value as Audience)} disabled={running}>
             {AUDIENCES.map((a) => <option key={a} value={a}>{AUDIENCE_NAME[a].toLowerCase()}</option>)}
           </select>
         </h1>
-        <button type="submit" disabled={running}>{running ? "Researching" : "Plan the launch"}</button>
-        <p className="ask-note">Enter a name or a website. If the app is not in the library, an agent reads the provider’s pages now, which can take up to five minutes.</p>
+        <button ref={button} type="submit" aria-disabled={running}>{running ? "Researching" : "Plan the launch"}</button>
+        <p className="ask-note">Enter a name or a website. {live ? "If the app is not in the library, an agent reads the provider’s pages now, which can take up to five minutes." : "Live research is off here, so only the apps below have a guide."}</p>
       </form>
       {state.step === "offer" && (
         <div className="log" role="status">
           <p className="log-title">The library already has {state.near.length === 1 ? "a guide" : "guides"} that may fit {state.app}.</p>
           <div className="actions">
             {state.near.map((g) => <button key={g.slug} type="button" onClick={() => router.push(`/guides/${g.slug}?for=${audience}`)}>Open {g.app}</button>)}
-            <button type="button" className="quiet" onClick={() => research(state.app)}>Research {state.app} instead</button>
+            {live && <button type="button" className="quiet" onClick={() => research(state.app)}>Research {state.app} instead</button>}
           </div>
         </div>
       )}

@@ -162,6 +162,7 @@ test("sends the request once more when the connection drops in the middle of a r
 test("does not resend a refused request or one that our own time limit stopped", () => {
   assert.equal(isDropped(Anthropic.APIError.generate(401, undefined, "bad key", new Headers())), false);
   assert.equal(isDropped(new Anthropic.APIUserAbortError()), false);
+  assert.equal(isDropped(new Anthropic.CredentialsError("no key")), false);
   assert.equal(isDropped(new Error("a bug in our code")), false);
 });
 test("says nothing could be confirmed when the model stops after an empty draft was refused", async () => {

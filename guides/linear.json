@@ -432,9 +432,9 @@
           "optional": false
         },
         {
-          "title": "Submit to the integration directory",
+          "title": "For agents only: submit to the integration directory",
           "holder": "you",
-          "detail": "Optional for a standard OAuth app as far as these pages show; for agents, the agents guide says to do it. Send the form and the listing assets.",
+          "detail": "Linear's agents guide says to do this to make an agent available to other workspaces. A standard OAuth app can skip it, or use it to be listed. Send the form and the listing assets.",
           "claimIds": [
             "c17",
             "c21",
@@ -444,18 +444,20 @@
             "c25"
           ],
           "handsOnMinutes": 90,
-          "optional": true
+          "optional": false
         },
         {
-          "title": "Wait for Linear's listing review",
+          "title": "For agents only: wait for Linear's listing review",
           "holder": "provider",
-          "detail": "Only applies if you submit a listing. No review time was found.",
+          "detail": "No review time was found. The pages do not say whether an agent can be installed before it is listed, so ask integrations@linear.app.",
           "claimIds": [
+            "c17",
+            "c22",
             "c26",
             "c27"
           ],
           "handsOnMinutes": null,
-          "optional": true
+          "optional": false
         },
         {
           "title": "Let customers authorize the app",

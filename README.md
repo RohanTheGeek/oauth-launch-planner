@@ -45,18 +45,19 @@ The progress list shows only things that have happened. Nothing in it is timed o
 
 ## Where the library guides come from
 
-Linear, LinkedIn company pages and Teamleader Focus are results of the agent's own runs. Two things were edited by hand: some titles are shorter, and optional steps are marked, because the runs were made before the agent could mark them. Gmail, HubSpot, Notion and QuickBooks Online were drafted from saved pages with an AI assistant and passed the same quote check, but not the second check. Every guide says which kind it is.
+Linear, LinkedIn company pages and Teamleader Focus are results of the agent's own runs. They were edited by hand afterwards: some titles are shorter, optional steps are marked, and a review added steps, warnings and one open question that rest on facts the runs had already kept. Gmail, HubSpot, Notion and QuickBooks Online were drafted from saved pages with an AI assistant and passed the same quote check, but not the second check. The end of each guide says which kind it is.
 
 To reach 100, run the agent over Composio's toolkit list, publish only runs whose checks pass, and spend human time on "Not confirmed" verdicts and on guides whose quotes no longer match their pages. That job is not built.
 
 ## Tested
 
-Seven live research runs and a test of the second check are in [evals](evals/README.md), with what went wrong and what changed.
+Live research runs with the real model and a test of the second check are in [evals](evals/README.md), with what went wrong and what changed.
 
 ## Limits
 
-- Only the first steps for Gmail and HubSpot were tried in real accounts. For Linear, one private test app was created and connected to its own workspace. Each guide says how far that got. Nothing was submitted for review.
-- The live path on the website has not yet run with a real model. The runs in `evals` used the same agent through Claude Code.
+- Three setups were tried in real accounts. Gmail was blocked before the first setup page. HubSpot was followed up to the access key. For Linear, one private test app was created and connected to its own workspace. Those three guides say what was seen. Nothing was submitted for review.
+- The website has run live research with the real model only through Claude Code on a developer's own computer. It has never run with an API key, so its cost is not measured.
+- Two runs of the same app can reach different verdicts. Large providers can also pass the five-minute limit. The site then keeps the first draft if it has checked facts, and says so at the top.
 - The summary, headlines and steps are the AI's own words. Code checks the numbers in them, not their meaning. Numbers in names, such as TLS 1.2, are not checked. Number words count only before a unit, as in "two weeks", so a tally such as "two reviews" is not checked.
 - Hands-on times are estimates.
 - Claude Opus 5.6 needs an Anthropic organization that allows 30-day data retention.
@@ -69,5 +70,5 @@ Seven live research runs and a test of the second check are in [evals](evals/REA
 | `npm run research -- "Linear"` | Runs live research in the terminal. |
 | `npm run my-claude -- research "Linear"` | Runs the same research through Claude Code on your own computer, with your own sign-in. For your own testing only. Set `CHROMIUM_PATH` to read pages that need a browser. |
 | `npm run my-claude -- judge evals/judge-items.json` | Tests the second check on 18 claims, four of them wrong on purpose. |
-| `npm run build-guide -- <slug> <folder>` | Checks a prepared draft against saved pages and adds it to the library. |
-| `npm run eval-meaning -- <wrong> <right>` | Measures the second check on claims that are wrong on purpose. Uses the API. |
+| `npm run build-guide -- <slug> <folder>` | Checks a prepared draft against saved pages and adds it to the library. The folder is not in this repo, because it holds copies of the providers' pages. |
+| `npm run eval-meaning -- evals/judge-items.json` | The same test through the API. Needs a key. |

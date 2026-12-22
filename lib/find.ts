@@ -8,6 +8,15 @@ const GENERIC = new Set(["developer", "developers", "docs", "api", "app", "help"
 const words = (name: string) => appKey(name).split("-").filter(Boolean);
 const startsWith = (longer: string[], shorter: string[]) => shorter.length > 0 && shorter.length <= longer.length && shorter.every((w, i) => w === longer[i]);
 
+/** True when one letter was added, dropped, changed or swapped with its neighbour. */
+function isTypo(a: string, b: string): boolean {
+  if (a === b || Math.min(a.length, b.length) < 5) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = [a.slice(i), b.slice(i)];
+  return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+
 function parseAddress(text: string): { host: string; path: string } | null {
   if (!isAddress(text)) return null;
   const url = URL.parse(/^https?:\/\//i.test(text.trim()) ? text.trim() : `https://${text.trim()}`);
@@ -30,9 +39,10 @@ export function findInLibrary<T extends Entry>(input: string, library: T[]): { e
     near: library.filter((g) => {
       const names = [g.app, ...g.aliases.filter((a) => !isAddress(a))].map(words);
       const hosts = g.aliases.flatMap((a) => parseAddress(a)?.host ?? []);
-      const brands = new Set([names[0]![0], ...names.filter((n) => n.length === 1).map((n) => n[0])]);
+      const brands = new Set<string>([names[0]![0]!, ...names.filter((n) => n.length === 1).map((n) => n[0]!)]);
       return (address !== null && hosts.some((h) => address.host === h || address.host.endsWith(`.${h}`)))
         || typed.some((w) => brands.has(w))
+        || (address === null && typed.length === 1 && [...brands].some((b) => isTypo(typed[0]!, b)))
         || names.some((name) => startsWith(name, typed) || startsWith(typed, name));
     }),
   };

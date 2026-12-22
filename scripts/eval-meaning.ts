@@ -1,9 +1,10 @@
 // Tests the second check through the Claude API.
-// Usage: npm run eval-meaning -- <planted-errors folder> <correct folder>
+// Usage: npm run eval-meaning -- <file of test items>
+import { readFile } from "node:fs/promises";
 import Anthropic from "@anthropic-ai/sdk";
 import { createJudge } from "../lib/live.ts";
-import { loadJudgeTest, testJudge } from "./judge-test.ts";
+import { testJudge, type TestItem } from "./judge-test.ts";
 
-const [wrongDir, rightDir] = process.argv.slice(2);
-if (!wrongDir || !rightDir) throw new Error("Usage: npm run eval-meaning -- <planted-errors folder> <correct folder>");
-await testJudge(createJudge(new Anthropic()), await loadJudgeTest(wrongDir, rightDir));
+const file = process.argv[2];
+if (!file) throw new Error("Usage: npm run eval-meaning -- <file of test items>");
+await testJudge(createJudge(new Anthropic()), JSON.parse(await readFile(file, "utf8")) as TestItem[]);

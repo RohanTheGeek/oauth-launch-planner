@@ -1,9 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { defaultCredentials } from "@anthropic-ai/sdk/lib/credentials/credential-chain";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { MODELS, research, type AgentEvent, type Model, type ResearchResult } from "./agent.ts";
 import type { Judge } from "./meaning.ts";
 import { createReader, firecrawlRenderer } from "./reader.ts";
+import type { Store } from "./store.ts";
 
 const HARD_STOP_MS = 280_000;
 export const JUDGE_MODEL = "claude-sonnet-5-6";
@@ -37,6 +39,21 @@ export function createJudge(client: Anthropic, signal?: AbortSignal): Judge {
 
 export function chosenModel(value = process.env.RESEARCH_MODEL): Model {
   return MODELS.find((m) => m === value) ?? "claude-opus-5-6";
+}
+
+/** Finds a key or a Claude sign-in the way the SDK does. */
+async function hasCredentials(): Promise<boolean> {
+  const { apiKey, authToken, baseURL } = new Anthropic();
+  if (apiKey || authToken) return true;
+  return defaultCredentials({ baseURL, fetch }).then(Boolean, () => false);
+}
+
+/** Why a live run cannot start, in words for the visitor, or null when it can. */
+export async function whyLiveIsOff(store: Store | null, env: NodeJS.ProcessEnv = process.env): Promise<string | null> {
+  if (store && await hasCredentials()) return null;
+  return env.VERCEL
+    ? "Live research is switched off on this site. The guides in the library still work."
+    : "Live research needs a Claude API key. Add ANTHROPIC_API_KEY to .env.local and start the site again. The guides in the library work without it.";
 }
 
 /** One real research run: live search, live pages, live model. */

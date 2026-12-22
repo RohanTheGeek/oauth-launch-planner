@@ -170,9 +170,9 @@
     {
       "id": "c19",
       "question": "cost",
-      "statement": "The Builder tier has no program fee. It includes 500,000 metered read calls a month, and blocks calls above that.",
+      "statement": "The Builder tier has no flat program fee.",
       "sourceUrl": "https://help.developer.intuit.com/s/article/platform-service-fees",
-      "quote": "The Builder tier will include 500,000 CorePlus API credits per month. Any CorePlus calls made above the included monthly credit will be blocked.",
+      "quote": "Only the Builder tier is excluded from the flat program fee.",
       "evidence": "documented",
       "readAt": "2026-12-22"
     },
@@ -227,6 +227,15 @@
       "statement": "With the facts in hand, the questionnaire takes about 40 minutes.",
       "sourceUrl": "https://help.developer.intuit.com/s/article/New-app-assessment-process-FAQ",
       "quote": "Once you have collected the required data, it takes approximately 40 minutes to fully complete a questionnaire.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c26",
+      "question": "cost",
+      "statement": "The Builder tier includes 500,000 CorePlus API credits a month. CorePlus calls above that are blocked.",
+      "sourceUrl": "https://help.developer.intuit.com/s/article/platform-service-fees",
+      "quote": "The Builder tier will include 500,000 CorePlus API credits per month. Any CorePlus calls made above the included monthly credit will be blocked.",
       "evidence": "documented",
       "readAt": "2026-12-22"
     }
@@ -313,10 +322,11 @@
         {
           "title": "Connect a real company",
           "holder": "you",
-          "detail": "Switch to the production credentials and test with your own books before a customer's.",
+          "detail": "Switch to the production credentials and test with your own books before a customer's. Then plan for a security review every year, which Intuit runs for all apps.",
           "claimIds": [
             "c3",
-            "c6"
+            "c6",
+            "c12"
           ],
           "optional": false,
           "handsOnMinutes": 20
@@ -396,10 +406,11 @@
         {
           "title": "Connect a real company",
           "holder": "you",
-          "detail": "Switch to the production credentials and test with your own books before a customer's.",
+          "detail": "Switch to the production credentials and test with your own books before a customer's. Then plan for a security review every year, which Intuit runs for all apps.",
           "claimIds": [
             "c3",
-            "c6"
+            "c6",
+            "c12"
           ],
           "optional": false,
           "handsOnMinutes": 20
@@ -408,11 +419,12 @@
     },
     "anyone": {
       "approval": "needed",
-      "headline": "The questionnaire is the only gate to launch. An App Store listing is optional and adds three more reviews.",
+      "headline": "The questionnaire is the only gate before launch, and a security review follows every year. An App Store listing is optional and adds three more reviews.",
       "claimIds": [
         "c6",
         "c7",
-        "c13"
+        "c13",
+        "c12"
       ],
       "stages": [
         {
@@ -480,10 +492,11 @@
         {
           "title": "Connect a real company",
           "holder": "you",
-          "detail": "Switch to the production credentials and test with your own books before a customer's.",
+          "detail": "Switch to the production credentials and test with your own books before a customer's. Then plan for a security review every year, which Intuit runs for all apps.",
           "claimIds": [
             "c3",
-            "c6"
+            "c6",
+            "c12"
           ],
           "optional": false,
           "handsOnMinutes": 20

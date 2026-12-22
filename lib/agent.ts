@@ -130,9 +130,9 @@ export class NothingConfirmed extends Error {}
 export const isReusable = (guide: Pick<ResearchResult, "claims" | "meaningCheck" | "stoppedEarly">) =>
   guide.claims.length > 0 && guide.meaningCheck === "passed" && !guide.stoppedEarly;
 
-/** True for a connection that dropped, also in the middle of a reply. A refused request, a bad key or our own time limit is not one. */
+/** True for a connection that dropped, also in the middle of a reply. A refused request, a missing or bad key, or our own time limit is not one. */
 export const isDropped = (error: unknown) =>
-  error instanceof Anthropic.AnthropicError && !(error instanceof Anthropic.APIUserAbortError) && !(error instanceof Anthropic.APIError && error.status !== undefined);
+  error instanceof Anthropic.AnthropicError && !(error instanceof Anthropic.CredentialsError) && !(error instanceof Anthropic.APIUserAbortError) && !(error instanceof Anthropic.APIError && error.status !== undefined);
 
 /** The two tools the model works with. Pages, limits and the one repair round are tracked here, whichever way the model is called. */
 export function createWorkbench({ readPage, judge, emit, maxPages }: {

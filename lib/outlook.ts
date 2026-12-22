@@ -23,6 +23,10 @@ export function outlook(guide: Pick<VerifiedGuide, "routes">, audience: Audience
   return { level, yourMinutes, agentSteps: held("agent").length, waits, optionalSteps: optional.length, optionalWaits: optional.filter((s) => s.holder === "provider").length };
 }
 
+/** Whether anything on this route is sent to the provider, so that the list of things to have ready applies. */
+export const hasReview = (guide: Pick<VerifiedGuide, "routes">, audience: Audience): boolean =>
+  guide.routes[audience].approval !== "none" || outlook(guide, audience).waits > 0;
+
 /** The review times that the waits on this route cite. A time for another route, or for an optional listing, is not shown as this one's. */
 export function reviewTimes(guide: Pick<VerifiedGuide, "routes" | "claims">, audience: Audience): Claim[] {
   const cited = new Set(guide.routes[audience].stages.filter((s) => s.holder === "provider" && !s.optional).flatMap((s) => s.claimIds));

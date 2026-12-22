@@ -405,10 +405,11 @@
   "routes": {
     "my_team": {
       "approval": "needed",
-      "headline": "Even for your own pages, LinkedIn must approve Development tier access before you can connect.",
+      "headline": "Even for your own pages, LinkedIn must approve Development tier access before you can connect. It describes that tier as one for building and testing.",
       "claimIds": [
         "c17",
-        "c18"
+        "c18",
+        "c19"
       ],
       "stages": [
         {
@@ -437,12 +438,14 @@
         {
           "title": "Request Development tier",
           "holder": "you",
-          "detail": "Add the Community Management API under Products and complete the access form with your business email and organization details.",
+          "detail": "Add the Community Management API under Products and complete the access form with your business email and organization details. Check it before you send it, because a rejected app cannot apply for this tier again. If LinkedIn asks you to fill in a survey, you have 21 days.",
           "claimIds": [
             "c2",
             "c26",
             "c27",
-            "c31"
+            "c31",
+            "c38",
+            "c40"
           ],
           "handsOnMinutes": 45,
           "optional": false
@@ -482,6 +485,18 @@
           ],
           "handsOnMinutes": 10,
           "optional": false
+        },
+        {
+          "title": "Ask LinkedIn how long you can stay on Development tier",
+          "holder": "you",
+          "detail": "This tier is for building and testing, which must be finished within twelve months of getting access. The pages do not say whether an app for your own pages alone can stay on it. If it cannot, follow the steps for Standard tier under Anyone.",
+          "claimIds": [
+            "c19",
+            "c22",
+            "c23"
+          ],
+          "handsOnMinutes": 15,
+          "optional": false
         }
       ]
     },
@@ -520,12 +535,14 @@
         {
           "title": "Request Development tier",
           "holder": "you",
-          "detail": "Add the Community Management API under Products and complete the access form with your business email and organization details.",
+          "detail": "Add the Community Management API under Products and complete the access form with your business email and organization details. Check it before you send it, because a rejected app cannot apply for this tier again. If LinkedIn asks you to fill in a survey, you have 21 days.",
           "claimIds": [
             "c2",
             "c26",
             "c27",
-            "c31"
+            "c31",
+            "c38",
+            "c40"
           ],
           "handsOnMinutes": 45,
           "optional": false
@@ -568,11 +585,12 @@
         {
           "title": "Record the screencast and request Standard tier",
           "holder": "you",
-          "detail": "Show the full OAuth flow and the test cases for each use case you named. Submit the recording with the access form and test credentials.",
+          "detail": "Show the full OAuth flow and the test cases for each use case you named. Submit the recording with the access form and test credentials. Here too, a rejected app cannot apply again.",
           "claimIds": [
             "c28",
             "c29",
-            "c30"
+            "c30",
+            "c39"
           ],
           "handsOnMinutes": 120,
           "optional": false
@@ -636,12 +654,14 @@
         {
           "title": "Request Development tier",
           "holder": "you",
-          "detail": "Add the Community Management API under Products and complete the access form with your business email and organization details.",
+          "detail": "Add the Community Management API under Products and complete the access form with your business email and organization details. Check it before you send it, because a rejected app cannot apply for this tier again. If LinkedIn asks you to fill in a survey, you have 21 days.",
           "claimIds": [
             "c2",
             "c26",
             "c27",
-            "c31"
+            "c31",
+            "c38",
+            "c40"
           ],
           "handsOnMinutes": 45,
           "optional": false
@@ -674,11 +694,12 @@
         {
           "title": "Record the screencast and request Standard tier",
           "holder": "you",
-          "detail": "Show the full OAuth flow and the test cases for each use case you named. Submit the recording with the access form and test credentials.",
+          "detail": "Show the full OAuth flow and the test cases for each use case you named. Submit the recording with the access form and test credentials. Here too, a rejected app cannot apply again.",
           "claimIds": [
             "c28",
             "c29",
-            "c30"
+            "c30",
+            "c39"
           ],
           "handsOnMinutes": 120,
           "optional": false
@@ -777,6 +798,10 @@
     {
       "question": "private_use",
       "nextStep": "The pages do not say whether pilot customers outside your company may connect while the app is on Development tier. Ask Developer Support, giving your client ID and the number of pilot accounts."
+    },
+    {
+      "question": "private_use",
+      "nextStep": "The pages do not say whether an app that only connects your own pages can stay on Development tier after testing. Ask Developer Support before you rely on it."
     },
     {
       "question": "public_access",

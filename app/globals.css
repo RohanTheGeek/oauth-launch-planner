@@ -28,7 +28,7 @@ section { margin-top: 4rem; }
 
 button { font: inherit; font-weight: 700; color: #fff; background: var(--ink); border: 0; border-radius: 6px; padding: 0.75rem 1.4rem; cursor: pointer; }
 button:hover { background: var(--agent); }
-button:disabled { background: var(--muted); cursor: default; }
+button[aria-disabled="true"] { background: var(--muted); cursor: default; }
 button.quiet { color: var(--ink); background: var(--wash); padding: 0.55rem 1rem; }
 button.quiet:hover { background: var(--line); }
 
@@ -37,7 +37,7 @@ button.quiet:hover { background: var(--line); }
 .ask h1 { line-height: 1.45; text-wrap: wrap; }
 .ask input, .ask select { font: inherit; letter-spacing: inherit; color: var(--agent); background: transparent; border: 0; border-bottom: 3px solid var(--agent); border-radius: 0; padding: 0 0.1em; height: 1.4em; line-height: 1.3; vertical-align: baseline; }
 .ask input { width: 11ch; }
-.ask input::placeholder { color: #8fa3c4; opacity: 1; }
+.ask input::placeholder { color: var(--muted); opacity: 1; }
 .ask select { cursor: pointer; max-width: 100%; }
 .ask select option { font-size: 1rem; color: var(--ink); }
 .ask button { margin-top: 1.75rem; }

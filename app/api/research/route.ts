@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { isReusable, NothingConfirmed, type AgentEvent } from "../../../lib/agent.ts";
-import { runLiveResearch } from "../../../lib/live.ts";
+import { runLiveResearch, whyLiveIsOff } from "../../../lib/live.ts";
 import { appKey, getStore, newGuideId, reserveRun, type StoredGuide } from "../../../lib/store.ts";
 
 export const maxDuration = 300;
@@ -29,8 +29,8 @@ export async function POST(request: Request): Promise<Response> {
   const { app, fresh } = parsed.data;
 
   const store = getStore();
-  const hasCredentials = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || !process.env.VERCEL);
-  if (!store || !hasCredentials) return refuse(503, "Live research is switched off on this site. The guides in the library still work.");
+  const off = await whyLiveIsOff(store);
+  if (!store || off) return refuse(503, off ?? "Live research is switched off.");
 
   const savedId = fresh ? null : await store.findByApp(key);
   if (savedId) return Response.json({ id: savedId });

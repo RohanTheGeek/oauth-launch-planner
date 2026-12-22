@@ -1,11 +1,13 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { audienceFrom } from "../lib/audience.ts";
 import type { Claim, Holder } from "../lib/guide.ts";
 import type { ComposioApp } from "../lib/library.ts";
 import { toMarkdown } from "../lib/markdown.ts";
-import { outlook, reviewTimes, supportQuestions } from "../lib/outlook.ts";
-import { AUDIENCES, QUESTION_TEXT, QUESTIONS, type Audience } from "../lib/questions.ts";
+import { hasReview, outlook, reviewTimes, supportQuestions } from "../lib/outlook.ts";
+import { AUDIENCES, QUESTION_TEXT, QUESTIONS } from "../lib/questions.ts";
 import type { Guide } from "../lib/types.ts";
 import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes, runWarning } from "../lib/words.ts";
 
@@ -34,6 +36,7 @@ function CopyButton({ text, label }: { text: () => string; label: string }) {
 }
 
 const DOCS = "https://docs.composio.dev";
+const sharedAppFits = (composio: ComposioApp) => composio.managed && !composio.missesGuide;
 
 function OwnApp({ app, composio }: { app: string; composio?: ComposioApp }) {
   const toolkit = composio && <a href={`${DOCS}/toolkits/${composio.toolkit}`} target="_blank" rel="noreferrer">Composio’s {app} page</a>;
@@ -41,15 +44,16 @@ function OwnApp({ app, composio }: { app: string; composio?: ComposioApp }) {
     <section id="own-app">
       <h2>Do you need your own app?</h2>
       {!composio && <p>If you build on Composio, look for {app} in its <a href={`${DOCS}/toolkits/managed-auth`} target="_blank" rel="noreferrer">list of shared OAuth apps</a> first. If it is there, your users may be able to connect without this setup.</p>}
-      {composio?.managed && <p>Maybe not. Composio runs a shared OAuth app for this toolkit. {composio.note} See {toolkit}.</p>}
+      {composio?.managed && <p>{sharedAppFits(composio) ? "Maybe not. Composio runs a shared OAuth app for this toolkit." : "Yes, even if you build on Composio. It runs a shared OAuth app for this toolkit, but that app does not cover this guide."} {composio.note} See {toolkit}.</p>}
       {composio && !composio.managed && <p>Yes, even if you build on Composio. It has no shared app for {app}, so you register your own and give Composio its client ID and secret. See {toolkit}.</p>}
-      {composio?.managed !== false && <p>Make your own when you want your name on the consent screen, permissions the shared app does not ask for, or <a href={`${DOCS}/docs/authentication/custom-app-vs-managed-app`} target="_blank" rel="noreferrer">your own rate limits</a>.</p>}
+      {(!composio || sharedAppFits(composio)) && <p>Make your own when you want your name on the consent screen, permissions the shared app does not ask for, or <a href={`${DOCS}/docs/authentication/custom-app-vs-managed-app`} target="_blank" rel="noreferrer">your own rate limits</a>.</p>}
     </section>
   );
 }
 
-export function GuideView({ guide, composio, initial }: { guide: Guide; composio?: ComposioApp; initial: Audience }) {
-  const [audience, setAudience] = useState(initial);
+export function GuideView({ guide, composio }: { guide: Guide; composio?: ComposioApp }) {
+  // The address holds the choice, so the Back button and a copied link always match the page.
+  const audience = audienceFrom(useSearchParams().get("for"));
   const route = guide.routes[audience];
   const claims = new Map(guide.claims.map((c) => [c.id, c]));
   const factsFor = (ids: string[]) => ids.flatMap((id) => claims.get(id) ?? []);
@@ -57,12 +61,6 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
   const warning = runWarning(guide.run);
   const times = reviewTimes(guide, audience);
   const refusals = guide.claims.filter((c) => c.question === "rejection");
-
-  function choose(next: Audience) {
-    setAudience(next);
-    // Keeps the address in step, so a copied link opens on the same choice.
-    window.history.replaceState(null, "", `?for=${next}`);
-  }
 
   return (
     <article className="guide">
@@ -83,7 +81,7 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
         <legend>Who needs to connect?</legend>
         {AUDIENCES.map((a) => (
           <label key={a}>
-            <input type="radio" name="audience" checked={a === audience} onChange={() => choose(a)} />
+            <input type="radio" name="audience" checked={a === audience} onChange={() => window.history.replaceState(null, "", `?for=${a}`)} />
             <span className="audience-name">{AUDIENCE_NAME[a]}</span>
             <span className={`verdict verdict-${guide.routes[a].approval}`}>{APPROVAL_NAME[guide.routes[a].approval]}</span>
           </label>
@@ -103,7 +101,7 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
               {waits > 0 && (times.length > 0 ? times.map((c) => <Fact key={c.id} claim={c} />) : " The pages read give no review time for this.")}
             </dd>
           </div>
-          <div><dt>Skip it?</dt><dd>{composio?.managed === false ? "No. You need your own app, even on Composio." : <>Maybe, if you build on Composio. <a href="#own-app">Do you need your own app?</a></>}</dd></div>
+          <div><dt>Skip it?</dt><dd>{composio && !sharedAppFits(composio) ? <>No. You need your own app, even on Composio. <a href="#own-app">Why?</a></> : <>Maybe, if you build on Composio. <a href="#own-app">Do you need your own app?</a></>}</dd></div>
         </dl>
         <div className="actions">
           <CopyButton label="Copy plan for your coding agent" text={() => toMarkdown(guide, audience)} />
@@ -146,7 +144,7 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
         </section>
       )}
 
-      {route.approval !== "none" && guide.submissionPack.length > 0 && (
+      {hasReview(guide, audience) && guide.submissionPack.length > 0 && (
         <section>
           <h2>Have these ready before you apply</h2>
           <ul className="pack">
@@ -182,11 +180,13 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
         <p>
           {guide.run
             ? `A research agent wrote it on ${formatDate(guide.checkedAt)} in ${Math.round(guide.run.durationMs / 1000)} seconds, using ${guide.run.model}${guide.run.runner ? " through Claude Code on a developer’s own computer" : ""}.`
-            : `It was prepared ahead of time from pages read on ${formatDate(guide.checkedAt)}.`}{" "}
+            : `An AI assistant drafted it ahead of time from pages saved on ${formatDate(guide.checkedAt)}. The live agent did not write it.`}{" "}
           Code confirmed that every quote is on the page it cites. The summary, headlines and steps are the AI’s own words: code checks the numbers in them, not the rest.{" "}
-          {guide.run && (guide.run.meaningCheck === "passed"
-            ? "A second model then checked that each claim says what its quote means."
-            : "The second check, for claims that misread their quote, could not run.")}{" "}
+          {!guide.run
+            ? "The second check, for claims that misread their quote, was not run on it."
+            : guide.run.meaningCheck === "passed"
+              ? "A second model then checked that each claim says what its quote means."
+              : "The second check, for claims that misread their quote, could not run."}{" "}
           How hard it is comes from a fixed rule: whether approval is needed, how often you wait, and your estimated time. Optional steps are left out.{" "}
           {guide.attempt ? "Only the steps listed under “What happened when we tried it” were tried in a real account." : "Nobody has tried these steps in a real account."} Providers change their rules, so confirm anything that affects a launch date.
         </p>

@@ -22,11 +22,24 @@ One run on Claude Sonnet 5.6 caught **4 of 4** misread claims and kept **14 of 1
 
 The full results are in `runs/`.
 
+### Quality check runs
+
+These came later the same day, also with the real model through Claude Code. A separate Claude session made them to find problems, and their full results are not in this repo. Some went through the website itself, with Claude Code in place of the API.
+
+| App | Result |
+|---|---|
+| Google | 133 s, 45 claims kept. It wrongly marked the security assessment as optional |
+| Google, after that fix | 154 s, 53 claims kept. The assessment is required, and its title says who needs it |
+| Salesforce, after fixes | 337 s with one repair, 37 claims kept. The website would have stopped at 280 s and kept the first draft |
+| Flurbnax CRM (made up) | No guide, as intended. After a fix, the message on the website says that nothing could be confirmed |
+| Calendly, on the website | 180 s with live progress. Asking again by name opened the saved guide |
+| Airtable, on the website | The guide was saved although the visitor had left |
+| Pipedrive, from its web address | 201 s, 41 claims kept |
+
 ## What the runs changed
 
 - **Too cautious on approval.** Run 2 read that a Linear app can be set to public, but would not say that no approval is needed. The instructions now define "none", "needed" and "unknown". Run 6 gives an answer.
 - **Pages that need a browser.** Run 3 could not open Teamleader's developer pages. The test command can now use a local Chromium, and the website can use Firecrawl. Claims went from 13 to 27.
-
 - **"No approval" for the wrong reason.** In a later quality check, a Salesforce run said that any customer could connect without approval, because each could register an app of their own. The agent must now say whose app a route uses, and code turns that case into "Not confirmed".
 
 ## Which model
@@ -40,9 +53,12 @@ Claude, not a person, read all 215 kept claims next to their quotes. None contra
 ## What to keep in mind
 
 - **Two good runs can disagree.** For a few Teamleader customers, run 5 says "needed" and run 7 says "unknown". Run 5 opened a help page saying that you publish on the Marketplace to reach other customers. Run 7 did not open it. Both say the pages do not settle whether a pilot can use an unpublished integration. We checked that page again and the library uses run 5: publishing is the only way the pages show for reaching other customers, which is what "needed" means here. The open question stays in the guide.
+- **Verdicts can change between runs.** For any customer, three Salesforce runs said "none", "unknown" and "none". Some rules changed between the first and the last.
+- **A dropped claim can leave a trace.** Code removes the claim, but its meaning can survive in the summary, because only numbers are checked there. This happened in the Calendly run, about refresh tokens.
+- **Time estimates vary.** Two runs gave 480 and 960 minutes for the same step.
 - **Repairs cost time.** In run 5, seven correct-looking claims were sent back and passed on the second try. Later runs record the reasons.
 - **Quotes were checked by code during each run.** They show that the words are on the page. They do not show that a provider's page is up to date.
-- After these runs, the agent's instructions gained rules for apps without OAuth, names that fit several products, runs that are cut off, optional steps, and numbers in its own wording. Tests cover the code, but no real model run has used the new rules yet.
+- After these runs, the agent's instructions gained rules for apps without OAuth, names that fit several products, runs that are cut off, optional steps, and numbers in its own wording. The quality check runs used them.
 
 ## Setup attempts
 
