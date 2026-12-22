@@ -154,6 +154,7 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
               <Image src={`/attempts/${s.file}`} alt={s.alt} width={s.width} height={s.height} unoptimized />
             </a>
           ))}
+          {guide.attempt.shots && <p>Screenshots from the attempt, cropped to leave out account details.</p>}
           <p><strong>Not tried:</strong> {guide.attempt.notTried.join(" ")}</p>
         </section>
       )}

@@ -7,7 +7,17 @@
       "The page said “Google Cloud access blocked” and asked for 2-step verification to be turned on. Our first version of this guide did not mention that, so we added it.",
       "The page also said that the change can take a few minutes to register."
     ],
-    "notTried": ["Everything after signing in. Changing the account's security settings was left to its owner, who chose not to continue for now."]
+    "notTried": [
+      "Everything after signing in. Changing the account's security settings was left to its owner, who chose not to continue for now."
+    ],
+    "shots": [
+      {
+        "file": "google-blocked.jpg",
+        "alt": "Google Cloud's page: “Google Cloud access blocked”, asking for 2-step verification to be turned on.",
+        "width": 920,
+        "height": 390
+      }
+    ]
   },
   "hubspot": {
     "on": "2026-12-22",
@@ -19,7 +29,23 @@
       "The command line tool refused to create even a local project until an account was connected: “Config file not found, run hs account auth to configure your account”. That needs a personal access key, which a person has to create.",
       "The free account could open the projects and key pages without paying."
     ],
-    "notTried": ["Creating the app, installing it and signing the Acceptable Use Policy. The attempt was set aside at the access key."]
+    "notTried": [
+      "Creating the app, installing it and signing the Acceptable Use Policy. The attempt was set aside at the access key."
+    ],
+    "shots": [
+      {
+        "file": "hubspot-legacy-apps.jpg",
+        "alt": "HubSpot's Development area. The “Create legacy app” button is greyed out above the message that legacy apps are not available.",
+        "width": 549,
+        "height": 388
+      },
+      {
+        "file": "hubspot-create-project.jpg",
+        "alt": "HubSpot's “Create a new project” window, which shows two terminal commands and no form.",
+        "width": 912,
+        "height": 502
+      }
+    ]
   },
   "linear": {
     "on": "2026-12-22",
@@ -34,6 +60,16 @@
       "The connection worked with PKCE and without the client secret. Linear returned an access token that lasts 24 hours and a refresh token.",
       "One read of the workspace succeeded, the refresh token gave a new pair, and Linear accepted the request to revoke the access at the end."
     ],
-    "notTried": ["Making the app public, installing it in a second workspace, and the directory listing."]
+    "notTried": [
+      "Making the app public, installing it in a second workspace, and the directory listing."
+    ],
+    "shots": [
+      {
+        "file": "linear-app.jpg",
+        "alt": "Linear's API settings, listing one OAuth application named “Launch planner test”.",
+        "width": 1020,
+        "height": 530
+      }
+    ]
   }
 }
