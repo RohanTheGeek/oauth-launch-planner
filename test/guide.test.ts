@@ -73,16 +73,18 @@ test("rejects two claims that share an id", () => {
   assert.match(verifyGuide(d, [official]).problems.join(), /same id/);
 });
 test("labels a forum answer as reported, even on the provider's own domain", () => {
-  const forums = ["https://help.acme.com/s/question/123/how-long", "https://community.acme.com/t/how-long/9", "https://support.acme.com/mail/thread/55"];
+  const forums = ["https://help.acme.com/s/question/123/how-long", "https://community.acme.com/t/how-long/9", "https://support.acme.com/mail/thread/55",
+    "https://trailhead.acme.com/trailblazer-community/feed/0D5KX00000pNxl60AC", "https://devforum.acme.com/t/review/8"];
   for (const url of forums) {
     const d = makeDraft();
     d.claims[0]!.sourceUrl = url;
     assert.equal(verifyGuide(d, [official, makePage(url, official.text)]).claims[0]?.evidence, "reported", url);
   }
-  const doc = "https://docs.acme.com/marketing/community-management-review";
-  const d = makeDraft();
-  d.claims[0]!.sourceUrl = doc;
-  assert.equal(verifyGuide(d, [official, makePage(doc, official.text)]).claims[0]?.evidence, "documented");
+  for (const doc of ["https://docs.acme.com/marketing/community-management-review", "https://docs.acme.com/marketing/community-management/overview", "https://docs.acme.com/security-questions"]) {
+    const d = makeDraft();
+    d.claims[0]!.sourceUrl = doc;
+    assert.equal(verifyGuide(d, [official, makePage(doc, official.text)]).claims[0]?.evidence, "documented", doc);
+  }
 });
 test("does not say an app lacks OAuth without evidence", () => {
   const oauth = { support: "not_available" as const, note: "Only API keys", claimIds: ["c9"] };

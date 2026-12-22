@@ -74,8 +74,9 @@ const withoutFragment = (url: string) => {
   return parsed.href;
 };
 
-const FORUM_HOST = /^(?:community|forums?|discuss|answers)\./;
-const FORUM_PATH = /\/(?:community|forums?|questions?|answers|threads?)(?:\/|$)/i;
+// The name can have a word in front, as in trailblazer-community or devforum. A word after it, as in community-management, is a product.
+const FORUM_HOST = /^(?:[^.]*(?:community|forums?)|discuss|answers)\.[^.]+\./;
+const FORUM_PATH = /\/(?:(?:[^/]*[-_])?(?:community|forums?)|questions?|answers|threads?)(?:\/|$)/i;
 
 /** Anyone can post in a provider's forum, so a forum page is never official documentation. */
 function isOfficial(url: string, domains: string[]): boolean {
