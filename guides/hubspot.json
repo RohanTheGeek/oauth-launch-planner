@@ -2,6 +2,7 @@
   "app": "HubSpot",
   "provider": "HubSpot",
   "summary": "HubSpot lets you connect up to 25 customer accounts without a review. Beyond that you need a Marketplace listing, which requires three active customers outside your company. New apps start in the command line tool, so many older tutorials no longer apply.",
+  "otherMeanings": [],
   "checkedAt": "2026-12-22",
   "claims": [
     {
@@ -201,9 +202,34 @@
       "quote": "it must require user-level permissions by setting access to user-level or be built with HubSpot’s MCP Server.",
       "evidence": "documented",
       "readAt": "2026-12-22"
+    },
+    {
+      "id": "c23",
+      "question": "who_can_create",
+      "statement": "The command line tool needs a personal access key from your HubSpot account.",
+      "sourceUrl": "https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/personal-access-key",
+      "quote": "you’ll be prompted to provide the CLI with your personal access key to allow the CLI to make requests to your account",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
+    },
+    {
+      "id": "c24",
+      "question": "who_can_create",
+      "statement": "Without the Developer tools access permission, your key cannot upload projects.",
+      "sourceUrl": "https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/personal-access-key",
+      "quote": "if a user without the Developer tools access permission creates a personal access key, they won’t be able to use it to upload developer projects to your account",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
     }
   ],
   "rejected": [],
+  "oauth": {
+    "support": "available",
+    "note": "HubSpot lets outside developers register OAuth apps.",
+    "claimIds": [
+      "c1"
+    ]
+  },
   "routes": {
     "my_team": {
       "approval": "none",
@@ -215,10 +241,12 @@
         {
           "title": "Install HubSpot's command line tool",
           "holder": "you",
-          "detail": "Sign it in to your HubSpot account. Skip older tutorials that create the app on the website.",
+          "detail": "Create a personal access key in HubSpot under Development, then Keys, and give it to the tool. The tool does nothing until it has one. Skip older tutorials that create the app on the website.",
           "claimIds": [
             "c1",
-            "c2"
+            "c2",
+            "c23",
+            "c24"
           ],
           "handsOnMinutes": 15
         },
@@ -255,10 +283,12 @@
         {
           "title": "Install HubSpot's command line tool",
           "holder": "you",
-          "detail": "Sign it in to your HubSpot account. Skip older tutorials that create the app on the website.",
+          "detail": "Create a personal access key in HubSpot under Development, then Keys, and give it to the tool. The tool does nothing until it has one. Skip older tutorials that create the app on the website.",
           "claimIds": [
             "c1",
-            "c2"
+            "c2",
+            "c23",
+            "c24"
           ],
           "handsOnMinutes": 15
         },
@@ -327,10 +357,12 @@
         {
           "title": "Install HubSpot's command line tool",
           "holder": "you",
-          "detail": "Sign it in to your HubSpot account. Skip older tutorials that create the app on the website.",
+          "detail": "Create a personal access key in HubSpot under Development, then Keys, and give it to the tool. The tool does nothing until it has one. Skip older tutorials that create the app on the website.",
           "claimIds": [
             "c1",
-            "c2"
+            "c2",
+            "c23",
+            "c24"
           ],
           "handsOnMinutes": 15
         },
@@ -453,10 +485,6 @@
       "nextStep": "The pages read name no fee for the app or the listing. Check the Technology Partner Program Agreement."
     },
     {
-      "question": "who_can_create",
-      "nextStep": "The pages read cover who can install an app, not who can create one. Check your own role in HubSpot under Development."
-    },
-    {
       "question": "rejection",
       "nextStep": "The pages read do not say how to appeal or resubmit. Ask the Ecosystem Quality team when it sends feedback."
     }
@@ -500,6 +528,11 @@
     {
       "url": "https://developers.hubspot.com/docs/api-reference/legacy/authentication/manage-oauth-tokens",
       "title": "Manage OAuth access tokens using the v3 APIs - HubSpot docs",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/personal-access-key",
+      "title": "Authenticate the CLI with personal access keys - HubSpot docs",
       "readAt": "2026-12-22"
     }
   ]

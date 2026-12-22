@@ -14,6 +14,13 @@ test("exports the chosen route with its sources and its gaps", () => {
   assert.match(md, /How long does review take\?.*Ask support/s);
   assert.match(md, /22 December 2026/);
 });
+test("includes what happened when the setup was tried", () => {
+  const attempt = { on: "2026-12-22", summary: "Stopped at the key page.", saw: ["The website has no form for new apps."], notTried: ["Installing the app."] };
+  const md = toMarkdown({ ...guide(), attempt }, "anyone");
+  assert.match(md, /Tried on 22 December 2026/);
+  assert.match(md, /no form for new apps/);
+  assert.match(md, /Not tried.*Installing the app/s);
+});
 test("marks a step that has no source", () => {
   const g = guide(); g.routes.anyone.stages[0]!.claimIds = [];
   assert.match(toMarkdown(g, "anyone"), /no source/i);

@@ -37,7 +37,18 @@ Claude, not a person, read all 215 kept claims next to their quotes. None contra
 
 ## What to keep in mind
 
-- **Two good runs can disagree.** For a few Teamleader customers, run 5 says "needed" and run 7 says "unknown". Run 5 opened a help page saying that you publish on the Marketplace to reach other customers. Run 7 did not open it. Both say the pages do not settle whether a pilot can use an unpublished integration.
+- **Two good runs can disagree.** For a few Teamleader customers, run 5 says "needed" and run 7 says "unknown". Run 5 opened a help page saying that you publish on the Marketplace to reach other customers. Run 7 did not open it. Both say the pages do not settle whether a pilot can use an unpublished integration. We checked that page again and the library uses run 5: publishing is the only way the pages show for reaching other customers, which is what "needed" means here. The open question stays in the guide.
 - **Repairs cost time.** In run 5, seven correct-looking claims were sent back and passed on the second try. Later runs record the reasons.
 - **Quotes were checked by code during each run.** They show that the words are on the page. They do not show that a provider's page is up to date.
-- No step was tried in a real provider account.
+- After these runs, the agent's instructions gained rules for apps without OAuth, names that fit several products, and runs that are cut off. Tests cover the code, but no real model run has used the new rules yet.
+
+## Setup attempts
+
+Both on 22 December 2026, in the account owner's own browser. The owner did every sign-in.
+
+| Provider | How far it got | What changed in the guide |
+|---|---|---|
+| Google Cloud | Blocked before the first setup page, because the account had no 2-step verification | The Gmail guide now starts with it, from Google's own page |
+| HubSpot | The Development area of a new free account, up to the access key | The guide now says that the tool needs a personal access key and that a person creates it. This answered the open question about who can create an app |
+
+The guides list what was seen and what was not tried.

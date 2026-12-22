@@ -3,7 +3,7 @@ import { outlook } from "./outlook.ts";
 import type { Guide } from "./types.ts";
 import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes } from "./words.ts";
 
-type Exported = Pick<Guide, "app" | "provider" | "summary" | "checkedAt" | "claims" | "routes" | "submissionPack" | "notFound">;
+type Exported = Pick<Guide, "app" | "provider" | "summary" | "checkedAt" | "claims" | "routes" | "submissionPack" | "notFound" | "attempt">;
 
 /** The chosen route as Markdown, to paste into a ticket or give to a coding agent. */
 export function toMarkdown(guide: Exported, audience: Audience): string {
@@ -21,6 +21,12 @@ export function toMarkdown(guide: Exported, audience: Audience): string {
       `${i + 1}. **${s.title}**. ${HOLDER_NAME[s.holder](guide.provider)}. ${s.detail}`,
       ...(s.claimIds.length > 0 ? facts(s.claimIds) : ["   - General advice, no source."]),
     ].join("\n")).join("\n"),
+    guide.attempt && [
+      `## Tried on ${formatDate(guide.attempt.on)}`,
+      guide.attempt.summary,
+      guide.attempt.saw.map((s) => `- ${s}`).join("\n"),
+      `Not tried:\n${guide.attempt.notTried.map((s) => `- ${s}`).join("\n")}`,
+    ].join("\n\n"),
     guide.submissionPack.length > 0 && `## Have ready before you apply\n${guide.submissionPack.map((p) => `- [ ] ${p.item}`).join("\n")}`,
     guide.notFound.length > 0 && `## Not found\n${guide.notFound.map((n) => `- ${QUESTION_TEXT[n.question]} ${n.nextStep}`).join("\n")}`,
   ].filter(Boolean).join("\n\n") + "\n";

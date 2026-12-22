@@ -2,6 +2,7 @@
   "app": "Gmail",
   "provider": "Google",
   "summary": "Gmail's rules depend on the scope you ask for. Sending mail is a sensitive scope. Reading mail is a restricted one, with a longer review and a yearly security assessment if data passes through a server. Apps used only inside your own Google Workspace organization skip verification.",
+  "otherMeanings": [],
   "checkedAt": "2026-12-22",
   "claims": [
     {
@@ -255,9 +256,25 @@
       "quote": "if your app is used by only a few users, all of whom are known personally to you. You and your limited number of users might be comfortable with advancing through the unverified app screen",
       "evidence": "documented",
       "readAt": "2026-12-22"
+    },
+    {
+      "id": "c29",
+      "question": "who_can_create",
+      "statement": "Your account needs 2-step verification before it can open the Google Cloud console.",
+      "sourceUrl": "https://docs.cloud.google.com/docs/authentication/mfa-requirement",
+      "quote": "User accounts that don't have 2SV enabled are prompted to set it up before they\ncan proceed to these interfaces.",
+      "evidence": "documented",
+      "readAt": "2026-12-22"
     }
   ],
   "rejected": [],
+  "oauth": {
+    "support": "available",
+    "note": "Google lets outside developers register OAuth apps.",
+    "claimIds": [
+      "c1"
+    ]
+  },
   "routes": {
     "my_team": {
       "approval": "none",
@@ -272,7 +289,8 @@
           "detail": "Set the user type to Internal. If you cannot see that option, the project is outside your organization.",
           "claimIds": [
             "c6",
-            "c7"
+            "c7",
+            "c29"
           ],
           "handsOnMinutes": 15
         },
@@ -289,8 +307,9 @@
         {
           "title": "Create the project and OAuth client",
           "holder": "you",
-          "detail": "Copy the client secret straight into your secret store. You cannot see it again.",
+          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. Then create the client and copy its secret straight into your secret store. You cannot see it again.",
           "claimIds": [
+            "c29",
             "c1",
             "c2",
             "c3"
@@ -340,8 +359,9 @@
         {
           "title": "Create the project and OAuth client",
           "holder": "you",
-          "detail": "Copy the client secret straight into your secret store. You cannot see it again.",
+          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. Then create the client and copy its secret straight into your secret store. You cannot see it again.",
           "claimIds": [
+            "c29",
             "c1",
             "c2",
             "c3"
@@ -416,8 +436,9 @@
         {
           "title": "Create the project and OAuth client",
           "holder": "you",
-          "detail": "Copy the client secret straight into your secret store. You cannot see it again.",
+          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. Then create the client and copy its secret straight into your secret store. You cannot see it again.",
           "claimIds": [
+            "c29",
             "c1",
             "c2",
             "c3"
@@ -577,6 +598,11 @@
     {
       "url": "https://discuss.google.dev/t/oauth-verification-stuck-for-12-weeks/391690",
       "title": "OAuth Verification Stuck for ~12 Weeks - Google Cloud / Cloud Foundations & Onboarding - Google Developer forums",
+      "readAt": "2026-12-22"
+    },
+    {
+      "url": "https://docs.cloud.google.com/docs/authentication/mfa-requirement",
+      "title": "2-step verification requirement for Google Cloud  |  Authentication  |  Google Cloud Documentation",
       "readAt": "2026-12-22"
     }
   ]

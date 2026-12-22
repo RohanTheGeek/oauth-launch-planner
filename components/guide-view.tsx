@@ -134,6 +134,15 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
         </ol>
       </section>
 
+      {guide.attempt && (
+        <section>
+          <h2>What happened when we tried it</h2>
+          <p>{formatDate(guide.attempt.on)}. {guide.attempt.summary}</p>
+          <ul className="saw">{guide.attempt.saw.map((s) => <li key={s}>{s}</li>)}</ul>
+          <p><strong>Not tried:</strong> {guide.attempt.notTried.join(" ")}</p>
+        </section>
+      )}
+
       {route.approval !== "none" && guide.submissionPack.length > 0 && (
         <section>
           <h2>Have these ready before you apply</h2>
@@ -177,7 +186,7 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
             : "The second check, for claims that misread their quote, could not run. Open the sources before you rely on them.")}{" "}
           {guide.run?.stoppedEarly && "The run was cut off before the agent could repair the claims that failed, so they were removed and the guide may be thinner than usual. "}
           How hard it is comes from a fixed rule: whether approval is needed, how often you wait, and your estimated time.{" "}
-          Nobody has tested these steps in a real account. Providers change their rules, so confirm anything that affects a launch date.
+          {guide.attempt ? "Only the steps listed under “What happened when we tried it” were tried in a real account." : "Nobody has tried these steps in a real account."} Providers change their rules, so confirm anything that affects a launch date.
         </p>
         <details>
           <summary>Pages read ({guide.sources.length})</summary>

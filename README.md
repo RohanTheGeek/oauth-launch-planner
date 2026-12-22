@@ -53,7 +53,8 @@ Seven live research runs and a test of the second check are in [evals](evals/REA
 
 ## Limits
 
-- Nobody has followed these steps in a real provider account.
+- Only the first steps for Gmail and HubSpot were tried in real accounts. Each guide says how far that got. No app was created or submitted.
+- The live path on the website has not yet run with a real model. The runs in `evals` used the same agent through Claude Code.
 - Hands-on times are estimates.
 - Claude Opus 5.6 needs an Anthropic organization that allows 30-day data retention.
 

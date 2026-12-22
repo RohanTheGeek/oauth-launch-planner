@@ -1,0 +1,22 @@
+{
+  "gmail": {
+    "on": "2026-12-22",
+    "summary": "An agent opened the Google Auth Platform with a personal Google account. The account's owner signed in. Google blocked the console before any setup page appeared.",
+    "saw": [
+      "The page said “Google Cloud access blocked” and asked for 2-step verification to be turned on. Our first version of this guide did not mention that, so we added it.",
+      "The page also said that the change can take a few minutes to register."
+    ],
+    "notTried": ["Everything after signing in. Changing the account's security settings was left to its owner, who chose not to continue for now."]
+  },
+  "hubspot": {
+    "on": "2026-12-22",
+    "summary": "An agent looked through the Development area of a new, free HubSpot account. The account's owner signed up and signed in.",
+    "saw": [
+      "The “Create legacy app” button is switched off, with the message “Legacy apps aren't available on this account”.",
+      "“Create project” on the website only shows two terminal commands. There is no web form for a new app.",
+      "The command line tool refused to create even a local project until an account was connected: “Config file not found, run hs account auth to configure your account”. That needs a personal access key, which a person has to create.",
+      "The free account could open the projects and key pages without paying."
+    ],
+    "notTried": ["Creating the app, installing it and signing the Acceptable Use Policy."]
+  }
+}
