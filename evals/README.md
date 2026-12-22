@@ -24,13 +24,17 @@ The full results are in `runs/`.
 
 ### Quality check runs
 
-These came later the same day, also with the real model through Claude Code. A separate Claude session made them to find problems, and their full results are not in this repo. Some went through the website itself, with Claude Code in place of the API.
+These came later the same day, on Claude Opus 5.6 through Claude Code, with the normal second check. A separate Claude session made them to find problems, and their full results are not in this repo. Some went through the website itself, with Claude Code in place of the API.
 
 | App | Result |
 |---|---|
+| Todoist | 146 s, 37 claims kept, no repair. No approval for any group |
+| OpenWeather | 148 s with one repair, 23 claims kept. It correctly says that OAuth is not available and to use an API key |
 | Google | 133 s, 45 claims kept. It wrongly marked the security assessment as optional |
 | Google, after that fix | 154 s, 53 claims kept. The assessment is required, and its title says who needs it |
-| Salesforce, after fixes | 337 s with one repair, 37 claims kept. The website would have stopped at 280 s and kept the first draft |
+| Salesforce, before the fixes | 258 s with one repair, 28 claims kept. It wrongly said "No approval", because each customer could register an app of their own |
+| Salesforce, after the first fixes | 236 s, 36 claims kept. "Not confirmed" for any customer |
+| Salesforce, after more fixes | 337 s with one repair, 37 claims kept. The website would have stopped at 280 s and kept the first draft |
 | Flurbnax CRM (made up) | No guide, as intended. After a fix, the message on the website says that nothing could be confirmed |
 | Calendly, on the website | 180 s with live progress. Asking again by name opened the saved guide |
 | Airtable, on the website | The guide was saved although the visitor had left |
@@ -53,7 +57,7 @@ Claude, not a person, read all 215 kept claims next to their quotes. None contra
 ## What to keep in mind
 
 - **Two good runs can disagree.** For a few Teamleader customers, run 5 says "needed" and run 7 says "unknown". Run 5 opened a help page saying that you publish on the Marketplace to reach other customers. Run 7 did not open it. Both say the pages do not settle whether a pilot can use an unpublished integration. We checked that page again and the library uses run 5: publishing is the only way the pages show for reaching other customers, which is what "needed" means here. The open question stays in the guide.
-- **Verdicts can change between runs.** For any customer, three Salesforce runs said "none", "unknown" and "none". Some rules changed between the first and the last.
+- **Verdicts can change between runs.** For any customer, three Salesforce runs said "none", "unknown" and "none". Some rules changed between the first and the last. The last one rests on a different way in, one package that the developer registers once, and a Salesforce page about installing unreviewed packages supports it.
 - **A dropped claim can leave a trace.** Code removes the claim, but its meaning can survive in the summary, because only numbers are checked there. This happened in the Calendly run, about refresh tokens.
 - **Time estimates vary.** Two runs gave 480 and 960 minutes for the same step.
 - **Repairs cost time.** In run 5, seven correct-looking claims were sent back and passed on the second try. Later runs record the reasons.
