@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { BlobError, del, get, put } from "@vercel/blob";
+import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, head, put } from "@vercel/blob";
 import type { RunState } from "./agent.ts";
 import type { Guide } from "./types.ts";
 
@@ -37,6 +37,7 @@ function addRun(day: Day, visitor: string, limits: Limits): Reservation {
 const VALID_ID = /^[a-z0-9]{10}$/;
 const REUSE_MS = 14 * 24 * 60 * 60 * 1000;
 const RESERVE_ATTEMPTS = 12;
+const TAKEN = "taken";
 
 export const newGuideId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => (n % 36).toString(36)).join("");
 
@@ -78,20 +79,23 @@ export function fileStore(dir: string): Store {
 
 /** The few things the hosted store needs from its files. */
 export type Files = {
-  read(path: string): Promise<{ text: string; version: string } | null>;
+  read(path: string): Promise<string | null>;
+  /** Changes with every write. Null when there is no file. Ask for it before reading, so that a write in between is noticed. */
+  version(path: string): Promise<string | null>;
   write(path: string, text: string): Promise<void>;
   /** Writes only if the file is still at this version, or still missing when the version is null. Returns false if someone else was first. */
   writeIf(path: string, text: string, version: string | null): Promise<boolean>;
-  /** Deletes the file if it is still at this version. Returns false if someone else was first. */
-  removeIf(path: string, version: string): Promise<boolean>;
+  remove(path: string): Promise<void>;
 };
 
 /** Private files in Vercel Blob. */
 export const blobFiles: Files = {
   async read(path) {
     const file = await get(path, { access: "private", useCache: false });
-    return file?.stream ? { text: await new Response(file.stream).text(), version: file.blob.etag } : null;
+    return file?.stream ? new Response(file.stream).text() : null;
   },
+  // A download can carry another ETag than the stored file, for example when it is sent compressed. Only this one works for writeIf.
+  version: (path) => head(path).then((file) => file.etag, (error) => { if (error instanceof BlobNotFoundError) return null; throw error; }),
   async write(path, text) {
     await put(path, text, { access: "private", contentType: "application/json", allowOverwrite: true });
   },
@@ -100,20 +104,13 @@ export const blobFiles: Files = {
       await put(path, text, { access: "private", contentType: "application/json", ...(version && { ifMatch: version }) });
       return true;
     } catch (error) {
-      // Blob has no separate error for a file that already exists, so a changed version is what tells a lost race from a real failure.
-      if (error instanceof BlobError && ((await blobFiles.read(path))?.version ?? null) !== version) return false;
+      if (error instanceof BlobPreconditionFailedError) return false;
+      // Blob has no separate error for a file that already exists, so finding one is what tells a lost race from a real failure.
+      if (error instanceof BlobError && version === null && await blobFiles.version(path)) return false;
       throw error;
     }
   },
-  async removeIf(path, version) {
-    try {
-      await del(path, { ifMatch: version });
-      return true;
-    } catch (error) {
-      if (error instanceof BlobError && (await blobFiles.read(path))?.version !== version) return false;
-      throw error;
-    }
-  },
+  remove: (path) => del(path),
 };
 
 /** For a hosted site. A day's counts share one file, so a run costs few writes and a refused run costs none. */
@@ -126,22 +123,23 @@ export function sharedStore(files: Files): Store {
       for (const key of keys) await files.write(appFile(key), pointer);
     },
     async get(id) {
-      const file = VALID_ID.test(id) ? await files.read(`guides/${id}.json`) : null;
-      return file ? (JSON.parse(file.text) as StoredGuide) : null;
+      const text = VALID_ID.test(id) ? await files.read(`guides/${id}.json`) : null;
+      return text ? (JSON.parse(text) as StoredGuide) : null;
     },
     async findByApp(key) {
-      const file = await files.read(appFile(key));
-      if (!file) return null;
-      const { id, until } = JSON.parse(file.text) as { id: string; until: number };
+      const text = await files.read(appFile(key));
+      if (!text) return null;
+      const { id, until } = JSON.parse(text) as { id: string; until: number };
       return until > Date.now() ? id : null;
     },
     async reserve(visitor, limits) {
       const path = `days/${today()}.json`;
       for (let attempt = 0; attempt < RESERVE_ATTEMPTS; attempt++) {
-        const file = await files.read(path);
-        const day: Day = file ? JSON.parse(file.text) : { all: 0, visitors: {} };
+        const version = await files.version(path);
+        const text = version && await files.read(path);
+        const day: Day = text ? JSON.parse(text) : { all: 0, visitors: {} };
         const result = addRun(day, visitor, limits);
-        if (result !== "ok" || await files.writeIf(path, JSON.stringify(day), file?.version ?? null)) return result;
+        if (result !== "ok" || await files.writeIf(path, JSON.stringify(day), version)) return result;
         await new Promise((resolve) => setTimeout(resolve, Math.random() * 50 * (attempt + 1)));
       }
       throw new Error("Could not count this run, so it was not started");
@@ -149,8 +147,12 @@ export function sharedStore(files: Files): Store {
     pause: (id, state) => files.write(`runs/${id}.json`, JSON.stringify(state)),
     async resume(id) {
       const path = `runs/${id}.json`;
-      const file = VALID_ID.test(id) ? await files.read(path) : null;
-      return file && await files.removeIf(path, file.version) ? (JSON.parse(file.text) as RunState) : null;
+      const version = VALID_ID.test(id) ? await files.version(path) : null;
+      const text = version && await files.read(path);
+      // Of two requests at the same moment, only one can write over this version. Deleting could succeed for both.
+      if (!text || text === TAKEN || !await files.writeIf(path, TAKEN, version)) return null;
+      await files.remove(path).catch((error) => console.error("A finished pause file was not deleted", error));
+      return JSON.parse(text) as RunState;
     },
   };
 }

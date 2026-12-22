@@ -15,7 +15,8 @@ function memoryFiles() {
   const pause = () => new Promise((resolve) => setTimeout(resolve, 1));
   const set = (path: string, text: string) => { files.set(path, { text, version: `v${++writes}` }); };
   const api: Files = {
-    async read(path) { await pause(); return files.get(path) ?? null; },
+    async read(path) { await pause(); return files.get(path)?.text ?? null; },
+    async version(path) { await pause(); return files.get(path)?.version ?? null; },
     async write(path, text) { await pause(); set(path, text); },
     async writeIf(path, text, version) {
       await pause();
@@ -23,7 +24,7 @@ function memoryFiles() {
       set(path, text);
       return true;
     },
-    async removeIf(path, version) { await pause(); return files.get(path)?.version === version && files.delete(path); },
+    async remove(path) { await pause(); files.delete(path); },
   };
   return { api, writes: () => writes };
 }
