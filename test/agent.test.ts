@@ -164,3 +164,10 @@ test("does not resend a refused request or one that our own time limit stopped",
   assert.equal(isDropped(new Anthropic.APIUserAbortError()), false);
   assert.equal(isDropped(new Error("a bug in our code")), false);
 });
+test("says nothing could be confirmed when the model stops after an empty draft was refused", async () => {
+  const empty = makeDraft({ claims: [] });
+  const upToRefusal = () => [reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", empty)])];
+  await assert.rejects(run([...upToRefusal(), reply("end_turn", []), reply("end_turn", [])]).result, NothingConfirmed);
+  // A run that breaks off for another reason keeps its own error.
+  await assert.rejects(run(upToRefusal()).result, /script ran out/);
+});

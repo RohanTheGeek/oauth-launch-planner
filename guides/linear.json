@@ -375,7 +375,7 @@
           "optional": false
         },
         {
-          "title": "Confirm agent distribution with Linear",
+          "title": "For agents only: confirm distribution with Linear",
           "holder": "you",
           "detail": "Only if you are shipping an agent: Linear's agents guide says to submit to the directory for other workspaces, so ask integrations@linear.app whether a pilot can install before listing.",
           "claimIds": [
@@ -383,7 +383,7 @@
             "c16"
           ],
           "handsOnMinutes": 10,
-          "optional": true
+          "optional": false
         },
         {
           "title": "Have each customer authorize the app",

@@ -73,13 +73,14 @@ export async function researchWithClaudeCode(app: string, { model, onEvent, env 
   const judge: Judge = (items) => ask(items).catch((error) => { console.error("Second check failed:", error); throw error; });
   // Some documentation sites show their text only in a browser.
   const chromium = process.env.CHROMIUM_PATH;
-  const { runRead, runSubmit, saved } = createWorkbench({ readPage: createReader({ renderPage: chromium ? chromiumRenderer(chromium) : undefined }), judge, emit, maxPages: MAX_PAGES });
+  const { runRead, runSubmit, saved, stopped } = createWorkbench({ readPage: createReader({ renderPage: chromium ? chromiumRenderer(chromium) : undefined }), judge, emit, maxPages: MAX_PAGES });
 
   const abortController = new AbortController();
   const timer = setTimeout(() => abortController.abort(), HARD_STOP_MS);
   let searches = 0;
   let finished: FinishedGuide | undefined;
   let failure: unknown;
+  let stoppedByItself = false;
   const answer = async (work: Promise<Outcome>) => {
     try {
       const outcome = await work;
@@ -108,7 +109,11 @@ export async function researchWithClaudeCode(app: string, { model, onEvent, env 
       tools: ["WebSearch"], mcpServers: { planner }, allowedTools: ["WebSearch", "mcp__planner__read_page", "mcp__planner__submit_guide"],
     });
     for await (const message of query({ prompt: `Research this app: ${app}`, options })) {
-      if (message.type === "result") usage = usageOf(message);
+      if (message.type === "result") {
+        usage = usageOf(message);
+        // A session that ran out of turns or hit an API error also ends with a result.
+        stoppedByItself = message.subtype === "success" && !message.is_error;
+      }
       if (message.type !== "assistant") continue;
       for (const block of message.message.content) {
         if (block.type !== "tool_use" || block.name !== "WebSearch") continue;
@@ -124,6 +129,9 @@ export async function researchWithClaudeCode(app: string, { model, onEvent, env 
     clearTimeout(timer);
   }
   finished ??= saved();
-  if (!finished) throw new Error("Claude finished without an accepted guide");
+  if (!finished) {
+    const reason = "Claude finished without an accepted guide";
+    throw stoppedByItself ? stopped(reason) : new Error(reason);
+  }
   return { ...finished, runner: "claude-code", model, events, usage, judgeUsage, durationMs: Date.now() - startedAt };
 }

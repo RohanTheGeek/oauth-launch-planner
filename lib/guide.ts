@@ -16,7 +16,7 @@ const route = z.object({
     holder: z.enum(["agent", "you", "provider"]).describe("Who does it. agent: a coding agent could do it, such as writing callback code or drafting answers. you: needs a person, such as signing in, accepting terms or recording a video. provider: you wait for them"),
     detail: z.string().describe("One or two sentences on what to do. State no fact that the claims below do not support. Any number must be in the quote of a claim cited here"),
     claimIds,
-    optional: z.boolean().describe("true when an ordinary app can connect this group without this step, such as a marketplace listing that is not required. It is left out of the difficulty, the time and the waits"),
+    optional: z.boolean().describe("true only when no app needs this step to connect this group, such as a marketplace listing that is not required. A step that some permissions or kinds of app require is false, and its title says which apps need it. An optional step is left out of the difficulty, the time and the waits"),
     handsOnMinutes: z.number().nullable().describe("Your estimate of the developer's own working time in minutes. null for agent and provider steps"),
   })).describe("In the order they happen"),
 });

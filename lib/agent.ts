@@ -83,7 +83,7 @@ The guide has three routes, one for each group that may need to connect:
 - my_team: only people in the developer's own company or workspace
 - few_customers: a handful of outside accounts, such as pilot customers
 - anyone: any customer, without asking the provider each time
-Write each route in full, even when two are the same. Stages run from creating the app to the first real connection. Mark a stage optional when an ordinary app can connect the group without it, such as a listing that is not required, together with any wait that belongs to it.
+Write each route in full, even when two are the same. Stages run from creating the app to the first real connection. Mark a stage optional only when no app needs it to connect the group, such as a listing that is not required, together with any wait that belongs to it. A stage that only some apps need, such as a security assessment for certain permissions, is not optional. Say in its title which apps need it.
 
 The approval value of a route says whether the provider must approve the app before that group can connect:
 - none: the pages show this group can connect without the provider's review, for example through a setting the developer changes alone. No page has to say outright that there is no review. Cite the claims that show the way.
@@ -142,6 +142,7 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
   let readsStarted = 0;
   let submissions = 0;
   let firstDraft: FinishedGuide | undefined;
+  let emptyRefused = false;
 
   async function runRead(input: unknown): Promise<Outcome> {
     const parsed = readPageInput.safeParse(input);
@@ -183,6 +184,7 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
     };
     if (checked.problems.length > 0 && submissions === 1) {
       firstDraft = guide;
+      emptyRefused = guide.claims.length === 0;
       return { isError: true, text: `These checks failed. Fix each one, or move the question to notFound, then submit the whole guide again:\n${checked.problems.join("\n")}` };
     }
     if (guide.claims.length === 0) throw new NothingConfirmed("No claim passed the checks");
@@ -191,7 +193,9 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
 
   /** What to fall back on when the repair does not finish. Everything in it has passed the checks. */
   const saved = (): FinishedGuide | undefined => firstDraft && firstDraft.claims.length > 0 ? { ...firstDraft, stoppedEarly: true } : undefined;
-  return { runRead, runSubmit, saved };
+  /** The error for a model that stopped by itself. After an empty draft was refused, it had nothing to add, and that is an answer. */
+  const stopped = (message: string) => (emptyRefused ? new NothingConfirmed("The model stopped after a draft in which no claim passed") : new Error(message));
+  return { runRead, runSubmit, saved, stopped };
 }
 
 export async function research(app: string, options: ResearchOptions): Promise<ResearchResult> {
@@ -210,7 +214,7 @@ export async function research(app: string, options: ResearchOptions): Promise<R
   let container: string | undefined;
   let reminded = false;
 
-  const { runRead, runSubmit, saved } = createWorkbench({ readPage, judge, emit, maxPages });
+  const { runRead, runSubmit, saved, stopped } = createWorkbench({ readPage, judge, emit, maxPages });
   const finish = (guide: FinishedGuide): ResearchResult => ({
     ...guide, model, servedBy: [...servedBy], events, usage, durationMs: now() - startedAt,
   });
@@ -263,7 +267,7 @@ export async function research(app: string, options: ResearchOptions): Promise<R
       if (reply.content.length > 0) messages.push({ role: "assistant", content: reply.content });
       if (reply.stop_reason === "pause_turn") continue;
       if (reply.stop_reason === "end_turn") {
-        if (reminded) throw new Error("The model finished without submitting a guide");
+        if (reminded) throw stopped("The model finished without submitting a guide");
         reminded = true;
         messages.push({ role: "user", content: "Call submit_guide now with what you have found." });
         continue;
