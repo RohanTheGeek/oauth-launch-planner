@@ -18,6 +18,7 @@ One run on Claude Sonnet 5.6 caught **4 of 4** misread claims and kept **14 of 1
 | 5 | Teamleader Focus, after fixes | Sonnet 5.6 | 264 s | 27 | 7 | none / needed / needed |
 | 6 | Linear, after fixes | Sonnet 5.6 | 158 s | 32 | 5 | none / none / none |
 | 7 | Teamleader Focus, after fixes | Opus 5.6 | 186 s | 28 | 8 | none / unknown / needed |
+| 8 | LinkedIn company pages, after fixes | Opus 5.6 | 122 s | 44 | 5 | needed / needed / needed |
 
 The full results are in `runs/`.
 
@@ -25,6 +26,14 @@ The full results are in `runs/`.
 
 - **Too cautious on approval.** Run 2 read that a Linear app can be set to public, but would not say that no approval is needed. The instructions now define "none", "needed" and "unknown". Run 6 gives an answer.
 - **Pages that need a browser.** Run 3 could not open Teamleader's developer pages. The test command can now use a local Chromium, and the website can use Firecrawl. Claims went from 13 to 27.
+
+## Which model
+
+Opus 5.6 stays the default. Both of its drafts passed every check the first time, while both Sonnet 5.6 runs after the fixes needed a repair. Two runs each is too few to call this settled. Sonnet costs half as much per token and also gave usable guides, so `RESEARCH_MODEL` can switch to it.
+
+## Reading the claims by hand
+
+Claude, not a person, read all 215 kept claims next to their quotes. None contradicted its quote. One went further than its quote: in run 2, claim c16 names five kinds of permission, but the quote covers one.
 
 ## What to keep in mind
 

@@ -1,6 +1,6 @@
 // Runs the research agent through Claude Code, signed in with your own Claude plan. For your own testing only:
 // Anthropic does not allow a product to run other people's requests on a personal plan, so the website uses the API.
-import { mkdtemp } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSdkMcpServer, query, tool, type Options, type SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
@@ -28,8 +28,10 @@ export type ClaudeCodeRun = Omit<ResearchResult, "usage" | "servedBy"> & { runne
 async function isolated(options: Options): Promise<Options> {
   // With an API key in the environment, Claude Code would bill the key instead of using the plan.
   const { ANTHROPIC_API_KEY: _, ANTHROPIC_AUTH_TOKEN: __, ...env } = process.env;
+  const cwd = join(tmpdir(), "planner-claude-code");
+  await mkdir(cwd, { recursive: true });
   return {
-    cwd: await mkdtemp(join(tmpdir(), "planner-")),
+    cwd,
     settingSources: [], strictMcpConfig: true, persistSession: false, permissionMode: "dontAsk",
     pathToClaudeCodeExecutable: process.env.CLAUDE_PATH,
     ...options,

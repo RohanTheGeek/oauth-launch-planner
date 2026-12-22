@@ -36,7 +36,7 @@ The progress list shows only things that have happened. Nothing in it is timed o
 
 ## Tested
 
-Six live research runs and a test of the second check are in [evals](evals/README.md), with what went wrong and what changed.
+Seven live research runs and a test of the second check are in [evals](evals/README.md), with what went wrong and what changed.
 
 ## Limits
 
