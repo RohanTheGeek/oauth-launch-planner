@@ -231,3 +231,24 @@ test("a run that fails after a pause keeps its checked first draft", async () =>
   const second = await researchLeg("Acme", { ...options, resume: JSON.parse(JSON.stringify(first.paused)) });
   assert.ok("finished" in second && second.finished.stoppedEarly && second.finished.claims.length === 1);
 });
+
+test("goes on without the earlier thinking when the service rejects its signature, and stops if that fails too", async () => {
+  const rejected = () => Anthropic.APIError.generate(400, { error: { type: "api_error", message: 'messages.1.content.0: Invalid "signature" in "thinking" block' } }, undefined, new Headers());
+  const thinking = { type: "thinking", thinking: "", signature: "from another account" };
+  const attempt = async (failures: number) => {
+    const requests: ModelRequest[] = [];
+    const replies = [reply("tool_use", [thinking, call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)])];
+    const { result } = run([], { send: async (r) => {
+      requests.push(structuredClone(r));
+      if (requests.length > 1 && failures-- > 0) throw rejected();
+      return replies.shift()!;
+    } });
+    return { guide: await result, requests };
+  };
+  const { guide: finished, requests } = await attempt(1);
+  assert.equal(finished.claims.length, 2);
+  assert.match(JSON.stringify(requests[1]!.messages), /from another account/);
+  assert.deepEqual((requests[2]!.messages[1]!.content as any[]).map((b) => b.type), ["tool_use"]);
+  assert.deepEqual(requests[2]!.messages[2], requests[1]!.messages[2]);
+  await assert.rejects(attempt(2), /signature/);
+});

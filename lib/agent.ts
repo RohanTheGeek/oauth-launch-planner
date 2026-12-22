@@ -210,6 +210,19 @@ export const isReusable = (guide: Pick<ResearchResult, "claims" | "meaningCheck"
 export const isDropped = (error: unknown) =>
   error instanceof Anthropic.AnthropicError && !(error instanceof Anthropic.CredentialsError) && !(error instanceof Anthropic.APIUserAbortError) && !(error instanceof Anthropic.APIError && error.status !== undefined);
 
+/** True when the service rejects the model's own earlier thinking. A reseller can send one conversation through several accounts, and thinking is tied to the account that made it. */
+const isForeignThinking = (error: unknown) =>
+  error instanceof Anthropic.APIError && error.status === 400 && /signature/i.test(error.message) && /thinking/i.test(error.message);
+
+/** Takes the thinking out of the history for good and keeps the text and tool calls. This is the recovery that Anthropic documents for that error. */
+function dropThinking(messages: ModelRequest["messages"]): void {
+  for (const message of messages) {
+    if (message.role !== "assistant" || typeof message.content === "string") continue;
+    const kept = message.content.filter((b) => b.type !== "thinking" && b.type !== "redacted_thinking");
+    message.content = kept.length > 0 ? kept : [{ type: "text", text: "(Thinking only)" }];
+  }
+}
+
 /** The two tools the model works with. Pages, limits and the one repair round are tracked here, whichever way the model is called. */
 export function createWorkbench({ readPage, judge, emit, maxPages, from }: {
   readPage: ResearchOptions["readPage"]; judge: Judge; emit: (event: NewEvent) => void; maxPages: number; from?: WorkState;
@@ -320,13 +333,18 @@ export async function researchLeg(app: string, options: ResearchOptions): Promis
     return { finished: finish(guide) };
   }
 
-  /** Sends the same request once more after a dropped connection or a reply that broke the tool's format. Both can succeed the second time. */
+  /** Sends the request once more after a dropped connection, a reply that broke the tool's format, or earlier thinking that was rejected. */
   async function ask(request: ModelRequest): Promise<ModelReply> {
     for (let resent = false; ; resent = true) {
       let reply: ModelReply;
       try {
         reply = await send(request, watch);
       } catch (error) {
+        if (!resent && isForeignThinking(error)) {
+          console.error("The earlier thinking was rejected, so the request is sent again without it", error);
+          dropThinking(request.messages);
+          continue;
+        }
         if (resent || !isDropped(error)) throw error;
         console.error("The connection dropped, so the request is sent again", error);
         continue;
