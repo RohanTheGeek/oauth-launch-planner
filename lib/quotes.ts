@@ -43,6 +43,23 @@ function numbersIn(text: string): Set<string> {
   return new Set([...digits.map((d) => d.replace(/,(?=\d{3})/g, "")), ...words]);
 }
 
+const UNITS = "minutes?|hours?|days?|weeks?|months?|quarters?|years?|dollars?|euros?|pounds?|percent|users?|customers?|accounts?|installs?|installations?|workspaces?|companies|people|seats?";
+const COUNTED = new RegExp(`\\b(${Object.keys(NUMBER_WORDS).filter((w) => w !== "one").join("|")})(?=(?:[ -][a-z]+){0,2}[ -](?:${UNITS})\\b)`, "g");
+
+/**
+ * Numbers in the model's own wording that none of the quotes contain.
+ * Digits always count. A number word counts only before a unit such as weeks or customers, because "two reviews" is usually a tally of the steps.
+ */
+export function unsupportedNumbers(text: string, quotes: string[], names: string[] = []): string[] {
+  let own = normalize(text);
+  for (const name of names) if (name) own = own.replaceAll(normalize(name), " ");
+  own = own.replace(/\boauth ?2(?:\.\d)?\b/g, " ").replace(/\b(?:2|two)-(?:step|factor)\b/g, " ");
+  const digits = (own.match(/(?<![\p{L}\p{N}])\d+(?:[.,]\d+)*/gu) ?? []).map((d) => d.replace(/,(?=\d{3})/g, ""));
+  const words = [...own.matchAll(COUNTED)].map((m) => NUMBER_WORDS[m[1]!]!);
+  const quoted = new Set(quotes.flatMap((q) => [...numbersIn(normalize(q))]));
+  return [...new Set([...digits, ...words])].filter((n) => !quoted.has(n));
+}
+
 /**
  * Checks that a claim's quote really is on the page, and that the claim adds no number of its own.
  * This cannot tell whether the claim interprets the quote correctly.

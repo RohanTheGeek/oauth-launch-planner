@@ -4,10 +4,10 @@ import { useState } from "react";
 import type { Claim, Holder } from "../lib/guide.ts";
 import type { ComposioApp } from "../lib/library.ts";
 import { toMarkdown } from "../lib/markdown.ts";
-import { outlook, supportQuestions } from "../lib/outlook.ts";
+import { outlook, reviewTimes, supportQuestions } from "../lib/outlook.ts";
 import { AUDIENCES, QUESTION_TEXT, QUESTIONS, type Audience } from "../lib/questions.ts";
 import type { Guide } from "../lib/types.ts";
-import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes } from "../lib/words.ts";
+import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes, runWarning } from "../lib/words.ts";
 
 const LANES: Holder[] = ["agent", "you", "provider"];
 const LANE_WIDTH = 28;
@@ -41,7 +41,7 @@ function OwnApp({ app, composio }: { app: string; composio?: ComposioApp }) {
     <section id="own-app">
       <h2>Do you need your own app?</h2>
       {!composio && <p>If you build on Composio, look for {app} in its <a href={`${DOCS}/toolkits/managed-auth`} target="_blank" rel="noreferrer">list of shared OAuth apps</a> first. If it is there, your users may be able to connect without this setup.</p>}
-      {composio?.managed && <p>Maybe not. Composio runs a shared OAuth app for this toolkit that works in production. {composio.note} See {toolkit}.</p>}
+      {composio?.managed && <p>Maybe not. Composio runs a shared OAuth app for this toolkit. {composio.note} See {toolkit}.</p>}
       {composio && !composio.managed && <p>Yes, even if you build on Composio. It has no shared app for {app}, so you register your own and give Composio its client ID and secret. See {toolkit}.</p>}
       {composio?.managed !== false && <p>Make your own when you want your name on the consent screen, permissions the shared app does not ask for, or <a href={`${DOCS}/docs/authentication/custom-app-vs-managed-app`} target="_blank" rel="noreferrer">your own rate limits</a>.</p>}
     </section>
@@ -53,8 +53,9 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
   const route = guide.routes[audience];
   const claims = new Map(guide.claims.map((c) => [c.id, c]));
   const factsFor = (ids: string[]) => ids.flatMap((id) => claims.get(id) ?? []);
-  const { level, yourMinutes, agentSteps, waits } = outlook(guide, audience);
-  const reviewTimes = guide.claims.filter((c) => c.question === "review_time");
+  const { level, yourMinutes, agentSteps, waits, optionalSteps, optionalWaits } = outlook(guide, audience);
+  const warning = runWarning(guide.run);
+  const times = reviewTimes(guide, audience);
   const refusals = guide.claims.filter((c) => c.question === "rejection");
 
   function choose(next: Audience) {
@@ -67,6 +68,8 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
     <article className="guide">
       <h1>{guide.app}</h1>
       <p className="lead">{guide.summary}</p>
+
+      {warning && <div className="notice" role="note"><p><strong>Check this guide before you use it.</strong> {warning}</p></div>}
 
       {guide.oauth && guide.oauth.support !== "available" && (
         <div className="notice" role="note">
@@ -92,12 +95,12 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
         {factsFor(route.claimIds).map((c) => <Fact key={c.id} claim={c} />)}
         <dl className="outlook">
           <div><dt>How hard</dt><dd>{LEVEL_NAME[level]}</dd></div>
-          <div><dt>Your time</dt><dd>About {minutes(yourMinutes)}, by estimate{agentSteps > 0 && `, plus ${agentSteps === 1 ? "a step" : `${agentSteps} steps`} for your coding agent`}</dd></div>
+          <div><dt>Your time</dt><dd>About {minutes(yourMinutes)}, by estimate{agentSteps > 0 && `, plus ${agentSteps === 1 ? "a step" : `${agentSteps} steps`} for your coding agent`}{optionalSteps > 0 && ". Optional steps are not counted"}</dd></div>
           <div>
             <dt>Waiting</dt>
             <dd>
-              {waits === 0 ? `No step waits on ${guide.provider}.` : `${guide.provider} holds it ${waits === 1 ? "once" : waits === 2 ? "twice" : `${waits} times`}.`}
-              {waits > 0 && (reviewTimes.length > 0 ? reviewTimes.map((c) => <Fact key={c.id} claim={c} />) : " The pages read give no review time.")}
+              {waits === 0 ? `No ${optionalWaits > 0 ? "required " : ""}step waits on ${guide.provider}.` : `${guide.provider} holds it ${waits === 1 ? "once" : waits === 2 ? "twice" : `${waits} times`}.`}
+              {waits > 0 && (times.length > 0 ? times.map((c) => <Fact key={c.id} claim={c} />) : " The pages read give no review time for this.")}
             </dd>
           </div>
           <div><dt>Skip it?</dt><dd>{composio?.managed === false ? "No. You need your own app, even on Composio." : <>Maybe, if you build on Composio. <a href="#own-app">Do you need your own app?</a></>}</dd></div>
@@ -123,8 +126,8 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
                 </div>
                 <div className="stage-body">
                   <h3>{stage.title}</h3>
-                  <p className="holder">{HOLDER_NAME[stage.holder](guide.provider)}{stage.handsOnMinutes ? `, about ${minutes(stage.handsOnMinutes)}` : ""}</p>
-                  <p>{stage.detail}</p>
+                  <p className="holder">{stage.optional && "Optional. "}{HOLDER_NAME[stage.holder](guide.provider)}{stage.holder === "you" && stage.handsOnMinutes ? `, about ${minutes(stage.handsOnMinutes)}` : ""}</p>
+                  {stage.detail && <p>{stage.detail}</p>}
                   {factsFor(stage.claimIds).map((c) => <Fact key={c.id} claim={c} />)}
                   {factsFor(stage.claimIds).length === 0 && <p className="no-source">General advice. No source was found for this step.</p>}
                 </div>
@@ -180,12 +183,11 @@ export function GuideView({ guide, composio, initial }: { guide: Guide; composio
           {guide.run
             ? `A research agent wrote it on ${formatDate(guide.checkedAt)} in ${Math.round(guide.run.durationMs / 1000)} seconds, using ${guide.run.model}${guide.run.runner ? " through Claude Code on a developer’s own computer" : ""}.`
             : `It was prepared ahead of time from pages read on ${formatDate(guide.checkedAt)}.`}{" "}
-          Code confirmed that every quote is on the page it cites.{" "}
+          Code confirmed that every quote is on the page it cites. The summary, headlines and steps are the AI’s own words: code checks the numbers in them, not the rest.{" "}
           {guide.run && (guide.run.meaningCheck === "passed"
             ? "A second model then checked that each claim says what its quote means."
-            : "The second check, for claims that misread their quote, could not run. Open the sources before you rely on them.")}{" "}
-          {guide.run?.stoppedEarly && "The run was cut off before the agent could repair the claims that failed, so they were removed and the guide may be thinner than usual. "}
-          How hard it is comes from a fixed rule: whether approval is needed, how often you wait, and your estimated time.{" "}
+            : "The second check, for claims that misread their quote, could not run.")}{" "}
+          How hard it is comes from a fixed rule: whether approval is needed, how often you wait, and your estimated time. Optional steps are left out.{" "}
           {guide.attempt ? "Only the steps listed under “What happened when we tried it” were tried in a real account." : "Nobody has tried these steps in a real account."} Providers change their rules, so confirm anything that affects a launch date.
         </p>
         <details>

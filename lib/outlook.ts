@@ -1,12 +1,18 @@
-import type { VerifiedGuide } from "./guide.ts";
+import type { Claim, VerifiedGuide } from "./guide.ts";
 import { QUESTION_TEXT, type Audience } from "./questions.ts";
 
 export type Level = "easy" | "moderate" | "hard" | "unclear";
-export type Outlook = { level: Level; yourMinutes: number; agentSteps: number; waits: number };
+export type Outlook = {
+  level: Level; yourMinutes: number; agentSteps: number; waits: number;
+  /** Steps this group can launch without. They count towards nothing else here. */
+  optionalSteps: number; optionalWaits: number;
+};
 
 /** How hard one route is. The rule is plain arithmetic on the guide, so the rating can be explained and never comes from the model. */
 export function outlook(guide: Pick<VerifiedGuide, "routes">, audience: Audience): Outlook {
-  const { approval, stages } = guide.routes[audience];
+  const { approval, stages: all } = guide.routes[audience];
+  const stages = all.filter((s) => !s.optional);
+  const optional = all.filter((s) => s.optional);
   const held = (holder: string) => stages.filter((s) => s.holder === holder);
   const yourMinutes = held("you").reduce((sum, s) => sum + (s.handsOnMinutes ?? 0), 0);
   const waits = held("provider").length;
@@ -14,7 +20,13 @@ export function outlook(guide: Pick<VerifiedGuide, "routes">, audience: Audience
     approval === "unknown" ? "unclear"
     : approval === "none" ? (yourMinutes <= 120 ? "easy" : "moderate")
     : waits >= 2 || yourMinutes >= 240 ? "hard" : "moderate";
-  return { level, yourMinutes, agentSteps: held("agent").length, waits };
+  return { level, yourMinutes, agentSteps: held("agent").length, waits, optionalSteps: optional.length, optionalWaits: optional.filter((s) => s.holder === "provider").length };
+}
+
+/** The review times that the waits on this route cite. A time for another route, or for an optional listing, is not shown as this one's. */
+export function reviewTimes(guide: Pick<VerifiedGuide, "routes" | "claims">, audience: Audience): Claim[] {
+  const cited = new Set(guide.routes[audience].stages.filter((s) => s.holder === "provider" && !s.optional).flatMap((s) => s.claimIds));
+  return guide.claims.filter((c) => c.question === "review_time" && cited.has(c.id));
 }
 
 const AUDIENCE_PHRASE: Record<Audience, string> = { my_team: "our own team", few_customers: "a few customers", anyone: "any customer" };

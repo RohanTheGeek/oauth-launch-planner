@@ -55,7 +55,9 @@ test("shows approval as unknown when the evidence for it was dropped", () => {
 });
 test("replaces the wording of a route whose verdict lost its evidence", () => {
   const d = makeDraft(); d.claims[1]!.quote = "Review is required for every single company"; d.routes.anyone.headline = "Review is needed";
-  assert.doesNotMatch(verifyGuide(d, [official]).routes.anyone.headline, /Review is needed/);
+  const g = verifyGuide(d, [official]);
+  assert.doesNotMatch(g.routes.anyone.headline, /Review is needed/);
+  assert.match(g.summary, /For any customer, the pages do not settle/);
 });
 test("removes dropped claims from stages and the submission pack", () => {
   const d = makeDraft({ submissionPack: [{ item: "Screen recording", claimIds: ["c1", "c2", "ghost"] }] }); d.claims[0]!.quote = "Create it by calling our friendly sales team";
@@ -88,4 +90,38 @@ test("does not say an app lacks OAuth without evidence", () => {
   assert.equal(g.oauth.support, "unclear");
   assert.ok(g.problems.some((p) => /OAuth/.test(p)));
   assert.equal(verifyGuide(makeDraft({ oauth: { ...oauth, claimIds: ["c1"] } }), [official]).oauth.support, "not_available");
+});
+test("replaces a summary or headline whose number no quote has, and says what to fix", () => {
+  const d = makeDraft({ summary: "A review costs 500 dollars and takes 3 days." });
+  d.routes.anyone.headline = "Wait 3 days for review";
+  const g = verifyGuide(d, [official]);
+  assert.equal(g.summary, "For your own team, no approval is needed. For a few customers, approval is needed. For any customer, approval is needed.");
+  assert.equal(g.routes.anyone.headline, "Acme Inc must approve the app before this group can connect.");
+  assert.match(g.problems.join("\n"), /number_not_in_quote \(500, 3\): the summary/);
+  assert.match(g.problems.join("\n"), /headline for anyone/);
+});
+test("cuts only the sentence with the unsupported number out of a step, and drops such pack items and next steps", () => {
+  const d = makeDraft({ submissionPack: [{ item: "A deposit of 500 dollars", claimIds: ["c2"] }] });
+  Object.assign(d.routes.anyone.stages[0]!, { title: "Pay 500 dollars", detail: "Open workspace settings. It takes 3 days." });
+  d.notFound[0]!.nextStep = "Wait 9 weeks and ask";
+  d.oauth.note = "Acme offers OAuth. It costs 500 dollars.";
+  const g = verifyGuide(d, [official]);
+  assert.equal(g.routes.anyone.stages[0]!.detail, "Open workspace settings.");
+  const published = JSON.stringify({ ...g, problems: [], rejected: [] });
+  assert.doesNotMatch(published, /500|3 days|9 weeks/);
+});
+test("a number stands only when the step cites the claim that has it", () => {
+  const page = makePage("https://docs.acme.com/time", "Our team completes every review within 10 business days.");
+  const d = makeDraft({ summary: "Review takes 10 business days." });
+  d.claims.push({ id: "c3", question: "review_time", statement: "Review takes 10 business days", sourceUrl: page.url, quote: page.text });
+  d.routes.anyone.stages[0]!.detail = "Allow 10 business days.";
+  assert.match(verifyGuide(d, [official, page]).problems.join(), /step 1 for anyone/);
+  d.routes.anyone.stages[0]!.claimIds.push("c3");
+  const g = verifyGuide(d, [official, page]);
+  assert.deepEqual(g.problems, []);
+  assert.equal(g.summary, d.summary);
+});
+test("gives a time only to the developer's own steps", () => {
+  const d = makeDraft(); Object.assign(d.routes.anyone.stages[0]!, { holder: "agent", handsOnMinutes: 90 });
+  assert.equal(verifyGuide(d, [official]).routes.anyone.stages[0]!.handsOnMinutes, null);
 });

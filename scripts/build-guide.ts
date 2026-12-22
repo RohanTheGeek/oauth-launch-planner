@@ -23,7 +23,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 const guide: Guide = {
-  app: draft.app, provider: draft.provider, summary: draft.summary, otherMeanings: draft.otherMeanings, checkedAt: saved.map((p) => p.readAt).sort()[0]!, ...checked,
+  app: draft.app, provider: draft.provider, otherMeanings: draft.otherMeanings, checkedAt: saved.map((p) => p.readAt).sort()[0]!, ...checked,
   sources: pages.map(({ url, title, readAt }) => ({ url, title, readAt })),
 };
 await writeFile(`guides/${slug}.json`, `${JSON.stringify(guide, null, 2)}\n`);

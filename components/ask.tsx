@@ -60,7 +60,7 @@ export function Ask({ library }: { library: Entry[] }) {
       }
       throw new Error("The stream ended early");
     } catch {
-      setState({ step: "failed", message: "The connection was lost. The guide may still finish, so enter the same app again in a few minutes to open it." });
+      setState({ step: "failed", message: "The connection was lost. The research may still finish. If it does, entering the same app in a few minutes opens the guide." });
     }
   }
 
@@ -82,7 +82,7 @@ export function Ask({ library }: { library: Entry[] }) {
       </form>
       {state.step === "offer" && (
         <div className="log" role="status">
-          <p className="log-title">The library has a guide for part of {state.app}.</p>
+          <p className="log-title">The library already has {state.near.length === 1 ? "a guide" : "guides"} that may fit {state.app}.</p>
           <div className="actions">
             {state.near.map((g) => <button key={g.slug} type="button" onClick={() => router.push(`/guides/${g.slug}?for=${audience}`)}>Open {g.app}</button>)}
             <button type="button" className="quiet" onClick={() => research(state.app)}>Research {state.app} instead</button>

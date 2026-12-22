@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { research, type AgentEvent, type ModelReply, type ModelRequest } from "../lib/agent.ts";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import Anthropic from "@anthropic-ai/sdk";
+import { isDropped, isReusable, NothingConfirmed, research, type AgentEvent, type ModelReply, type ModelRequest } from "../lib/agent.ts";
 import { makeDraft, official as page } from "./fixtures.ts";
 import { ReadError } from "../lib/reader.ts";
 
@@ -54,7 +57,7 @@ test("drops the claim if the repair fails too", async () => {
 });
 test("resumes a paused turn without adding a message, and reuses its container", async () => {
   const paused = { ...reply("pause_turn", [{ type: "text", text: "..." }]), container: { id: "box1", expires_at: "" } } as ModelReply;
-  const { result, requests } = run([paused, reply("tool_use", [call("b", "submit_guide", good)]), reply("tool_use", [call("c", "submit_guide", good)])]);
+  const { result, requests } = run([paused, reply("tool_use", [call("b", "read_page", { url: page.url })]), reply("tool_use", [call("c", "submit_guide", good)])]);
   await result;
   assert.equal(requests[1]!.messages.at(-1)!.role, "assistant");
   assert.equal(requests[1]!.container, "box1");
@@ -112,4 +115,52 @@ test("keeps the checked first draft if the run is cut off during the repair", as
 });
 test("still fails if the run is cut off before any draft", async () => {
   await assert.rejects(run([reply("tool_use", [call("a", "read_page", { url: page.url })])]).result, /script ran out/);
+});
+test("publishes nothing when no claim passes, even after the repair", async () => {
+  const d = makeDraft(); for (const c of d.claims) c.quote = "This sentence is nowhere on the page";
+  const { result, events } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", d)]), reply("tool_use", [call("c", "submit_guide", d)])]);
+  await assert.rejects(result, NothingConfirmed);
+  assert.equal(events.filter((e) => e.type === "checking_guide").length, 2);
+});
+test("a guide is reused only if it finished every check", () => {
+  const claims = [{}] as never;
+  assert.equal(isReusable({ claims, meaningCheck: "passed" }), true);
+  assert.equal(isReusable({ claims, meaningCheck: "failed" }), false);
+  assert.equal(isReusable({ claims, meaningCheck: "passed", stoppedEarly: true }), false);
+  assert.equal(isReusable({ claims: [], meaningCheck: "passed" }), false);
+});
+test("never publishes a summary with a number that failed twice", async () => {
+  const d = makeDraft({ summary: "A review costs 500 dollars." });
+  const { result, requests } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", d)]), reply("tool_use", [call("c", "submit_guide", d)])]);
+  assert.doesNotMatch((await result).summary, /500/);
+  assert.match(JSON.stringify(lastBlocks(requests[2]!)), /the summary says/);
+});
+test("sends the same request once more after a format failure, and runs none of the failed reply's tools", async () => {
+  const { result, requests, events } = run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("schema_enforcement_failed", [call("x", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)])]);
+  assert.equal((await result).claims.length, 2);
+  assert.deepEqual(requests[2], requests[1]);
+  assert.equal(events.filter((e) => e.type === "page_read").length, 1);
+});
+test("gives up after a second format failure", async () => {
+  await assert.rejects(run([reply("schema_enforcement_failed", []), reply("schema_enforcement_failed", [])]).result, /schema_enforcement_failed/);
+});
+test("sends the request once more when the connection drops in the middle of a reply", async () => {
+  let requests = 0;
+  const server = createServer((_, res) => {
+    requests++;
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.write(`event: message_start\ndata: ${JSON.stringify({ type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "claude-opus-5-6", content: [], stop_reason: null, stop_sequence: null, usage } })}\n\n`);
+    setTimeout(() => res.destroy(), 20);
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const client = new Anthropic({ apiKey: "test", baseURL: `http://127.0.0.1:${(server.address() as AddressInfo).port}` });
+  try {
+    await assert.rejects(run([], { send: (r) => client.beta.messages.stream(r).finalMessage() }).result, isDropped);
+    assert.equal(requests, 2);
+  } finally { server.close(); }
+});
+test("does not resend a refused request or one that our own time limit stopped", () => {
+  assert.equal(isDropped(Anthropic.APIError.generate(401, undefined, "bad key", new Headers())), false);
+  assert.equal(isDropped(new Anthropic.APIUserAbortError()), false);
+  assert.equal(isDropped(new Error("a bug in our code")), false);
 });

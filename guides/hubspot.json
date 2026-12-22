@@ -248,6 +248,7 @@
             "c23",
             "c24"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -258,7 +259,8 @@
             "c1",
             "c6"
           ],
-          "handsOnMinutes": 20
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Install it and store the token",
@@ -268,6 +270,7 @@
             "c3",
             "c6"
           ],
+          "optional": false,
           "handsOnMinutes": 10
         }
       ]
@@ -290,6 +293,7 @@
             "c23",
             "c24"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -301,7 +305,8 @@
             "c4",
             "c5"
           ],
-          "handsOnMinutes": 20
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Build the connection",
@@ -310,7 +315,8 @@
           "claimIds": [
             "c19"
           ],
-          "handsOnMinutes": 60
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Choose marketplace distribution",
@@ -321,6 +327,7 @@
             "c8",
             "c21"
           ],
+          "optional": false,
           "handsOnMinutes": 5
         },
         {
@@ -330,6 +337,7 @@
           "claimIds": [
             "c10"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -341,6 +349,7 @@
             "c8",
             "c11"
           ],
+          "optional": false,
           "handsOnMinutes": 30
         }
       ]
@@ -364,6 +373,7 @@
             "c23",
             "c24"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -375,7 +385,8 @@
             "c4",
             "c5"
           ],
-          "handsOnMinutes": 20
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Build the connection",
@@ -384,7 +395,8 @@
           "claimIds": [
             "c19"
           ],
-          "handsOnMinutes": 60
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Sign the Acceptable Use Policy",
@@ -393,6 +405,7 @@
           "claimIds": [
             "c10"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -404,6 +417,7 @@
             "c8",
             "c11"
           ],
+          "optional": false,
           "handsOnMinutes": 30
         },
         {
@@ -414,6 +428,7 @@
             "c12",
             "c13"
           ],
+          "optional": false,
           "handsOnMinutes": 60
         },
         {
@@ -426,7 +441,8 @@
             "c15",
             "c22"
           ],
-          "handsOnMinutes": 120
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Submit the listing",
@@ -436,6 +452,7 @@
             "c14",
             "c18"
           ],
+          "optional": false,
           "handsOnMinutes": 30
         },
         {
@@ -447,6 +464,7 @@
             "c16",
             "c17"
           ],
+          "optional": false,
           "handsOnMinutes": null
         }
       ]

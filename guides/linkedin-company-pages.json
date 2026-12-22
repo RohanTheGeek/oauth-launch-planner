@@ -419,7 +419,8 @@
             "c1",
             "c3"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Get the app verified by your Page",
@@ -430,7 +431,8 @@
             "c6",
             "c7"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": false
         },
         {
           "title": "Request Development tier",
@@ -442,7 +444,8 @@
             "c27",
             "c31"
           ],
-          "handsOnMinutes": 45
+          "handsOnMinutes": 45,
+          "optional": false
         },
         {
           "title": "Wait for the Development tier decision",
@@ -451,7 +454,8 @@
           "claimIds": [
             "c32"
           ],
-          "handsOnMinutes": null
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Build the OAuth callback and token renewal",
@@ -464,7 +468,8 @@
             "c33",
             "c37"
           ],
-          "handsOnMinutes": 5
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Connect your own page",
@@ -475,7 +480,8 @@
             "c20",
             "c21"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": false
         }
       ]
     },
@@ -496,7 +502,8 @@
             "c1",
             "c3"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Get the app verified by your Page",
@@ -507,7 +514,8 @@
             "c6",
             "c7"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": false
         },
         {
           "title": "Request Development tier",
@@ -519,7 +527,8 @@
             "c27",
             "c31"
           ],
-          "handsOnMinutes": 45
+          "handsOnMinutes": 45,
+          "optional": false
         },
         {
           "title": "Wait for the Development tier decision",
@@ -528,7 +537,8 @@
           "claimIds": [
             "c32"
           ],
-          "handsOnMinutes": null
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Build the integration",
@@ -542,7 +552,8 @@
             "c33",
             "c37"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Ask LinkedIn about pilots on Development tier",
@@ -551,7 +562,8 @@
           "claimIds": [
             "c19"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Record the screencast and request Standard tier",
@@ -562,7 +574,8 @@
             "c29",
             "c30"
           ],
-          "handsOnMinutes": 120
+          "handsOnMinutes": 120,
+          "optional": false
         },
         {
           "title": "Wait for the Standard tier decision",
@@ -572,7 +585,8 @@
             "c32",
             "c44"
           ],
-          "handsOnMinutes": null
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Connect the first pilot customer",
@@ -581,7 +595,8 @@
           "claimIds": [
             "c14"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         }
       ]
     },
@@ -603,7 +618,8 @@
             "c3",
             "c11"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Get the app verified by your Page",
@@ -614,7 +630,8 @@
             "c6",
             "c7"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": false
         },
         {
           "title": "Request Development tier",
@@ -626,7 +643,8 @@
             "c27",
             "c31"
           ],
-          "handsOnMinutes": 45
+          "handsOnMinutes": 45,
+          "optional": false
         },
         {
           "title": "Wait for the Development tier decision",
@@ -635,7 +653,8 @@
           "claimIds": [
             "c32"
           ],
-          "handsOnMinutes": null
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Build the integration",
@@ -649,7 +668,8 @@
             "c33",
             "c37"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Record the screencast and request Standard tier",
@@ -660,7 +680,8 @@
             "c29",
             "c30"
           ],
-          "handsOnMinutes": 120
+          "handsOnMinutes": 120,
+          "optional": false
         },
         {
           "title": "Wait for the Standard tier decision",
@@ -670,7 +691,8 @@
             "c32",
             "c44"
           ],
-          "handsOnMinutes": null
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Check whether Technical Sign Off applies",
@@ -679,7 +701,8 @@
           "claimIds": [
             "c25"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Connect the first customer",
@@ -688,7 +711,8 @@
           "claimIds": [
             "c14"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         }
       ]
     }

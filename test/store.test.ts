@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { appKey, fileStore, reserveRun, type StoredGuide } from "../lib/store.ts";
+import { appKey, fileStore, newGuideId, reserveRun, type StoredGuide } from "../lib/store.ts";
 
 const newStore = async () => fileStore(await mkdtemp(join(tmpdir(), "store-")));
 const guide = { id: "abc123defg", app: "Acme" } as StoredGuide;
@@ -39,4 +39,11 @@ test("counts correctly when runs start at the same moment", async () => {
   const s = await newStore();
   const results = await Promise.all("abcdef".split("").map((v) => reserveRun(s, v, limits)));
   assert.equal(results.filter((r) => r === "ok").length, 3);
+});
+test("a guide saved without an app name has a link but is not reused", async () => {
+  const store = fileStore(await mkdtemp(join(tmpdir(), "planner-")));
+  const id = newGuideId();
+  await store.save({ id, app: "Acme" } as StoredGuide, null);
+  assert.equal((await store.get(id))?.app, "Acme");
+  assert.equal(await store.findByApp("acme"), null);
 });

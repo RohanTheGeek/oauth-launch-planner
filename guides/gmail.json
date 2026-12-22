@@ -286,12 +286,13 @@
         {
           "title": "Create the project in your organization",
           "holder": "you",
-          "detail": "Set the user type to Internal. If you cannot see that option, the project is outside your organization.",
+          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. Then create the project and set the user type to Internal. If you cannot see that option, the project is outside your organization.",
           "claimIds": [
+            "c29",
             "c6",
-            "c7",
-            "c29"
+            "c7"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -302,19 +303,20 @@
             "c4",
             "c5"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
-          "title": "Create the project and OAuth client",
+          "title": "Create the OAuth client",
           "holder": "you",
-          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. Then create the client and copy its secret straight into your secret store. You cannot see it again.",
+          "detail": "In the same project, create the client and copy its secret straight into your secret store. You cannot see it again.",
           "claimIds": [
-            "c29",
             "c1",
             "c2",
             "c3"
           ],
-          "handsOnMinutes": 20
+          "optional": false,
+          "handsOnMinutes": 10
         },
         {
           "title": "Build the connection",
@@ -324,7 +326,8 @@
             "c9",
             "c21"
           ],
-          "handsOnMinutes": 90
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Ask your Workspace admin to allow the app",
@@ -333,17 +336,20 @@
           "claimIds": [
             "c24"
           ],
+          "optional": false,
           "handsOnMinutes": 10
         }
       ]
     },
     "few_customers": {
       "approval": "needed",
-      "headline": "You can pilot with up to 100 listed test users, but each must reconnect every seven days. Lasting access needs verification.",
+      "headline": "Google asks a public app to complete verification. Until then you can pilot in two limited ways: with listed test users who reconnect every seven days, or published but unverified, behind a warning screen and with a lifetime cap on users.",
       "claimIds": [
+        "c10",
         "c8",
         "c9",
-        "c10"
+        "c11",
+        "c25"
       ],
       "stages": [
         {
@@ -354,6 +360,7 @@
             "c4",
             "c5"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -366,6 +373,7 @@
             "c2",
             "c3"
           ],
+          "optional": false,
           "handsOnMinutes": 20
         },
         {
@@ -376,39 +384,46 @@
             "c9",
             "c21"
           ],
-          "handsOnMinutes": 90
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
-          "title": "Run a pilot in testing mode",
+          "title": "Choose how to run the pilot",
           "holder": "you",
-          "detail": "Add each customer's email address as a test user. Tell them about the warning screen and the weekly reconnect.",
+          "detail": "Testing mode takes up to 100 users that you list by email address, and each one reconnects every seven days. Publishing without verification takes up to 100 new users in total, who all see the unverified app screen. Tell customers what to expect.",
           "claimIds": [
             "c8",
-            "c9"
+            "c9",
+            "c11"
           ],
+          "optional": false,
           "handsOnMinutes": 20
         },
         {
           "title": "Start verification while the pilot runs",
           "holder": "you",
-          "detail": "Follow the steps for anyone. Do not use the unverified cap as a launch plan, because it never resets.",
+          "detail": "Follow the steps for anyone. Do not use the unverified cap as a launch plan, because it covers the life of the project and never resets.",
           "claimIds": [
             "c10",
             "c11",
             "c25"
           ],
+          "optional": false,
           "handsOnMinutes": 30
         },
         {
           "title": "Wait for verification",
           "holder": "provider",
-          "detail": "Customers in the pilot keep reconnecting every seven days until this is done.",
+          "detail": "Until this is done, the pilot keeps the limits of the way you chose.",
           "claimIds": [
+            "c8",
             "c9",
+            "c11",
             "c16",
             "c17",
             "c18"
           ],
+          "optional": false,
           "handsOnMinutes": null
         }
       ]
@@ -431,6 +446,7 @@
             "c4",
             "c5"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
@@ -443,6 +459,7 @@
             "c2",
             "c3"
           ],
+          "optional": false,
           "handsOnMinutes": 20
         },
         {
@@ -453,7 +470,8 @@
             "c9",
             "c21"
           ],
-          "handsOnMinutes": 90
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Publish a home page and privacy policy",
@@ -464,7 +482,8 @@
             "c23",
             "c26"
           ],
-          "handsOnMinutes": 60
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Verify your domain and branding",
@@ -474,6 +493,7 @@
             "c15",
             "c27"
           ],
+          "optional": false,
           "handsOnMinutes": 30
         },
         {
@@ -483,6 +503,7 @@
           "claimIds": [
             "c13"
           ],
+          "optional": false,
           "handsOnMinutes": 60
         },
         {
@@ -492,6 +513,7 @@
           "claimIds": [
             "c10"
           ],
+          "optional": false,
           "handsOnMinutes": 45
         },
         {
@@ -504,6 +526,7 @@
             "c18",
             "c22"
           ],
+          "optional": false,
           "handsOnMinutes": null
         },
         {
@@ -515,6 +538,7 @@
             "c19",
             "c20"
           ],
+          "optional": false,
           "handsOnMinutes": 480
         }
       ]

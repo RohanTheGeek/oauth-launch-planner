@@ -1,23 +1,22 @@
 import { z } from "zod";
-import { checkQuote } from "./quotes.ts";
-import { QUESTIONS, type Audience, type Question } from "./questions.ts";
+import { checkQuote, unsupportedNumbers } from "./quotes.ts";
+import { AUDIENCES, QUESTIONS, type Audience, type Question } from "./questions.ts";
 import type { Page } from "./reader.ts";
 
 const question = z.enum(QUESTIONS as [Question, ...Question[]]);
-
-
 const claimIds = z.array(z.string()).describe("Ids of the claims that support this");
 
 const route = z.object({
   approval: z.enum(["none", "needed", "unknown"]).describe("Whether the provider must approve the app for this audience. Use unknown unless a claim settles it"),
-  headline: z.string().describe("One plain sentence that tells this developer what stands between them and launch"),
+  headline: z.string().describe("One plain sentence that tells this developer what stands between them and launch. Any number must be in the quote of a claim that this route cites"),
   claimIds: claimIds.describe("Ids of the claims that settle the approval value. Leave empty only when it is unknown"),
   stages: z.array(z.object({
     title: z.string().describe("Starts with a verb, at most eight words"),
     holder: z.enum(["agent", "you", "provider"]).describe("Who does it. agent: a coding agent could do it, such as writing callback code or drafting answers. you: needs a person, such as signing in, accepting terms or recording a video. provider: you wait for them"),
-    detail: z.string().describe("One or two sentences on what to do. State no fact that the claims below do not support"),
+    detail: z.string().describe("One or two sentences on what to do. State no fact that the claims below do not support. Any number must be in the quote of a claim cited here"),
     claimIds,
-    handsOnMinutes: z.number().nullable().describe("Your estimate of working time in minutes. null when the provider holds it"),
+    optional: z.boolean().describe("true when an ordinary app can connect this group without this step, such as a marketplace listing that is not required. It is left out of the difficulty, the time and the waits"),
+    handsOnMinutes: z.number().nullable().describe("Your estimate of the developer's own working time in minutes. null for agent and provider steps"),
   })).describe("In the order they happen"),
 });
 
@@ -25,7 +24,7 @@ export const guideDraft = z.object({
   app: z.string().describe("The product, and the part of it if the guide covers only one part"),
   provider: z.string().describe("The company that runs it, such as Google for Gmail"),
   officialDomains: z.array(z.string()).describe("Domains where the provider publishes its own documentation, such as slack.com"),
-  summary: z.string().describe("Two plain sentences: is approval needed, for whom, and what is the main obstacle"),
+  summary: z.string().describe("Two plain sentences: is approval needed, for whom, and what is the main obstacle. Any number must be in the quote of a claim"),
   otherMeanings: z.array(z.string()).describe("Other products that the developer's words could mean, such as Google Ads if they typed Google. Empty when there is no real doubt"),
   oauth: z.object({
     support: z.enum(["available", "not_available", "unclear"]).describe("Whether outside developers can register an OAuth app with this provider. not_available needs a claim that shows it"),
@@ -54,6 +53,8 @@ type DraftClaim = GuideDraft["claims"][number];
 export type Claim = DraftClaim & { evidence: "documented" | "reported"; readAt: string };
 export type RejectedClaim = DraftClaim & { reason: string; detail?: string };
 export type VerifiedGuide = {
+  /** The model's wording, or a plain list of the verdicts if that wording had an unsupported number or a verdict lost its evidence. */
+  summary: string;
   claims: Claim[];
   rejected: RejectedClaim[];
   oauth: GuideDraft["oauth"];
@@ -89,10 +90,26 @@ export function findPage(url: string, pages: Page[]): Page | undefined {
 }
 
 const UNCONFIRMED = "The pages read do not settle whether approval is needed here.";
+const ASK = "Check the provider's developer documentation or ask its developer support.";
+const PLAIN_TITLE: Record<Holder, (provider: string) => string> = {
+  agent: () => "Do the next coding step",
+  you: () => "Do the next setup step",
+  provider: (provider) => `Wait for ${provider}`,
+};
+const PLAIN_HEADLINE: Record<Route["approval"], (provider: string) => string> = {
+  none: () => "The pages read show a way to connect this group without the provider's approval.",
+  needed: (provider) => `${provider} must approve the app before this group can connect.`,
+  unknown: () => UNCONFIRMED,
+};
+const GROUP: Record<Audience, string> = { my_team: "your own team", few_customers: "a few customers", anyone: "any customer" };
+const VERDICT: Record<Route["approval"], string> = { none: "no approval is needed", needed: "approval is needed", unknown: "the pages do not settle whether approval is needed" };
+const plainSummary = (routes: Record<Audience, Route>) => AUDIENCES.map((a) => `For ${GROUP[a]}, ${VERDICT[routes[a].approval]}.`).join(" ");
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
 
 /**
  * Keeps only claims whose quote is on a page read in this run and that were not judged a misreading.
  * Evidence labels are set here, not by the model, and an approval verdict without evidence becomes unknown.
+ * The model's other wording is not checked for meaning, but a number in it must be in the quote of a kept claim.
  */
 export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyMap<string, string> = new Map()): VerifiedGuide {
   const claims: Claim[] = [];
@@ -117,19 +134,40 @@ export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyM
     claims.push({ ...claim, sourceUrl: page.url, evidence: isOfficial(page.url, draft.officialDomains) ? "documented" : "reported", readAt: page.readAt });
   }
 
-  const kept = new Set(claims.map((c) => c.id));
+  const kept = new Map(claims.map((c) => [c.id, c]));
   const supported = (ids: string[]) => ids.filter((id) => kept.has(id));
+  if (claims.length === 0) problems.push("no evidence: not one claim passed, so there is nothing to publish. Open the provider's pages and quote them");
+
+  const names = [draft.app, draft.provider];
+  /** True if every number in the text is in a quote of these claims. */
+  const numbersHold = (place: string, text: string, ids: string[]) => {
+    const missing = unsupportedNumbers(text, ids.flatMap((id) => kept.get(id)?.quote ?? []), names);
+    if (missing.length > 0) problems.push(`number_not_in_quote (${missing.join(", ")}): the ${place} says "${text}". Cite a claim whose quote has the number, or leave the number out`);
+    return missing.length === 0;
+  };
 
   const checkRoute = (audience: Audience): Route => {
     const r = draft.routes[audience];
     const ids = supported(r.claimIds);
     const unproven = r.approval !== "unknown" && ids.length === 0;
     if (unproven) problems.push(`no evidence: the approval value for ${audience} has no claim that passed. Support it or use unknown`);
+    const approval = unproven ? "unknown" : r.approval;
+    const headlineHolds = !unproven && numbersHold(`headline for ${audience}`, r.headline, [...ids, ...r.stages.flatMap((s) => s.claimIds)]);
     return {
-      approval: unproven ? "unknown" : r.approval,
-      headline: unproven ? UNCONFIRMED : r.headline,
+      approval,
+      headline: headlineHolds ? r.headline : PLAIN_HEADLINE[approval](draft.provider),
       claimIds: ids,
-      stages: r.stages.map((s) => ({ ...s, claimIds: supported(s.claimIds) })),
+      stages: r.stages.map((s, i) => {
+        const place = `step ${i + 1} for ${audience}`;
+        const own = supported(s.claimIds);
+        return {
+          ...s,
+          title: numbersHold(`title of ${place}`, s.title, own) ? s.title : PLAIN_TITLE[s.holder](draft.provider),
+          detail: sentences(s.detail).filter((text) => numbersHold(place, text, own)).join(" "),
+          claimIds: own,
+          handsOnMinutes: s.holder === "you" ? s.handsOnMinutes : null,
+        };
+      }),
     };
   };
   const routes = { my_team: checkRoute("my_team"), few_customers: checkRoute("few_customers"), anyone: checkRoute("anyone") };
@@ -138,17 +176,22 @@ export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyM
   if (oauthUnproven) problems.push("no evidence: nothing that passed shows that OAuth is not available. Support it or use unclear");
   const oauth = oauthUnproven
     ? { support: "unclear" as const, note: "The pages read do not settle whether outside developers can register an OAuth app.", claimIds: [] }
-    : { ...draft.oauth, claimIds: oauthIds };
-  const submissionPack = draft.submissionPack.map((p) => ({ ...p, claimIds: supported(p.claimIds) })).filter((p) => p.claimIds.length > 0);
+    : { ...draft.oauth, note: sentences(draft.oauth.note).filter((text) => numbersHold("OAuth note", text, oauthIds)).join(" "), claimIds: oauthIds };
+  const submissionPack = draft.submissionPack.map((p) => ({ ...p, claimIds: supported(p.claimIds) }))
+    .filter((p) => p.claimIds.length > 0 && numbersHold("submission pack", p.item, p.claimIds));
+  const all = [...kept.keys()];
+  // A summary written for a verdict that has since become unknown would contradict the page below it.
+  const verdictsHold = AUDIENCES.every((a) => routes[a].approval === draft.routes[a].approval);
+  const summary = numbersHold("summary", draft.summary, all) && verdictsHold ? draft.summary : plainSummary(routes);
 
   // A stated gap is kept even when the question has a claim: that claim may cover only one product or tier.
-  const notFound = [...draft.notFound];
+  const notFound = draft.notFound.map((n) => (numbersHold(`next step for ${n.question}`, n.nextStep, all) ? n : { ...n, nextStep: ASK }));
   const answered = new Set(claims.map((c) => c.question));
   const failed = new Set(rejected.map((c) => c.question));
   for (const q of QUESTIONS) {
     if (answered.has(q) || notFound.some((n) => n.question === q)) continue;
-    notFound.push({ question: q, nextStep: "Check the provider's developer documentation or ask its developer support." });
+    notFound.push({ question: q, nextStep: ASK });
     if (!failed.has(q)) problems.push(`unanswered: ${q}. Add a claim or list it in notFound with a next step`);
   }
-  return { claims, rejected, oauth, routes, submissionPack, notFound, problems };
+  return { summary, claims, rejected, oauth, routes, submissionPack, notFound, problems };
 }

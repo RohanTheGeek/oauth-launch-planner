@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { guideDraft, verifyGuide, type VerifiedGuide } from "./guide.ts";
 import { checkMeaning, type Judge } from "./meaning.ts";
@@ -29,7 +29,7 @@ export type ResearchResult = VerifiedGuide & {
   checkedAt: string; sources: { url: string; title: string; readAt: string }[];
   /** "failed" means the second check could not run, so readers must be told. */
   meaningCheck: "passed" | "failed";
-  /** The run was cut off after its first checked draft, so claims that failed were removed and not repaired. */
+  /** The agent did not finish its repair after the first checked draft, so what failed was removed and not repaired. */
   stoppedEarly?: boolean;
   model: string; servedBy: string[]; events: AgentEvent[]; usage: Usage; durationMs: number;
 };
@@ -75,6 +75,7 @@ Rules for claims:
 - Every number in a claim must be in its quote. Do not convert units.
 - If a page answers a question for only one product, permission or tier, say which in the claim.
 - If you cannot find an answer, list the question in notFound with a useful next step. Never fill a gap from memory.
+- Your own wording counts too. A number in the summary, a headline, a step or any other text must be in the quote of a claim, and a step or headline must cite that claim. Do not add planning numbers of your own.
 - Read the section around a quote before you use it. A review time given for one API is not the review time for another.
 - Registering an app, letting other accounts install it, and being listed in a marketplace are different things. Keep them apart.
 
@@ -82,7 +83,7 @@ The guide has three routes, one for each group that may need to connect:
 - my_team: only people in the developer's own company or workspace
 - few_customers: a handful of outside accounts, such as pilot customers
 - anyone: any customer, without asking the provider each time
-Write each route in full, even when two are the same. Stages run from creating the app to the first real connection.
+Write each route in full, even when two are the same. Stages run from creating the app to the first real connection. Mark a stage optional when an ordinary app can connect the group without it, such as a listing that is not required, together with any wait that belongs to it.
 
 The approval value of a route says whether the provider must approve the app before that group can connect:
 - none: the pages show this group can connect without the provider's review, for example through a setting the developer changes alone. No page has to say outright that there is no review. Cite the claims that show the way.
@@ -119,6 +120,17 @@ const TOOLS: ModelRequest["tools"] = [
 /** What the checks add to a draft. How the run was made is added by whoever ran the model. */
 export type FinishedGuide = Omit<ResearchResult, "model" | "servedBy" | "events" | "usage" | "durationMs">;
 export type Outcome = { text: string; isError?: boolean; finished?: FinishedGuide };
+
+/** Thrown instead of publishing a page of advice with nothing behind it. */
+export class NothingConfirmed extends Error {}
+
+/** Only a guide that finished every check may answer the next person who asks for the same app. */
+export const isReusable = (guide: Pick<ResearchResult, "claims" | "meaningCheck" | "stoppedEarly">) =>
+  guide.claims.length > 0 && guide.meaningCheck === "passed" && !guide.stoppedEarly;
+
+/** True for a connection that dropped, also in the middle of a reply. A refused request, a bad key or our own time limit is not one. */
+export const isDropped = (error: unknown) =>
+  error instanceof Anthropic.AnthropicError && !(error instanceof Anthropic.APIUserAbortError) && !(error instanceof Anthropic.APIError && error.status !== undefined);
 
 /** The two tools the model works with. Pages, limits and the one repair round are tracked here, whichever way the model is called. */
 export function createWorkbench({ readPage, judge, emit, maxPages }: {
@@ -162,19 +174,20 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
       meaningCheck = "failed";
     }
     emit({ type: "guide_checked", accepted: checked.claims.length, rejected: checked.rejected.length, attempt: submissions, ...(checked.problems.length > 0 && { problems: checked.problems }) });
-    const { app: name, provider, officialDomains, summary, otherMeanings } = parsed.data;
+    const { app: name, provider, officialDomains, otherMeanings } = parsed.data;
     const guide: FinishedGuide = {
-      app: name, provider, officialDomains, summary, otherMeanings, ...checked, meaningCheck,
+      app: name, provider, officialDomains, otherMeanings, ...checked, meaningCheck,
       checkedAt: new Date().toISOString(), sources: pages.map(({ url, title, readAt }) => ({ url, title, readAt })),
     };
     if (checked.problems.length > 0 && submissions === 1) {
       firstDraft = guide;
       return { isError: true, text: `These checks failed. Fix each one, or move the question to notFound, then submit the whole guide again:\n${checked.problems.join("\n")}` };
     }
+    if (guide.claims.length === 0) throw new NothingConfirmed("No claim passed the checks");
     return { text: "Accepted", finished: guide };
   }
 
-  /** What to fall back on when a run is cut off during the repair. Everything in it has passed the checks. */
+  /** What to fall back on when the repair does not finish. Everything in it has passed the checks. */
   const saved = (): FinishedGuide | undefined => firstDraft && firstDraft.claims.length > 0 ? { ...firstDraft, stoppedEarly: true } : undefined;
   return { runRead, runSubmit, saved };
 }
@@ -205,13 +218,31 @@ export async function research(app: string, options: ResearchOptions): Promise<R
   } catch (error) {
     const guide = saved();
     if (!guide) throw error;
-    console.error("The run was cut off after its first draft", error);
+    console.error("The run did not finish its repair, so its first draft is used", error);
     return finish(guide);
+  }
+
+  /** Sends the same request once more after a dropped connection or a reply that broke the tool's format. Both can succeed the second time. */
+  async function ask(request: ModelRequest): Promise<ModelReply> {
+    for (let resent = false; ; resent = true) {
+      let reply: ModelReply;
+      try {
+        reply = await send(request);
+      } catch (error) {
+        if (resent || !isDropped(error)) throw error;
+        console.error("The connection dropped, so the request is sent again", error);
+        continue;
+      }
+      servedBy.add(reply.model);
+      addUsage(usage, reply, model);
+      emit({ type: "model_replied", stopReason: reply.stop_reason, servedBy: reply.model });
+      if (resent || reply.stop_reason !== "schema_enforcement_failed") return reply;
+    }
   }
 
   async function work(): Promise<FinishedGuide> {
     for (let turn = 0; turn < maxTurns; turn++) {
-      const reply = await send({
+      const reply = await ask({
         model, max_tokens: 32_000, system: SYSTEM, tools: TOOLS, messages,
         output_config: { effort }, cache_control: { type: "ephemeral" },
         // If a safety filter declines the request, the API retries it on Anthropic's default fallback model.
@@ -219,9 +250,6 @@ export async function research(app: string, options: ResearchOptions): Promise<R
         ...(container && { container }),
       });
       container = reply.container?.id ?? container;
-      servedBy.add(reply.model);
-      addUsage(usage, reply, model);
-      emit({ type: "model_replied", stopReason: reply.stop_reason, servedBy: reply.model });
       for (const block of reply.content) {
         if (block.type === "server_tool_use" && block.name === "web_search") emit({ type: "searched", query: String((block.input as { query?: unknown }).query ?? "") });
       }

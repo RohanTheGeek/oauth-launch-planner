@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkQuote } from "../lib/quotes.ts";
+import { checkQuote, unsupportedNumbers } from "../lib/quotes.ts";
 
 const page = `Restricted   scope verification can take several weeks.
 Access tokens are valid for 110 days. We’ll review your app — usually within
@@ -29,4 +29,13 @@ test("rejects a claim containing a number its quote does not contain", () => {
 });
 test("treats a written number and its digit as the same number", () => {
   assert.equal(checkQuote("Review takes 2 business days", "usually within two business days", page).ok, true);
+});
+test("finds numbers in loose text that no quote has", () => {
+  const quotes = ["Reviews usually take 10 business days.", "up to 1,000 users"];
+  assert.deepEqual(unsupportedNumbers("A review costs 500 dollars and takes 3 days.", quotes), ["500", "3"]);
+  assert.deepEqual(unsupportedNumbers("Allow two weeks, or two more business days.", quotes), ["2"]);
+  assert.deepEqual(unsupportedNumbers("Plan for ten days and 1000 users.", quotes), []);
+});
+test("does not mistake a tally, a name or a standard for a fact with a number", () => {
+  assert.deepEqual(unsupportedNumbers("Two reviews: use OAuth 2.0 and OAuth2 with 2-step verification for Microsoft 365.", [], ["Microsoft 365"]), []);
 });

@@ -40,7 +40,7 @@ Claude, not a person, read all 215 kept claims next to their quotes. None contra
 - **Two good runs can disagree.** For a few Teamleader customers, run 5 says "needed" and run 7 says "unknown". Run 5 opened a help page saying that you publish on the Marketplace to reach other customers. Run 7 did not open it. Both say the pages do not settle whether a pilot can use an unpublished integration. We checked that page again and the library uses run 5: publishing is the only way the pages show for reaching other customers, which is what "needed" means here. The open question stays in the guide.
 - **Repairs cost time.** In run 5, seven correct-looking claims were sent back and passed on the second try. Later runs record the reasons.
 - **Quotes were checked by code during each run.** They show that the words are on the page. They do not show that a provider's page is up to date.
-- After these runs, the agent's instructions gained rules for apps without OAuth, names that fit several products, and runs that are cut off. Tests cover the code, but no real model run has used the new rules yet.
+- After these runs, the agent's instructions gained rules for apps without OAuth, names that fit several products, runs that are cut off, optional steps, and numbers in its own wording. Tests cover the code, but no real model run has used the new rules yet.
 
 ## Setup attempts
 

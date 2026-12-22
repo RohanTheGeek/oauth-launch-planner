@@ -1,8 +1,9 @@
 {
   "app": "Notion",
   "provider": "Notion",
-  "summary": "Notion lets any workspace connect to your OAuth app without a review. The choice to get right is the installation scope, because it is fixed when you create the app. Only a Marketplace listing is reviewed, and a listing is optional.",
+  "otherMeanings": [],
   "checkedAt": "2026-12-22",
+  "summary": "Notion lets any workspace connect to your OAuth app without a review. The choice to get right is the installation scope, because it is fixed when you create the app. Only a Marketplace listing is reviewed, and a listing is optional.",
   "claims": [
     {
       "id": "c1",
@@ -141,6 +142,13 @@
     }
   ],
   "rejected": [],
+  "oauth": {
+    "support": "available",
+    "note": "Notion lets outside developers register OAuth apps.",
+    "claimIds": [
+      "c1"
+    ]
+  },
   "routes": {
     "my_team": {
       "approval": "none",
@@ -157,6 +165,7 @@
           "claimIds": [
             "c9"
           ],
+          "optional": false,
           "handsOnMinutes": 10
         },
         {
@@ -166,7 +175,8 @@
           "claimIds": [
             "c9"
           ],
-          "handsOnMinutes": 30
+          "optional": false,
+          "handsOnMinutes": null
         }
       ]
     },
@@ -184,6 +194,7 @@
           "claimIds": [
             "c5"
           ],
+          "optional": false,
           "handsOnMinutes": 5
         },
         {
@@ -195,6 +206,7 @@
             "c2",
             "c6"
           ],
+          "optional": false,
           "handsOnMinutes": 10
         },
         {
@@ -206,7 +218,8 @@
             "c8",
             "c15"
           ],
-          "handsOnMinutes": 60
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Connect a second workspace",
@@ -215,6 +228,7 @@
           "claimIds": [
             "c8"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         }
       ]
@@ -234,6 +248,7 @@
           "claimIds": [
             "c5"
           ],
+          "optional": false,
           "handsOnMinutes": 5
         },
         {
@@ -245,6 +260,7 @@
             "c2",
             "c6"
           ],
+          "optional": false,
           "handsOnMinutes": 10
         },
         {
@@ -256,7 +272,8 @@
             "c8",
             "c15"
           ],
-          "handsOnMinutes": 60
+          "optional": false,
+          "handsOnMinutes": null
         },
         {
           "title": "Connect a second workspace",
@@ -265,10 +282,11 @@
           "claimIds": [
             "c8"
           ],
+          "optional": false,
           "handsOnMinutes": 15
         },
         {
-          "title": "Optional: submit a Marketplace listing",
+          "title": "Submit a Marketplace listing",
           "holder": "you",
           "detail": "Do it when you want Notion users to find you, and launch without waiting for it.",
           "claimIds": [
@@ -276,16 +294,18 @@
             "c11",
             "c12"
           ],
+          "optional": true,
           "handsOnMinutes": 60
         },
         {
-          "title": "Optional: wait for the listing review",
+          "title": "Wait for the listing review",
           "holder": "provider",
           "detail": "Your app keeps working during this review.",
           "claimIds": [
             "c13",
             "c14"
           ],
+          "optional": true,
           "handsOnMinutes": null
         }
       ]

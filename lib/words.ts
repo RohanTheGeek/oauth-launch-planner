@@ -10,6 +10,14 @@ export const HOLDER_NAME: Record<Holder, (provider: string) => string> = {
   provider: (provider) => `${provider} does this while you wait`,
 };
 export const EVIDENCE_NAME = { documented: "Documented by the provider", reported: "Reported by others" };
+/** Shown before anything else when a run did not finish every check. */
+export function runWarning(run: { meaningCheck: "passed" | "failed"; stoppedEarly?: boolean } | undefined): string | null {
+  const reasons = [
+    run?.meaningCheck === "failed" && "The second check, which catches claims that misread their quote, could not run.",
+    run?.stoppedEarly && "The agent did not finish repairing the claims that failed, so they were removed and parts may be missing.",
+  ].filter(Boolean);
+  return reasons.length > 0 ? `${reasons.join(" ")} Open the sources before you rely on this guide.` : null;
+}
 export const LEVEL_NAME: Record<Level, string> = { easy: "Easy", moderate: "Moderate", hard: "Hard", unclear: "Unclear" };
 export function minutes(total: number): string {
   if (total < 60) return `${total} min`;

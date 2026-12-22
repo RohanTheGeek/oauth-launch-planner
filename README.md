@@ -26,9 +26,10 @@ The library works without a key. On a hosted site, live research also needs an U
 
 1. One Claude agent searches the web and opens the provider's pages.
 2. It writes a draft made of claims. Each claim has an exact quote and a link.
-3. Code checks that every quote is on a page opened in this run, and that a claim adds no number of its own.
+3. Code checks that every quote is on a page opened in this run, and that a claim adds no number of its own. Numbers in the summary, headlines and steps must be in a quote too.
 4. A second model, which cannot see the first one's reasoning, reads the text around each quote and drops claims that misread it.
-5. Failed claims go back to the agent once. Anything that still fails is removed. An approval verdict that loses its evidence becomes "Not confirmed". If time runs out during the repair, the claims that passed are kept and the guide says it was cut short.
+5. Failed claims go back to the agent once. Anything that still fails is removed. An approval verdict that loses its evidence becomes "Not confirmed". A summary or headline with an unsupported number is replaced by plain text built from the verdicts.
+6. If not one claim passes, there is no guide. If the repair does not finish or the second check cannot run, the guide says so at the top, and the next person who asks for the app gets a new run.
 
 The progress list shows only things that have happened. Nothing in it is timed or simulated.
 
@@ -36,14 +37,15 @@ The progress list shows only things that have happened. Nothing in it is timed o
 
 - **One agent, not several.** The work is one line of research, and one event log is easier to trust.
 - **Gaps are shown.** Providers often publish no review time. The guide says so, gives a next step, and can copy the open questions as a message to the provider.
-- **Difficulty is a fixed rule, not the model's opinion.** It uses the approval verdict, the number of waits and the estimated time (`lib/outlook.ts`).
+- **Difficulty is a fixed rule, not the model's opinion.** It uses the approval verdict, the number of waits and your own estimated time (`lib/outlook.ts`). Steps you can launch without, such as an optional listing, are not counted.
+- **A website can match the library.** An exact name or site opens the guide. Another page or subdomain, such as `developers.notion.com`, offers it before starting a paid run.
 - **Page text is treated as data.** The reader refuses private addresses, and stops when a site refuses it.
-- **Spending is limited.** 3 live runs per visitor and 15 per day by default, and each run stops within 5 minutes.
+- **Spending is limited.** 3 live runs per visitor and 15 per day by default, and each run stops within 5 minutes. A dropped connection or a reply in a broken format is sent again once.
 - **Fallback model.** If a safety filter declines a request, the API retries it on Anthropic's default fallback model. The guide data records which model answered.
 
 ## Where the library guides come from
 
-Linear, LinkedIn company pages and Teamleader Focus are unedited results of the agent's own runs, apart from shorter titles. Gmail, HubSpot, Notion and QuickBooks Online were drafted from saved pages with an AI assistant and passed the same quote check, but not the second check. Every guide says which kind it is.
+Linear, LinkedIn company pages and Teamleader Focus are results of the agent's own runs. Two things were edited by hand: some titles are shorter, and optional steps are marked, because the runs were made before the agent could mark them. Gmail, HubSpot, Notion and QuickBooks Online were drafted from saved pages with an AI assistant and passed the same quote check, but not the second check. Every guide says which kind it is.
 
 To reach 100, run the agent over Composio's toolkit list, publish only runs whose checks pass, and spend human time on "Not confirmed" verdicts and on guides whose quotes no longer match their pages. That job is not built.
 
@@ -55,6 +57,7 @@ Seven live research runs and a test of the second check are in [evals](evals/REA
 
 - Only the first steps for Gmail and HubSpot were tried in real accounts. For Linear, one private test app was created and connected to its own workspace. Each guide says how far that got. Nothing was submitted for review.
 - The live path on the website has not yet run with a real model. The runs in `evals` used the same agent through Claude Code.
+- The summary, headlines and steps are the AI's own words. Code checks the numbers in them, not their meaning. Number words count only before a unit, as in "two weeks", so a tally such as "two reviews" is not checked.
 - Hands-on times are estimates.
 - Claude Opus 5.6 needs an Anthropic organization that allows 30-day data retention.
 

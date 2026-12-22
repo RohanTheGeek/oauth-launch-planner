@@ -313,7 +313,8 @@
             "c7",
             "c15"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": false
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -326,7 +327,8 @@
             "c30",
             "c31"
           ],
-          "handsOnMinutes": 3
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Authorize your own workspace",
@@ -335,7 +337,8 @@
           "claimIds": [
             "c18"
           ],
-          "handsOnMinutes": 3
+          "handsOnMinutes": 3,
+          "optional": false
         }
       ]
     },
@@ -356,7 +359,8 @@
             "c16",
             "c6"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -367,7 +371,8 @@
             "c30",
             "c31"
           ],
-          "handsOnMinutes": 3
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Confirm agent distribution with Linear",
@@ -377,7 +382,8 @@
             "c17",
             "c16"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": true
         },
         {
           "title": "Have each customer authorize the app",
@@ -388,7 +394,8 @@
             "c20",
             "c18"
           ],
-          "handsOnMinutes": 10
+          "handsOnMinutes": 10,
+          "optional": false
         }
       ]
     },
@@ -409,7 +416,8 @@
             "c16",
             "c6"
           ],
-          "handsOnMinutes": 15
+          "handsOnMinutes": 15,
+          "optional": false
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -420,7 +428,8 @@
             "c30",
             "c31"
           ],
-          "handsOnMinutes": 3
+          "handsOnMinutes": null,
+          "optional": false
         },
         {
           "title": "Submit to the integration directory",
@@ -434,7 +443,8 @@
             "c24",
             "c25"
           ],
-          "handsOnMinutes": 90
+          "handsOnMinutes": 90,
+          "optional": true
         },
         {
           "title": "Wait for Linear's listing review",
@@ -444,7 +454,8 @@
             "c26",
             "c27"
           ],
-          "handsOnMinutes": null
+          "handsOnMinutes": null,
+          "optional": true
         },
         {
           "title": "Let customers authorize the app",
@@ -455,7 +466,8 @@
             "c19",
             "c20"
           ],
-          "handsOnMinutes": 5
+          "handsOnMinutes": 5,
+          "optional": false
         }
       ]
     }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { AgentEvent } from "../../../lib/agent.ts";
+import { isReusable, NothingConfirmed, type AgentEvent } from "../../../lib/agent.ts";
 import { runLiveResearch } from "../../../lib/live.ts";
 import { appKey, getStore, newGuideId, reserveRun, type StoredGuide } from "../../../lib/store.ts";
 
@@ -17,6 +17,8 @@ export type StreamLine =
   | { type: "event"; event: AgentEvent }
   | { type: "done"; id: string }
   | { type: "error"; message: string };
+
+const NOTHING_CONFIRMED = "The agent could not confirm a single fact from the pages it opened, so there is no guide. Check the spelling, or enter the address of the provider's developer site.";
 
 const refuse = (status: number, message: string) => Response.json({ message }, { status });
 
@@ -49,10 +51,11 @@ export async function POST(request: Request): Promise<Response> {
         const { model, servedBy, durationMs, usage, events, meaningCheck, stoppedEarly, problems: _, officialDomains: __, ...guide } =
           await runLiveResearch(app, { onEvent: (event) => write({ type: "event", event }) });
         const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, durationMs, usage, events, meaningCheck, stoppedEarly } };
-        await store.save(saved, key);
+        await store.save(saved, isReusable({ claims: saved.claims, meaningCheck, stoppedEarly }) ? key : null);
         write({ type: "done", id: saved.id });
       } catch (error) {
         console.error("Research run failed", error);
+        if (error instanceof NothingConfirmed) return write({ type: "error", message: NOTHING_CONFIRMED });
         const timedOut = error instanceof Error && /abort|timeout/i.test(`${error.name} ${error.message}`);
         write({ type: "error", message: timedOut ? "The research took longer than the time limit, so nothing was saved. Try a more specific product name." : "The research stopped before a guide was ready, so nothing was saved. Try again in a minute." });
       } finally {
