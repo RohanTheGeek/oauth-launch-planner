@@ -262,9 +262,13 @@ export function createWorkbench({ readPage, judge, emit, maxPages, from }: {
     let checked = verifyGuide(parsed.data, pages);
     emit({ type: "quotes_checked", accepted: checked.claims.length, rejected: checked.rejected.length });
     let meaningCheck: ResearchResult["meaningCheck"] = "passed";
+    const quoted = checked.claims;
+    const check = () => checkMeaning(quoted, pages, judge);
     try {
-      checked = verifyGuide(parsed.data, pages, await checkMeaning(checked.claims, pages, judge));
-    } catch {
+      // One more try, because without this check the guide carries a warning and cannot be reused.
+      checked = verifyGuide(parsed.data, pages, await check().catch((error) => { console.error("The second check failed, so it is tried again", error); return check(); }));
+    } catch (error) {
+      console.error("The second check could not run", error);
       meaningCheck = "failed";
     }
     emit({ type: "guide_checked", accepted: checked.claims.length, rejected: checked.rejected.length, attempt: submissions, meaningCheck, ...(checked.problems.length > 0 && { problems: checked.problems }) });
