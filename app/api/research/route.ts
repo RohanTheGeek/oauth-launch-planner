@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isReusable, NothingConfirmed, type AgentEvent } from "../../../lib/agent.ts";
 import { chosenModel, runLiveResearch, usesOwnPlan, whyLiveIsOff } from "../../../lib/live.ts";
 import { guideKeys } from "../../../lib/app-key.ts";
-import { appKey, getStore, newGuideId, reserveRun, type StoredGuide } from "../../../lib/store.ts";
+import { appKey, getStore, newGuideId, type StoredGuide } from "../../../lib/store.ts";
 
 export const maxDuration = 300;
 
@@ -48,7 +48,7 @@ export async function POST(request: Request): Promise<Response> {
   // The address is hashed, so the store never holds it in readable form.
   const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   const visitor = createHash("sha256").update(address).digest("hex").slice(0, 24);
-  const allowed = await reserveRun(store, visitor, { perVisitor: limit("RUNS_PER_VISITOR", 3), perDay: limit("RUNS_PER_DAY", 15) });
+  const allowed = await store.reserve(visitor, { perVisitor: limit("RUNS_PER_VISITOR", 3), perDay: limit("RUNS_PER_DAY", 15) });
   if (allowed === "visitor_limit") return refuse(429, "You have used today's live runs. Open a guide in the library, or come back tomorrow.");
   if (allowed === "daily_limit") return refuse(429, "This site has used today's budget for live runs. Open a guide in the library, or come back tomorrow.");
 

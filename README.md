@@ -20,7 +20,7 @@ cp .env.example .env.local   # add ANTHROPIC_API_KEY or KIE_API_KEY
 npm run dev
 ```
 
-The library works without a key. On a hosted site, live research also needs an Upstash Redis database, which saves guides and counts runs.
+The library works without a key. On a hosted site, live research also needs private file storage, which saves guides and counts runs. On Vercel, run `vercel blob create-store planner --access private` in the project folder and deploy again.
 
 ## How live research works
 

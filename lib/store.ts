@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Redis } from "@upstash/redis";
+import { BlobError, get, put } from "@vercel/blob";
 import type { Guide } from "./types.ts";
 
 export type StoredGuide = Guide & { id: string };
@@ -10,13 +10,28 @@ export type Store = {
   save(guide: StoredGuide, appKeys: string[]): Promise<void>;
   get(id: string): Promise<StoredGuide | null>;
   findByApp(appKey: string): Promise<string | null>;
-  /** Adds one to a counter that disappears after two days, and returns the new value. */
-  count(key: string): Promise<number>;
+  /** Counts a run before it starts, because a run costs money even when it fails. A refused run is not counted. */
+  reserve(visitor: string, limits: Limits): Promise<Reservation>;
 };
 
+export type Limits = { perVisitor: number; perDay: number };
+export type Reservation = "ok" | "visitor_limit" | "daily_limit";
+
+type Day = { all: number; visitors: Record<string, number> };
+const today = () => new Date().toISOString().slice(0, 10);
+
+function addRun(day: Day, visitor: string, limits: Limits): Reservation {
+  const own = day.visitors[visitor] ?? 0;
+  if (own >= limits.perVisitor) return "visitor_limit";
+  if (day.all >= limits.perDay) return "daily_limit";
+  day.visitors[visitor] = own + 1;
+  day.all += 1;
+  return "ok";
+}
+
 const VALID_ID = /^[a-z0-9]{10}$/;
-const REUSE_SECONDS = 14 * 24 * 60 * 60;
-const COUNTER_SECONDS = 2 * 24 * 60 * 60;
+const REUSE_MS = 14 * 24 * 60 * 60 * 1000;
+const RESERVE_ATTEMPTS = 12;
 
 export const newGuideId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => (n % 36).toString(36)).join("");
 
@@ -24,7 +39,7 @@ export { appKey } from "./app-key.ts";
 
 /** For local development. Counters last until the process stops. */
 export function fileStore(dir: string): Store {
-  const counters = new Map<string, number>();
+  const days = new Map<string, Day>();
   const read = async (name: string) => {
     try { return await readFile(join(dir, name), "utf8"); }
     catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
@@ -41,46 +56,81 @@ export function fileStore(dir: string): Store {
       return text ? (JSON.parse(text) as StoredGuide) : null;
     },
     findByApp: (key) => read(appFile(key)),
-    async count(key) {
-      const next = (counters.get(key) ?? 0) + 1;
-      counters.set(key, next);
-      return next;
+    async reserve(visitor, limits) {
+      const day = days.get(today()) ?? { all: 0, visitors: {} };
+      days.set(today(), day);
+      return addRun(day, visitor, limits);
     },
   };
 }
 
-export function redisStore(redis: Redis): Store {
+/** The few things the hosted store needs from its files. */
+export type Files = {
+  read(path: string): Promise<{ text: string; version: string } | null>;
+  write(path: string, text: string): Promise<void>;
+  /** Writes only if the file is still at this version, or still missing when the version is null. Returns false if someone else was first. */
+  writeIf(path: string, text: string, version: string | null): Promise<boolean>;
+};
+
+/** Private files in Vercel Blob. */
+export const blobFiles: Files = {
+  async read(path) {
+    const file = await get(path, { access: "private", useCache: false });
+    return file?.stream ? { text: await new Response(file.stream).text(), version: file.blob.etag } : null;
+  },
+  async write(path, text) {
+    await put(path, text, { access: "private", contentType: "application/json", allowOverwrite: true });
+  },
+  async writeIf(path, text, version) {
+    try {
+      await put(path, text, { access: "private", contentType: "application/json", ...(version && { ifMatch: version }) });
+      return true;
+    } catch (error) {
+      // Blob has no separate error for a file that already exists, so a changed version is what tells a lost race from a real failure.
+      if (error instanceof BlobError && ((await blobFiles.read(path))?.version ?? null) !== version) return false;
+      throw error;
+    }
+  },
+};
+
+/** For a hosted site. A day's counts share one file, so a run costs few writes and a refused run costs none. */
+export function sharedStore(files: Files): Store {
+  const appFile = (key: string) => `apps/${encodeURIComponent(key)}.json`;
   return {
     async save(guide, keys) {
-      await redis.set(`guide:${guide.id}`, guide);
-      for (const key of keys) await redis.set(`app:${key}`, guide.id, { ex: REUSE_SECONDS });
+      await files.write(`guides/${guide.id}.json`, JSON.stringify(guide));
+      const pointer = JSON.stringify({ id: guide.id, until: Date.now() + REUSE_MS });
+      for (const key of keys) await files.write(appFile(key), pointer);
     },
-    get: async (id) => (VALID_ID.test(id) ? redis.get<StoredGuide>(`guide:${id}`) : null),
-    findByApp: (key) => redis.get<string>(`app:${key}`),
-    async count(key) {
-      const [value] = await redis.multi().incr(`count:${key}`).expire(`count:${key}`, COUNTER_SECONDS).exec<[number, number]>();
-      return value;
+    async get(id) {
+      const file = VALID_ID.test(id) ? await files.read(`guides/${id}.json`) : null;
+      return file ? (JSON.parse(file.text) as StoredGuide) : null;
+    },
+    async findByApp(key) {
+      const file = await files.read(appFile(key));
+      if (!file) return null;
+      const { id, until } = JSON.parse(file.text) as { id: string; until: number };
+      return until > Date.now() ? id : null;
+    },
+    async reserve(visitor, limits) {
+      const path = `days/${today()}.json`;
+      for (let attempt = 0; attempt < RESERVE_ATTEMPTS; attempt++) {
+        const file = await files.read(path);
+        const day: Day = file ? JSON.parse(file.text) : { all: 0, visitors: {} };
+        const result = addRun(day, visitor, limits);
+        if (result !== "ok" || await files.writeIf(path, JSON.stringify(day), file?.version ?? null)) return result;
+        await new Promise((resolve) => setTimeout(resolve, Math.random() * 50 * (attempt + 1)));
+      }
+      throw new Error("Could not count this run, so it was not started");
     },
   };
 }
 
 let shared: Store | undefined;
-/** Returns null on a hosted site with no database, where live research must stay off. */
+/** Returns null on a hosted site with no storage, where live research must stay off. */
 export function getStore(env: NodeJS.ProcessEnv = process.env): Store | null {
   if (shared) return shared;
-  const url = env.UPSTASH_REDIS_REST_URL ?? env.KV_REST_API_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN ?? env.KV_REST_API_TOKEN;
-  if (url && token) return (shared = redisStore(new Redis({ url, token })));
+  if (env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN) return (shared = sharedStore(blobFiles));
   if (env.VERCEL) return null;
   return (shared = fileStore(".data"));
-}
-
-export type Limits = { perVisitor: number; perDay: number };
-
-/** Counts a run before it starts, because a run costs money even when it fails. */
-export async function reserveRun(store: Store, visitor: string, limits: Limits): Promise<"ok" | "visitor_limit" | "daily_limit"> {
-  const day = new Date().toISOString().slice(0, 10);
-  if ((await store.count(`${day}:visitor:${visitor}`)) > limits.perVisitor) return "visitor_limit";
-  if ((await store.count(`${day}:all`)) > limits.perDay) return "daily_limit";
-  return "ok";
 }
