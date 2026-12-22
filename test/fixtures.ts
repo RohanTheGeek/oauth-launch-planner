@@ -7,7 +7,7 @@ export const official = makePage("https://docs.acme.com/oauth", "Create a new OA
 
 const route = (approval: "none" | "needed" | "unknown", claimIds: string[]) => ({
   approval, connectsThrough: "one_app" as const, headline: "h", claimIds,
-  stages: [{ title: "Create the app", holder: "you" as const, detail: "d", claimIds: ["c1"], optional: false, handsOnMinutes: 10 }],
+  stages: [{ title: "Create the app", holder: "you" as const, detail: "d", claimIds: ["c1"], optional: false, onlyIf: null, handsOnMinutes: 10 }],
 });
 
 /** A draft that passes every check. */

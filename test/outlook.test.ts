@@ -6,7 +6,7 @@ import { makeDraft, official } from "./fixtures.ts";
 
 const guideFrom = (draft: GuideDraft) => ({ app: draft.app, provider: draft.provider, ...verifyGuide(draft, [official]) });
 type Stage = GuideDraft["routes"]["anyone"]["stages"][number];
-const stage = (holder: Stage["holder"], handsOnMinutes: number | null): Stage => ({ title: "t", holder, detail: "d", claimIds: [], optional: false, handsOnMinutes });
+const stage = (holder: Stage["holder"], handsOnMinutes: number | null): Stage => ({ title: "t", holder, detail: "d", claimIds: [], optional: false, onlyIf: null, handsOnMinutes });
 const withStages = (approval: "none" | "needed" | "unknown", stages: Stage[]) => {
   const g = guideFrom(makeDraft());
   g.routes.anyone = { ...g.routes.anyone, approval, stages };
@@ -35,7 +35,13 @@ test("writes the open questions as a message to the provider", () => {
 test("leaves optional steps out of the rating, the time and the waits", () => {
   const optional = (s: Stage) => ({ ...s, optional: true });
   const o = withStages("needed", [stage("you", 100), stage("provider", null), optional(stage("you", 200)), optional(stage("agent", null)), optional(stage("provider", null))]);
-  assert.deepEqual(o, { level: "moderate", yourMinutes: 100, agentSteps: 0, waits: 1, optionalSteps: 3, optionalWaits: 1 });
+  assert.deepEqual(o, { level: "moderate", yourMinutes: 100, agentSteps: 0, waits: 1, optionalSteps: 3, optionalWaits: 1, extras: [] });
+});
+test("shows what a condition adds instead of counting it for everyone", () => {
+  const onlyIf = (s: Stage, condition: string) => ({ ...s, onlyIf: condition });
+  const o = withStages("needed", [stage("you", 100), stage("provider", null), onlyIf(stage("you", 200), "you read mail"), onlyIf(stage("provider", null), "you read mail"), onlyIf(stage("you", 5), "you are an agent")]);
+  assert.deepEqual([o.level, o.yourMinutes, o.waits], ["moderate", 100, 1]);
+  assert.deepEqual(o.extras, [{ onlyIf: "you read mail", yourMinutes: 200, waits: 1, level: "hard" }, { onlyIf: "you are an agent", yourMinutes: 5, waits: 0, level: "moderate" }]);
 });
 test("shows only the review times that a required wait on this route cites", () => {
   const g = guideFrom(makeDraft());

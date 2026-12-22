@@ -314,7 +314,8 @@
             "c15"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -328,7 +329,8 @@
             "c31"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Authorize your own workspace",
@@ -338,7 +340,8 @@
             "c18"
           ],
           "handsOnMinutes": 3,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     },
@@ -360,7 +363,8 @@
             "c6"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -372,18 +376,20 @@
             "c31"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
-          "title": "For agents only: confirm distribution with Linear",
+          "title": "Confirm distribution with Linear",
           "holder": "you",
-          "detail": "Only if you are shipping an agent: Linear's agents guide says to submit to the directory for other workspaces, so ask integrations@linear.app whether a pilot can install before listing.",
+          "detail": "Linear's agents guide says to submit to the directory for other workspaces, so ask integrations@linear.app whether a pilot can install before listing.",
           "claimIds": [
             "c17",
             "c16"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": "you ship an agent"
         },
         {
           "title": "Have each customer authorize the app",
@@ -395,7 +401,8 @@
             "c18"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     },
@@ -417,7 +424,8 @@
             "c6"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -429,12 +437,13 @@
             "c31"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
-          "title": "For agents only: submit to the integration directory",
+          "title": "Submit to the integration directory",
           "holder": "you",
-          "detail": "Linear's agents guide says to do this to make an agent available to other workspaces. A standard OAuth app can skip it, or use it to be listed. Send the form and the listing assets.",
+          "detail": "Linear's agents guide says to do this to make an agent available to other workspaces. Any other OAuth app can also apply, if you want it listed. Send the form and the listing assets.",
           "claimIds": [
             "c17",
             "c21",
@@ -444,10 +453,11 @@
             "c25"
           ],
           "handsOnMinutes": 90,
-          "optional": false
+          "optional": false,
+          "onlyIf": "you ship an agent"
         },
         {
-          "title": "For agents only: wait for Linear's listing review",
+          "title": "Wait for Linear's listing review",
           "holder": "provider",
           "detail": "No review time was found. The pages do not say whether an agent can be installed before it is listed, so ask integrations@linear.app.",
           "claimIds": [
@@ -457,7 +467,8 @@
             "c27"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": "you ship an agent"
         },
         {
           "title": "Let customers authorize the app",
@@ -469,7 +480,8 @@
             "c20"
           ],
           "handsOnMinutes": 5,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     }

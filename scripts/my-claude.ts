@@ -5,7 +5,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { MODELS } from "../lib/agent.ts";
-import { describeEvent } from "../lib/events.ts";
+import { printEvent } from "./print-event.ts";
 import { appKey } from "../lib/store.ts";
 import { claudeCodeJudge, researchWithClaudeCode } from "./claude-code.ts";
 import { loadJudgeTest, testJudge, type TestItem } from "./judge-test.ts";
@@ -18,7 +18,7 @@ if (command === "judge" && (rest.length === 1 || rest.length === 2)) {
   await testJudge(claudeCodeJudge(), items);
 } else if (command === "research" && rest.length > 0 && model) {
   const app = rest.join(" ");
-  const result = await researchWithClaudeCode(app, { model, onEvent: (e) => console.log(`${(e.atMs / 1000).toFixed(1).padStart(6)}s  ${describeEvent(e)}`) });
+  const result = await researchWithClaudeCode(app, { model, onEvent: printEvent });
   const file = `runs/${appKey(app)}--${model}--claude-code--${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
   await mkdir("runs", { recursive: true });
   await writeFile(file, JSON.stringify(result, null, 2));

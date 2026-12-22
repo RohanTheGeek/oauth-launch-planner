@@ -293,6 +293,7 @@
             "c7"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -304,6 +305,7 @@
             "c5"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -316,6 +318,7 @@
             "c3"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 10
         },
         {
@@ -327,16 +330,18 @@
             "c21"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
           "title": "Ask your Workspace admin to allow the app",
           "holder": "you",
-          "detail": "Needed only if your admin restricts access to Gmail data.",
+          "detail": "Ask for the app to be allowed before you start testing.",
           "claimIds": [
             "c24"
           ],
           "optional": false,
+          "onlyIf": "your admin restricts access to Gmail data",
           "handsOnMinutes": 10
         }
       ]
@@ -361,6 +366,7 @@
             "c5"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -374,6 +380,7 @@
             "c3"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 20
         },
         {
@@ -385,6 +392,7 @@
             "c21"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -397,6 +405,7 @@
             "c11"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 20
         },
         {
@@ -409,6 +418,7 @@
             "c25"
           ],
           "optional": true,
+          "onlyIf": null,
           "handsOnMinutes": 30
         },
         {
@@ -424,6 +434,7 @@
             "c18"
           ],
           "optional": true,
+          "onlyIf": null,
           "handsOnMinutes": null
         }
       ]
@@ -447,6 +458,7 @@
             "c5"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -460,6 +472,7 @@
             "c3"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 20
         },
         {
@@ -471,6 +484,7 @@
             "c21"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -483,6 +497,7 @@
             "c26"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -494,6 +509,7 @@
             "c27"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 30
         },
         {
@@ -504,6 +520,7 @@
             "c13"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 60
         },
         {
@@ -514,6 +531,7 @@
             "c10"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 45
         },
         {
@@ -527,10 +545,11 @@
             "c22"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
-          "title": "For restricted scopes used through a server: complete the security assessment",
+          "title": "Complete the security assessment",
           "holder": "you",
           "detail": "An app that only sends mail with gmail.send does not need this. Ask several assessors for a price early.",
           "claimIds": [
@@ -540,6 +559,7 @@
             "c20"
           ],
           "optional": false,
+          "onlyIf": "you read or change mail through a server",
           "handsOnMinutes": 480
         }
       ]

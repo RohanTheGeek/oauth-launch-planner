@@ -1,6 +1,7 @@
 {
   "gmail": {
     "on": "2026-12-22",
+    "reached": "Blocked at sign-in",
     "summary": "An agent opened the Google Auth Platform with a personal Google account. The account's owner signed in. Google blocked the console before any setup page appeared.",
     "saw": [
       "The page said “Google Cloud access blocked” and asked for 2-step verification to be turned on. Our first version of this guide did not mention that, so we added it.",
@@ -10,6 +11,7 @@
   },
   "hubspot": {
     "on": "2026-12-22",
+    "reached": "Stopped at the access key",
     "summary": "An agent looked through the Development area of a new, free HubSpot account. The account's owner signed up and signed in.",
     "saw": [
       "The “Create legacy app” button is switched off, with the message “Legacy apps aren't available on this account”.",
@@ -21,6 +23,7 @@
   },
   "linear": {
     "on": "2026-12-22",
+    "reached": "Connected a private app",
     "summary": "An agent created a private test OAuth app in a new Linear workspace and connected that workspace to it. The workspace's owner signed up, signed in and approved the connection.",
     "saw": [
       "The app was created from one web form, under API in the workspace settings. No terms, payment or review step appeared.",

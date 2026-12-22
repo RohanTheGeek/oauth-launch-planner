@@ -266,6 +266,7 @@
             "c3"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -280,6 +281,7 @@
             "c22"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -291,6 +293,7 @@
             "c11"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -304,6 +307,7 @@
             "c25"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 40
         },
         {
@@ -317,6 +321,7 @@
             "c23"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -329,6 +334,7 @@
             "c12"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 20
         }
       ]
@@ -350,6 +356,7 @@
             "c3"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -364,6 +371,7 @@
             "c22"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -375,6 +383,7 @@
             "c11"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -388,6 +397,7 @@
             "c25"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 40
         },
         {
@@ -401,6 +411,7 @@
             "c23"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -413,6 +424,7 @@
             "c12"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 20
         }
       ]
@@ -436,6 +448,7 @@
             "c3"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 15
         },
         {
@@ -450,6 +463,7 @@
             "c22"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -461,6 +475,7 @@
             "c11"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -474,6 +489,7 @@
             "c25"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 40
         },
         {
@@ -487,6 +503,7 @@
             "c23"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": null
         },
         {
@@ -499,6 +516,7 @@
             "c12"
           ],
           "optional": false,
+          "onlyIf": null,
           "handsOnMinutes": 20
         },
         {
@@ -510,6 +528,7 @@
             "c13"
           ],
           "optional": true,
+          "onlyIf": null,
           "handsOnMinutes": 120
         },
         {
@@ -522,6 +541,7 @@
             "c18"
           ],
           "optional": true,
+          "onlyIf": null,
           "handsOnMinutes": null
         }
       ]

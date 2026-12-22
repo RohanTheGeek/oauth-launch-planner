@@ -34,7 +34,7 @@ test("reads a page, then returns the checked guide", async () => {
   const r = await result;
   assert.equal(r.claims.length, 2);
   assert.equal(r.sources.length, 1);
-  assert.deepEqual(events.map((e) => e.type).filter((t) => t !== "model_replied"), ["page_read", "checking_guide", "guide_checked"]);
+  assert.deepEqual(events.map((e) => e.type).filter((t) => t !== "model_replied"), ["opening_page", "page_read", "checking_guide", "quotes_checked", "guide_checked"]);
 });
 test("answers every call in one message and passes on a failed read", async () => {
   const { result, requests, events } = run([

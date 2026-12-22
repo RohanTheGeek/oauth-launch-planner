@@ -1,5 +1,5 @@
 import type { Holder, Route } from "./guide.ts";
-import type { Level } from "./outlook.ts";
+import type { Level, Outlook } from "./outlook.ts";
 import type { Audience } from "./questions.ts";
 
 export const AUDIENCE_NAME: Record<Audience, string> = { my_team: "My team", few_customers: "A few customers", anyone: "Anyone" };
@@ -24,4 +24,10 @@ export function minutes(total: number): string {
   const hours = Math.round((total / 60) * 2) / 2;
   return `${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
+/** "Moderate. Hard if you ship an agent." Nothing is added when a condition does not change the level. */
+export const levelText = ({ level, extras }: Outlook): string =>
+  [LEVEL_NAME[level], ...extras.filter((e) => e.level !== level).map((e) => `${LEVEL_NAME[e.level]} if ${e.onlyIf}`)].join(". ");
+/** The base time, then what each condition adds. */
+export const timeText = ({ yourMinutes, extras }: Outlook): string =>
+  [`About ${minutes(yourMinutes)}`, ...extras.filter((e) => e.yourMinutes > 0).map((e) => `plus ${minutes(e.yourMinutes)} if ${e.onlyIf}`)].join(", ");
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

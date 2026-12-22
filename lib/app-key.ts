@@ -7,3 +7,16 @@ export function appKey(input: string): string {
   const name = isAddress(text) ? text.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "") : text;
   return name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
+
+/**
+ * Every key a finished guide answers to. "Calendly" and "calendly.com" share one guide, but only when the name and the
+ * address match and the visitor typed one of them. Without that rule, a run on one site could take over another app's name.
+ */
+export function guideKeys(typed: string, app: string, officialDomains: string[]): string[] {
+  const key = appKey(typed);
+  const name = appKey(app);
+  const own = `${name}-com`;
+  if (key === name && officialDomains.some((d) => appKey(d) === own)) return [key, own];
+  if (key === own) return [key, name];
+  return [key];
+}

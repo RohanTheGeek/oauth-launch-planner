@@ -12,12 +12,64 @@ export type ModelReply = Anthropic.Beta.BetaMessage;
 export type AgentEvent = { atMs: number } & (
   | { type: "model_replied"; stopReason: string | null; servedBy: string }
   | { type: "searched"; query: string }
-  | { type: "page_read"; url: string; title: string; via: Page["via"]; characters: number }
+  | { type: "opening_page"; url: string }
+  | { type: "page_read"; /** The address the model asked for. */ asked: string; url: string; title: string; via: Page["via"]; characters: number }
   | { type: "page_failed"; url: string; reason: string }
+  /** The model has started a reply. */
+  | { type: "model_working" }
+  /** The guide is arriving from the model. */
+  | { type: "writing_guide"; characters: number }
   | { type: "checking_guide"; attempt: number }
-  | { type: "guide_checked"; accepted: number; rejected: number; attempt: number; /** Why claims were dropped or sections sent back. */ problems?: string[] }
+  | { type: "quotes_checked"; accepted: number; rejected: number }
+  | { type: "guide_checked"; accepted: number; rejected: number; attempt: number; meaningCheck: "passed" | "failed"; /** Why claims were dropped or sections sent back. */ problems?: string[] }
 );
 export type NewEvent = AgentEvent extends infer E ? (E extends AgentEvent ? Omit<E, "atMs"> : never) : never;
+
+/** Events that say what is going on right now. They are shown live and not kept with the guide. */
+const PASSING = new Set<AgentEvent["type"]>(["model_working", "opening_page", "writing_guide"]);
+
+/** Stamps each event, keeps the ones that belong in the record, and passes all of them on. */
+export function eventLog(startedAt: number, now: () => number, onEvent?: (event: AgentEvent) => void) {
+  const events: AgentEvent[] = [];
+  const emit = (event: NewEvent) => {
+    const full = { atMs: now() - startedAt, ...event } as AgentEvent;
+    if (!PASSING.has(full.type)) events.push(full);
+    onEvent?.(full);
+  };
+  return { events, emit };
+}
+
+const WRITING_STEP = 2_000;
+/** Turns the model's raw stream into events while it is still writing. Tool names may carry a prefix in Claude Code. */
+export function createStreamWatcher(emit: (event: NewEvent) => void, onSearch: (id: string, query: string) => void = () => {}): (event: Anthropic.Beta.BetaRawMessageStreamEvent) => void {
+  let guideBlock: number | null = null;
+  let characters = 0;
+  let shown = 0;
+  let search: { index: number; id: string; json: string } | null = null;
+  return (event) => {
+    if (event.type === "message_start") {
+      guideBlock = search = null;
+      emit({ type: "model_working" });
+    } else if (event.type === "content_block_start" && event.content_block.type === "tool_use" && event.content_block.name.endsWith("submit_guide")) {
+      guideBlock = event.index;
+      characters = shown = 0;
+      emit({ type: "writing_guide", characters });
+    } else if (event.type === "content_block_start" && event.content_block.type === "server_tool_use" && event.content_block.name === "web_search") {
+      search = { index: event.index, id: event.content_block.id, json: "" };
+    } else if (event.type === "content_block_delta" && event.index === search?.index && event.delta.type === "input_json_delta") {
+      search.json += event.delta.partial_json;
+    } else if (event.type === "content_block_stop" && event.index === search?.index) {
+      // A query that cannot be read yet is announced from the finished reply instead.
+      try { onSearch(search.id, String((JSON.parse(search.json) as { query: unknown }).query)); } catch {}
+      search = null;
+    } else if (event.type === "content_block_delta" && event.index === guideBlock && event.delta.type === "input_json_delta") {
+      characters += event.delta.partial_json.length;
+      if (characters - shown < WRITING_STEP) return;
+      shown = characters;
+      emit({ type: "writing_guide", characters });
+    }
+  };
+}
 
 export type Usage = {
   inputTokens: number; cacheWriteTokens: number; cacheReadTokens: number; outputTokens: number; searches: number;
@@ -36,7 +88,8 @@ export type ResearchResult = VerifiedGuide & {
 
 export type ResearchOptions = {
   model: Model;
-  send: (request: ModelRequest) => Promise<ModelReply>;
+  /** Passes on the raw stream when it has one, so that progress can be shown before the reply is complete. */
+  send: (request: ModelRequest, onStream: (event: Anthropic.Beta.BetaRawMessageStreamEvent) => void) => Promise<ModelReply>;
   readPage: (url: string) => Promise<Page>;
   judge: Judge;
   onEvent?: (event: AgentEvent) => void;
@@ -83,7 +136,7 @@ The guide has three routes, one for each group that may need to connect:
 - my_team: only people in the developer's own company or workspace
 - few_customers: a handful of outside accounts, such as pilot customers
 - anyone: any customer, without asking the provider each time
-Write each route in full, even when two are the same. Stages run from creating the app to the first real connection. Mark a stage optional only when no app needs it to connect the group, such as a listing that is not required, together with any wait that belongs to it. A stage that only some apps need, such as a security assessment for certain permissions, is not optional. Say in its title which apps need it.
+Write each route in full, even when two are the same. Stages run from creating the app to the first real connection. Mark a stage optional only when no app needs it to connect the group, such as a listing that is not required, together with any wait that belongs to it. A stage that only some apps need, such as a security assessment for certain permissions, is not optional. Put the condition in onlyIf, so that its time is shown as an extra for those apps. Leave onlyIf null on every step that all apps need.
 
 The approval value of a route says whether the provider must approve the app before that group can connect:
 - none: the pages show this group can connect without the provider's review, for example through a setting the developer changes alone. No page has to say outright that there is no review. Cite the claims that show the way.
@@ -149,10 +202,11 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
     if (!parsed.success) return { text: z.prettifyError(parsed.error), isError: true };
     const { url } = parsed.data;
     if (++readsStarted > maxPages) return { text: `Page limit of ${maxPages} reached. Submit the guide with what you have.`, isError: true };
+    emit({ type: "opening_page", url });
     try {
       const page = await readPage(url);
       pages.push(page);
-      emit({ type: "page_read", url: page.url, title: page.title, via: page.via, characters: page.text.length });
+      emit({ type: "page_read", asked: url, url: page.url, title: page.title, via: page.via, characters: page.text.length });
       return { text: JSON.stringify({ url: page.url, title: page.title, truncated: page.truncated, text: page.text, links: page.links.slice(0, 80) }) };
     } catch (error) {
       if (!(error instanceof ReadError)) throw error;
@@ -170,13 +224,14 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
     }
     emit({ type: "checking_guide", attempt: submissions });
     let checked = verifyGuide(parsed.data, pages);
+    emit({ type: "quotes_checked", accepted: checked.claims.length, rejected: checked.rejected.length });
     let meaningCheck: ResearchResult["meaningCheck"] = "passed";
     try {
       checked = verifyGuide(parsed.data, pages, await checkMeaning(checked.claims, pages, judge));
     } catch {
       meaningCheck = "failed";
     }
-    emit({ type: "guide_checked", accepted: checked.claims.length, rejected: checked.rejected.length, attempt: submissions, ...(checked.problems.length > 0 && { problems: checked.problems }) });
+    emit({ type: "guide_checked", accepted: checked.claims.length, rejected: checked.rejected.length, attempt: submissions, meaningCheck, ...(checked.problems.length > 0 && { problems: checked.problems }) });
     const { app: name, provider, officialDomains, otherMeanings } = parsed.data;
     const guide: FinishedGuide = {
       app: name, provider, officialDomains, otherMeanings, ...checked, meaningCheck,
@@ -201,12 +256,15 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
 export async function research(app: string, options: ResearchOptions): Promise<ResearchResult> {
   const { model, send, readPage, judge, onEvent, effort = "medium", maxPages = 12, maxSearches = 8, maxTurns = 16, wrapUpMs = 150_000, now = Date.now } = options;
   const startedAt = now();
-  const events: AgentEvent[] = [];
-  const emit = (event: NewEvent) => {
-    const full = { atMs: now() - startedAt, ...event } as AgentEvent;
-    events.push(full);
-    onEvent?.(full);
+  const { events, emit } = eventLog(startedAt, now, onEvent);
+  const announced = new Set<string>();
+  /** A search is seen twice, in the stream and in the finished reply. It is one event. */
+  const announceSearch = (id: string, query: string) => {
+    if (announced.has(id)) return;
+    announced.add(id);
+    emit({ type: "searched", query });
   };
+  const watch = createStreamWatcher(emit, announceSearch);
 
   const servedBy = new Set<string>();
   const usage: Usage = { inputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens: 0, searches: 0, estimatedUsd: 0 };
@@ -233,7 +291,7 @@ export async function research(app: string, options: ResearchOptions): Promise<R
     for (let resent = false; ; resent = true) {
       let reply: ModelReply;
       try {
-        reply = await send(request);
+        reply = await send(request, watch);
       } catch (error) {
         if (resent || !isDropped(error)) throw error;
         console.error("The connection dropped, so the request is sent again", error);
@@ -257,7 +315,7 @@ export async function research(app: string, options: ResearchOptions): Promise<R
       });
       container = reply.container?.id ?? container;
       for (const block of reply.content) {
-        if (block.type === "server_tool_use" && block.name === "web_search") emit({ type: "searched", query: String((block.input as { query?: unknown }).query ?? "") });
+        if (block.type === "server_tool_use" && block.name === "web_search") announceSearch(block.id, String((block.input as { query?: unknown }).query ?? ""));
       }
 
       if (reply.stop_reason === "refusal") throw new Error("The model refused this request");

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { guideKeys } from "../lib/app-key.ts";
 import { appKey, fileStore, newGuideId, reserveRun, type StoredGuide } from "../lib/store.ts";
 
 const newStore = async () => fileStore(await mkdtemp(join(tmpdir(), "store-")));
@@ -11,9 +12,10 @@ const limits = { perVisitor: 2, perDay: 3 };
 
 test("saves a guide and finds it by id and by app name", async () => {
   const s = await newStore();
-  await s.save(guide, "acme");
+  await s.save(guide, ["acme", "acme-com"]);
   assert.equal((await s.get("abc123defg"))?.app, "Acme");
   assert.equal(await s.findByApp("acme"), "abc123defg");
+  assert.equal(await s.findByApp("acme-com"), "abc123defg");
 });
 test("returns nothing for an unknown or malformed id", async () => {
   const s = await newStore();
@@ -43,7 +45,17 @@ test("counts correctly when runs start at the same moment", async () => {
 test("a guide saved without an app name has a link but is not reused", async () => {
   const store = fileStore(await mkdtemp(join(tmpdir(), "planner-")));
   const id = newGuideId();
-  await store.save({ id, app: "Acme" } as StoredGuide, null);
+  await store.save({ id, app: "Acme" } as StoredGuide, []);
   assert.equal((await store.get(id))?.app, "Acme");
   assert.equal(await store.findByApp("acme"), null);
+});
+test("a name and its own website share one guide", () => {
+  assert.deepEqual(guideKeys("Calendly", "Calendly", ["developer.calendly.com", "calendly.com"]), ["calendly", "calendly-com"]);
+  assert.deepEqual(guideKeys("https://calendly.com/", "Calendly", ["calendly.com"]), ["calendly-com", "calendly"]);
+});
+test("a run on one site cannot take over another app's name", () => {
+  assert.deepEqual(guideKeys("evil.com", "Slack", ["slack.com"]), ["evil-com"]);
+  assert.deepEqual(guideKeys("slack.xyz", "Slack", ["slack.com"]), ["slack-xyz"]);
+  assert.deepEqual(guideKeys("google.com", "Google Calendar", ["google.com"]), ["google-com"]);
+  assert.deepEqual(guideKeys("Zoho", "Zoho CRM", ["zoho.com"]), ["zoho"]);
 });

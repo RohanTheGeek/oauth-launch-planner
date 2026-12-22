@@ -65,11 +65,13 @@ test("another product or company is not mistaken for a library app", () => {
     assert.deepEqual([exact, near], [undefined, []], input);
   }
 });
-test("a step that only some apps need is counted, and its title says which", () => {
-  const conditional = (slug: string) => guide(slug).routes.anyone.stages.filter((s) => /^For .*:/.test(s.title));
-  assert.deepEqual(conditional("gmail").map((s) => s.optional), [false]);
-  assert.match(conditional("gmail")[0]!.title, /restricted scopes.*server/);
-  assert.deepEqual(conditional("linear").map((s) => [s.holder, s.optional]), [["you", false], ["provider", false]]);
+test("time that only some apps need is shown apart from the base time", () => {
+  const gmail = outlook(guide("gmail"), "anyone");
+  assert.deepEqual([gmail.level, gmail.yourMinutes, gmail.extras], ["moderate", 170, [{ onlyIf: "you read or change mail through a server", yourMinutes: 480, waits: 0, level: "hard" }]]);
+  assert.match(toMarkdown(guide("gmail"), "anyone"), /Moderate\. Hard if you read.*About 3 hours, plus 8 hours if you read/);
+  assert.match(toMarkdown(guide("gmail"), "anyone"), /Complete the security assessment\*\* \(only if you read or change mail/);
+  const linear = outlook(guide("linear"), "anyone");
+  assert.deepEqual([linear.level, linear.waits, linear.extras], ["easy", 0, [{ onlyIf: "you ship an agent", yourMinutes: 90, waits: 1, level: "easy" }]]);
 });
 test("HubSpot asks for marketplace distribution before the policy, for customers and for anyone", () => {
   for (const a of ["few_customers", "anyone"] as const) {

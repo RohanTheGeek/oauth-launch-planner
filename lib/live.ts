@@ -48,9 +48,15 @@ async function hasCredentials(): Promise<boolean> {
   return defaultCredentials({ baseURL, fetch }).then(Boolean, () => false);
 }
 
+/**
+ * True only under `npm run dev:my-claude`. A production build replaces NODE_ENV with a fixed value, so a hosted site
+ * cannot switch this on, whatever its settings are. A personal Claude plan may not serve other people.
+ */
+export const usesOwnPlan = (): boolean => process.env.NODE_ENV === "development" && process.env.LOCAL_CLAUDE_CODE === "1" && !process.env.VERCEL;
+
 /** Why a live run cannot start, in words for the visitor, or null when it can. */
 export async function whyLiveIsOff(store: Store | null, env: NodeJS.ProcessEnv = process.env): Promise<string | null> {
-  if (store && await hasCredentials()) return null;
+  if (store && (usesOwnPlan() || await hasCredentials())) return null;
   return env.VERCEL
     ? "Live research is switched off on this site. The guides in the library still work."
     : "Live research needs a Claude API key. Add ANTHROPIC_API_KEY to .env.local and start the site again. The guides in the library work without it.";
@@ -63,7 +69,11 @@ export async function runLiveResearch(app: string, options: { model?: Model; onE
   const firecrawlKey = process.env.FIRECRAWL_API_KEY;
   return research(app, {
     model: options.model ?? chosenModel(),
-    send: (request) => client.beta.messages.stream(request, { signal }).finalMessage(),
+    send: (request, onStream) => {
+      const stream = client.beta.messages.stream(request, { signal });
+      stream.on("streamEvent", onStream);
+      return stream.finalMessage();
+    },
     readPage: createReader({ renderPage: firecrawlKey ? firecrawlRenderer(firecrawlKey) : undefined }),
     judge: createJudge(client, signal),
     onEvent: options.onEvent,

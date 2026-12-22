@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { audienceFrom } from "../lib/audience.ts";
@@ -9,7 +10,7 @@ import { toMarkdown } from "../lib/markdown.ts";
 import { hasReview, outlook, reviewTimes, supportQuestions } from "../lib/outlook.ts";
 import { AUDIENCES, QUESTION_TEXT, QUESTIONS } from "../lib/questions.ts";
 import type { Guide } from "../lib/types.ts";
-import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, LEVEL_NAME, minutes, runWarning } from "../lib/words.ts";
+import { APPROVAL_NAME, AUDIENCE_NAME, EVIDENCE_NAME, formatDate, HOLDER_NAME, levelText, minutes, runWarning, timeText } from "../lib/words.ts";
 
 const LANES: Holder[] = ["agent", "you", "provider"];
 const LANE_WIDTH = 28;
@@ -57,7 +58,8 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
   const route = guide.routes[audience];
   const claims = new Map(guide.claims.map((c) => [c.id, c]));
   const factsFor = (ids: string[]) => ids.flatMap((id) => claims.get(id) ?? []);
-  const { level, yourMinutes, agentSteps, waits, optionalSteps, optionalWaits } = outlook(guide, audience);
+  const effort = outlook(guide, audience);
+  const { agentSteps, waits, optionalSteps, optionalWaits, extras } = effort;
   const warning = runWarning(guide.run);
   const times = reviewTimes(guide, audience);
   const refusals = guide.claims.filter((c) => c.question === "rejection");
@@ -66,6 +68,12 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
     <article className="guide">
       <h1>{guide.app}</h1>
       <p className="lead">{guide.summary}</p>
+      <p className="other">
+        Written from the provider’s public pages.{" "}
+        {guide.attempt
+          ? <>We also tried the setup in a real account: {guide.attempt.reached.toLowerCase()}. <a href="#attempt">See what happened</a></>
+          : `${guide.run && !guide.run.runner ? "The agent" : "Nobody"} ${guide.run && !guide.run.runner ? `did not sign in to ${guide.provider} or register an app` : "has tried these steps in a real account"}.`}
+      </p>
 
       {warning && <div className="notice" role="note"><p><strong>Check this guide before you use it.</strong> {warning}</p></div>}
 
@@ -92,13 +100,14 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
         <h2>{route.headline}</h2>
         {factsFor(route.claimIds).map((c) => <Fact key={c.id} claim={c} />)}
         <dl className="outlook">
-          <div><dt>How hard</dt><dd>{LEVEL_NAME[level]}</dd></div>
-          <div><dt>Your time</dt><dd>About {minutes(yourMinutes)}, by estimate{agentSteps > 0 && `, plus ${agentSteps === 1 ? "a step" : `${agentSteps} steps`} for your coding agent`}{optionalSteps > 0 && ". Optional steps are not counted"}</dd></div>
+          <div><dt>How hard</dt><dd>{levelText(effort)}</dd></div>
+          <div><dt>Your time</dt><dd>{timeText(effort)}. This is an estimate{agentSteps > 0 && `. Your coding agent has ${agentSteps === 1 ? "one step" : `${agentSteps} steps`} on top`}{optionalSteps > 0 && ". Optional steps are not counted"}.</dd></div>
           <div>
             <dt>Waiting</dt>
             <dd>
-              {waits === 0 ? `No ${optionalWaits > 0 ? "required " : ""}step waits on ${guide.provider}.` : `${guide.provider} holds it ${waits === 1 ? "once" : waits === 2 ? "twice" : `${waits} times`}.`}
+              {waits === 0 ? `No ${optionalWaits > 0 || extras.some((e) => e.waits > 0) ? "required " : ""}step waits on ${guide.provider}.` : `${guide.provider} holds it ${waits === 1 ? "once" : waits === 2 ? "twice" : `${waits} times`}.`}
               {waits > 0 && (times.length > 0 ? times.map((c) => <Fact key={c.id} claim={c} />) : " The pages read give no review time for this.")}
+              {extras.filter((e) => e.waits > 0).map((e) => ` ${guide.provider} holds it ${waits > 0 ? "again" : "once"} if ${e.onlyIf}.`)}
             </dd>
           </div>
           <div><dt>Skip it?</dt><dd>{composio && !sharedAppFits(composio) ? <>No. You need your own app, even on Composio. <a href="#own-app">Why?</a></> : <>Maybe, if you build on Composio. <a href="#own-app">Do you need your own app?</a></>}</dd></div>
@@ -124,7 +133,7 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
                 </div>
                 <div className="stage-body">
                   <h3>{stage.title}</h3>
-                  <p className="holder">{stage.optional && "Optional. "}{HOLDER_NAME[stage.holder](guide.provider)}{stage.holder === "you" && stage.handsOnMinutes ? `, about ${minutes(stage.handsOnMinutes)}` : ""}</p>
+                  <p className="holder">{stage.optional && "Optional. "}{!stage.optional && stage.onlyIf && <strong>Only if {stage.onlyIf}. </strong>}{HOLDER_NAME[stage.holder](guide.provider)}{stage.holder === "you" && stage.handsOnMinutes ? `, about ${minutes(stage.handsOnMinutes)}` : ""}</p>
                   {stage.detail && <p>{stage.detail}</p>}
                   {factsFor(stage.claimIds).map((c) => <Fact key={c.id} claim={c} />)}
                   {factsFor(stage.claimIds).length === 0 && <p className="no-source">General advice. No source was found for this step.</p>}
@@ -136,10 +145,15 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
       </section>
 
       {guide.attempt && (
-        <section>
+        <section id="attempt">
           <h2>What happened when we tried it</h2>
           <p>{formatDate(guide.attempt.on)}. {guide.attempt.summary}</p>
           <ul className="saw">{guide.attempt.saw.map((s) => <li key={s}>{s}</li>)}</ul>
+          {guide.attempt.shots?.map((s) => (
+            <a key={s.file} className="shot" href={`/attempts/${s.file}`} target="_blank" rel="noreferrer">
+              <Image src={`/attempts/${s.file}`} alt={s.alt} width={s.width} height={s.height} unoptimized />
+            </a>
+          ))}
           <p><strong>Not tried:</strong> {guide.attempt.notTried.join(" ")}</p>
         </section>
       )}

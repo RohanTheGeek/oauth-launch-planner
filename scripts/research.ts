@@ -2,7 +2,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { MODELS } from "../lib/agent.ts";
-import { describeEvent } from "../lib/events.ts";
+import { printEvent } from "./print-event.ts";
 import { chosenModel, runLiveResearch } from "../lib/live.ts";
 import { appKey } from "../lib/store.ts";
 
@@ -13,7 +13,7 @@ if (!app || (values.model && !MODELS.some((m) => m === values.model))) {
   process.exit(1);
 }
 const model = chosenModel(values.model);
-const result = await runLiveResearch(app, { model, onEvent: (e) => console.log(`${(e.atMs / 1000).toFixed(1).padStart(6)}s  ${describeEvent(e)}`) });
+const result = await runLiveResearch(app, { model, onEvent: printEvent });
 
 const file = `runs/${appKey(app)}--${model}--${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
 await mkdir("runs", { recursive: true });

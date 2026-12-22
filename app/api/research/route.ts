@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { isReusable, NothingConfirmed, type AgentEvent } from "../../../lib/agent.ts";
-import { runLiveResearch, whyLiveIsOff } from "../../../lib/live.ts";
+import { chosenModel, runLiveResearch, usesOwnPlan, whyLiveIsOff } from "../../../lib/live.ts";
+import { guideKeys } from "../../../lib/app-key.ts";
 import { appKey, getStore, newGuideId, reserveRun, type StoredGuide } from "../../../lib/store.ts";
 
 export const maxDuration = 300;
@@ -21,6 +22,15 @@ export type StreamLine =
 const NOTHING_CONFIRMED = "The agent could not confirm a single fact from the pages it opened, so there is no guide. Check the spelling, or enter the address of the provider's developer site.";
 
 const refuse = (status: number, message: string) => Response.json({ message }, { status });
+
+/** On the developer's own computer this can use their Claude plan. The condition is written out here so that a production build leaves the import out. */
+async function startResearch(app: string, onEvent: (event: AgentEvent) => void) {
+  if (process.env.NODE_ENV === "development" && usesOwnPlan()) {
+    const { researchWithClaudeCode } = await import("../../../scripts/claude-code.ts");
+    return researchWithClaudeCode(app, { model: chosenModel(), onEvent });
+  }
+  return runLiveResearch(app, { onEvent });
+}
 
 export async function POST(request: Request): Promise<Response> {
   const parsed = body.safeParse(await request.json().catch(() => null));
@@ -48,10 +58,11 @@ export async function POST(request: Request): Promise<Response> {
       // If the visitor leaves, the run still finishes and is saved, because it has already been paid for.
       const write = (line: StreamLine) => { try { controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`)); } catch {} };
       try {
-        const { model, servedBy, durationMs, usage, events, meaningCheck, stoppedEarly, problems: _, officialDomains: __, ...guide } =
-          await runLiveResearch(app, { onEvent: (event) => write({ type: "event", event }) });
-        const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, durationMs, usage, events, meaningCheck, stoppedEarly } };
-        await store.save(saved, isReusable({ claims: saved.claims, meaningCheck, stoppedEarly }) ? key : null);
+        const { model, durationMs, usage, events, meaningCheck, stoppedEarly, problems: _, officialDomains, ...rest } =
+          await startResearch(app, (event) => write({ type: "event", event }));
+        const { servedBy, runner, ...guide } = { servedBy: undefined, runner: undefined, judgeUsage: undefined, ...rest };
+        const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, runner, durationMs, usage, events, meaningCheck, stoppedEarly } };
+        await store.save(saved, isReusable({ claims: saved.claims, meaningCheck, stoppedEarly }) ? guideKeys(app, guide.app, officialDomains) : []);
         write({ type: "done", id: saved.id });
       } catch (error) {
         console.error("Research run failed", error);

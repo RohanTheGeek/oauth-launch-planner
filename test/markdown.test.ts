@@ -16,7 +16,7 @@ test("exports the chosen route with its sources and its gaps", () => {
   assert.match(md, /22 December 2026/);
 });
 test("includes what happened when the setup was tried", () => {
-  const attempt = { on: "2026-12-22", summary: "Stopped at the key page.", saw: ["The website has no form for new apps."], notTried: ["Installing the app."] };
+  const attempt = { on: "2026-12-22", reached: "Stopped at the key page", summary: "Stopped at the key page.", saw: ["The website has no form for new apps."], notTried: ["Installing the app."] };
   const md = toMarkdown({ ...guide(), attempt }, "anyone");
   assert.match(md, /Tried on 22 December 2026/);
   assert.match(md, /no form for new apps/);

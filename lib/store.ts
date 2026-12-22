@@ -6,8 +6,8 @@ import type { Guide } from "./types.ts";
 export type StoredGuide = Guide & { id: string };
 
 export type Store = {
-  /** Without a key the guide has its own link, but the next person who asks for the app gets a new run. */
-  save(guide: StoredGuide, appKey: string | null): Promise<void>;
+  /** Without keys the guide has its own link, but the next person who asks for the app gets a new run. */
+  save(guide: StoredGuide, appKeys: string[]): Promise<void>;
   get(id: string): Promise<StoredGuide | null>;
   findByApp(appKey: string): Promise<string | null>;
   /** Adds one to a counter that disappears after two days, and returns the new value. */
@@ -31,10 +31,10 @@ export function fileStore(dir: string): Store {
   };
   const appFile = (key: string) => `app-${encodeURIComponent(key)}.txt`;
   return {
-    async save(guide, key) {
+    async save(guide, keys) {
       await mkdir(dir, { recursive: true });
       await writeFile(join(dir, `${guide.id}.json`), JSON.stringify(guide));
-      if (key) await writeFile(join(dir, appFile(key)), guide.id);
+      for (const key of keys) await writeFile(join(dir, appFile(key)), guide.id);
     },
     async get(id) {
       const text = VALID_ID.test(id) ? await read(`${id}.json`) : null;
@@ -51,9 +51,9 @@ export function fileStore(dir: string): Store {
 
 export function redisStore(redis: Redis): Store {
   return {
-    async save(guide, key) {
+    async save(guide, keys) {
       await redis.set(`guide:${guide.id}`, guide);
-      if (key) await redis.set(`app:${key}`, guide.id, { ex: REUSE_SECONDS });
+      for (const key of keys) await redis.set(`app:${key}`, guide.id, { ex: REUSE_SECONDS });
     },
     get: async (id) => (VALID_ID.test(id) ? redis.get<StoredGuide>(`guide:${id}`) : null),
     findByApp: (key) => redis.get<string>(`app:${key}`),

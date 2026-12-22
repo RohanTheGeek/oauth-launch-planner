@@ -4,12 +4,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { StreamLine } from "../app/api/research/route.ts";
 import type { AgentEvent } from "../lib/agent.ts";
-import { describeEvent } from "../lib/events.ts";
+import { describeEvent, progress } from "../lib/events.ts";
 import { findInLibrary } from "../lib/find.ts";
 import { AUDIENCES, type Audience } from "../lib/questions.ts";
 import { AUDIENCE_NAME } from "../lib/words.ts";
 
 type Entry = { slug: string; app: string; aliases: string[] };
+/** A clock that moves while the visitor waits, also when no event arrives. */
+function Elapsed() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const startedAt = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span className="elapsed">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>;
+}
+
+const STEP_STATE = { done: "Done", now: "Now", todo: "Not started" };
+
 type State = { step: "idle" } | { step: "offer"; app: string; near: Entry[] } | { step: "running"; app: string } | { step: "failed"; message: string };
 
 /** Reads a stream of JSON lines as they arrive. */
@@ -78,7 +91,8 @@ export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
     }
   }
 
-  const shown = events.filter((e) => e.type !== "model_replied");
+  const shown = events.flatMap((e) => { const text = describeEvent(e); return text ? [{ atMs: e.atMs, text }] : []; });
+  const { steps, now } = progress(events);
   return (
     <section className="ask">
       <form onSubmit={submit}>
@@ -91,7 +105,7 @@ export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
           </select>
         </h1>
         <button ref={button} type="submit" aria-disabled={running}>{running ? "Researching" : "Plan the launch"}</button>
-        <p className="ask-note">Enter a name or a website. {live ? "If the app is not in the library, an agent reads the provider’s pages now, which can take up to five minutes." : "Live research is off here, so only the apps below have a guide."}</p>
+        <p className="ask-note">Enter a name or a website. {live ? "If the app is not in the library, an agent reads the provider’s public pages now, which can take up to five minutes. It does not sign in anywhere or register an app for you." : "Live research is off here, so only the apps below have a guide."}</p>
       </form>
       {state.step === "offer" && (
         <div className="log" role="status">
@@ -103,11 +117,20 @@ export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
         </div>
       )}
       {(state.step === "running" || state.step === "failed") && (
-        <div className="log" aria-live="polite">
-          {state.step === "running" && <p className="log-title">Researching {state.app}. Keep this page open.</p>}
-          <ol>
-            {shown.map((e, i) => <li key={i}><time>{Math.round(e.atMs / 1000)}s</time><span>{describeEvent(e)}</span></li>)}
-            {running && <li className="log-working"><time /><span>Working</span></li>}
+        <div className="log">
+          {state.step === "running" && (
+            <>
+              <p className="log-title">Researching {state.app} <Elapsed /></p>
+              <p>Keep this page open. The guide opens here when it is ready.</p>
+              <ol className="steps">
+                {steps.map((s) => <li key={s.name} className={`step-${s.state}`}><span className="step-name">{s.name}<span className="hidden">. {STEP_STATE[s.state]}</span></span><span className="step-detail">{s.detail}</span></li>)}
+              </ol>
+              <p className="now" role="status">{now}</p>
+            </>
+          )}
+          {shown.length > 0 && <h2 className="log-heading">What the agent has done</h2>}
+          <ol className="events">
+            {shown.map((e, i) => <li key={i}><time>{Math.round(e.atMs / 1000)}s</time><span>{e.text}</span></li>)}
           </ol>
           {state.step === "failed" && <p className="log-failed" role="alert">{state.message}</p>}
         </div>

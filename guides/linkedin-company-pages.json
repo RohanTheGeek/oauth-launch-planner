@@ -421,7 +421,8 @@
             "c3"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Get the app verified by your Page",
@@ -433,7 +434,8 @@
             "c7"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Request Development tier",
@@ -448,7 +450,8 @@
             "c40"
           ],
           "handsOnMinutes": 45,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for the Development tier decision",
@@ -458,7 +461,8 @@
             "c32"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the OAuth callback and token renewal",
@@ -472,7 +476,8 @@
             "c37"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Connect your own page",
@@ -484,7 +489,8 @@
             "c21"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Ask LinkedIn how long you can stay on Development tier",
@@ -496,7 +502,8 @@
             "c23"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     },
@@ -518,7 +525,8 @@
             "c3"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Get the app verified by your Page",
@@ -530,7 +538,8 @@
             "c7"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Request Development tier",
@@ -545,7 +554,8 @@
             "c40"
           ],
           "handsOnMinutes": 45,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for the Development tier decision",
@@ -555,7 +565,8 @@
             "c32"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the integration",
@@ -570,7 +581,8 @@
             "c37"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Ask LinkedIn about pilots on Development tier",
@@ -580,7 +592,8 @@
             "c19"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Record the screencast and request Standard tier",
@@ -593,7 +606,8 @@
             "c39"
           ],
           "handsOnMinutes": 120,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for the Standard tier decision",
@@ -604,7 +618,8 @@
             "c44"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Connect the first pilot customer",
@@ -614,7 +629,8 @@
             "c14"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     },
@@ -637,7 +653,8 @@
             "c11"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Get the app verified by your Page",
@@ -649,7 +666,8 @@
             "c7"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Request Development tier",
@@ -664,7 +682,8 @@
             "c40"
           ],
           "handsOnMinutes": 45,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for the Development tier decision",
@@ -674,7 +693,8 @@
             "c32"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the integration",
@@ -689,7 +709,8 @@
             "c37"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Record the screencast and request Standard tier",
@@ -702,7 +723,8 @@
             "c39"
           ],
           "handsOnMinutes": 120,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for the Standard tier decision",
@@ -713,7 +735,8 @@
             "c44"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Check whether Technical Sign Off applies",
@@ -723,7 +746,8 @@
             "c25"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Connect the first customer",
@@ -733,7 +757,8 @@
             "c14"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     }

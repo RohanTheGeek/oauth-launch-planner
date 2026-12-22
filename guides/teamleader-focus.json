@@ -267,7 +267,8 @@
             "c2"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Register the integration and choose scopes",
@@ -281,7 +282,8 @@
             "c5"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build the OAuth flow and token refresh",
@@ -293,7 +295,8 @@
             "c26"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Authorize your account and test",
@@ -303,7 +306,8 @@
             "c9"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     },
@@ -326,7 +330,8 @@
             "c6"
           ],
           "handsOnMinutes": 20,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build and test the OAuth flow",
@@ -338,7 +343,8 @@
             "c24"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Ask Teamleader about unpublished pilot access",
@@ -349,7 +355,8 @@
             "c11"
           ],
           "handsOnMinutes": 10,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Prepare the listing and support pages",
@@ -363,7 +370,8 @@
             "c19"
           ],
           "handsOnMinutes": 180,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Submit for review on the Dev Portal",
@@ -374,7 +382,8 @@
             "c14"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for Teamleader to test and evaluate",
@@ -384,7 +393,8 @@
             "c12"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Send test access, recording and accept terms",
@@ -396,7 +406,8 @@
             "c22"
           ],
           "handsOnMinutes": 45,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Connect the first pilot customer",
@@ -407,7 +418,8 @@
             "c27"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     },
@@ -430,7 +442,8 @@
             "c6"
           ],
           "handsOnMinutes": 20,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Build and test the OAuth flow",
@@ -442,7 +455,8 @@
             "c24"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Prepare the listing and support pages",
@@ -456,7 +470,8 @@
             "c19"
           ],
           "handsOnMinutes": 180,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Submit for review on the Dev Portal",
@@ -467,7 +482,8 @@
             "c14"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Wait for Teamleader to test and evaluate",
@@ -477,7 +493,8 @@
             "c12"
           ],
           "handsOnMinutes": null,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Send test access, recording and accept terms",
@@ -489,7 +506,8 @@
             "c22"
           ],
           "handsOnMinutes": 45,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         },
         {
           "title": "Let customers connect from the Marketplace",
@@ -500,7 +518,8 @@
             "c27"
           ],
           "handsOnMinutes": 15,
-          "optional": false
+          "optional": false,
+          "onlyIf": null
         }
       ]
     }

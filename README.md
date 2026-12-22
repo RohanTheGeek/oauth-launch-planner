@@ -37,7 +37,7 @@ The progress list shows only things that have happened. Nothing in it is timed o
 
 - **One agent, not several.** The work is one line of research, and one event log is easier to trust.
 - **Gaps are shown.** Providers often publish no review time. The guide says so, gives a next step, and can copy the open questions as a message to the provider.
-- **Difficulty is a fixed rule, not the model's opinion.** It uses the approval verdict, the number of waits and your own estimated time (`lib/outlook.ts`). Steps you can launch without, such as an optional listing, are not counted.
+- **Difficulty is a fixed rule, not the model's opinion.** It uses the approval verdict, the number of waits and your own estimated time (`lib/outlook.ts`). Steps you can launch without, such as an optional listing, are not counted. Steps that only some apps need, such as a security assessment for reading mail, are shown as an extra on top.
 - **A website can match the library.** An exact name or site opens the guide. Another page or subdomain, such as `developers.notion.com`, offers it before starting a paid run.
 - **Page text is treated as data.** The reader refuses private addresses, and stops when a site refuses it.
 - **Spending is limited.** 3 live runs per visitor and 15 per day by default, and each run stops within 5 minutes. A dropped connection or a reply in a broken format is sent again once.

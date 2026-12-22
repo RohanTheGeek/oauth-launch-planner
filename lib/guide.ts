@@ -16,7 +16,8 @@ const route = z.object({
     holder: z.enum(["agent", "you", "provider"]).describe("Who does it. agent: a coding agent could do it, such as writing callback code or drafting answers. you: needs a person, such as signing in, accepting terms or recording a video. provider: you wait for them"),
     detail: z.string().describe("One or two sentences on what to do. State no fact that the claims below do not support. Any number must be in the quote of a claim cited here"),
     claimIds,
-    optional: z.boolean().describe("true only when no app needs this step to connect this group, such as a marketplace listing that is not required. A step that some permissions or kinds of app require is false, and its title says which apps need it. An optional step is left out of the difficulty, the time and the waits"),
+    optional: z.boolean().describe("true only when no app needs this step to connect this group, such as a marketplace listing that is not required. A step that some permissions or kinds of app require is false and has an onlyIf. An optional step is left out of the difficulty, the time and the waits"),
+    onlyIf: z.string().nullable().describe("null when every app needs this step. Otherwise the condition under which an app needs it, as words that follow 'only if', such as 'you read email through a server'. Use the same words on every step with the same condition, waits included. Its time and waits are shown as an extra"),
     handsOnMinutes: z.number().nullable().describe("Your estimate of the developer's own working time in minutes. null for agent and provider steps"),
   })).describe("In the order they happen"),
 });
@@ -48,7 +49,10 @@ export const guideDraft = z.object({
 });
 export type GuideDraft = z.infer<typeof guideDraft>;
 type DraftRoute = GuideDraft["routes"][Audience];
-export type Route = Omit<DraftRoute, "connectsThrough">;
+export type Route = Omit<DraftRoute, "connectsThrough" | "stages"> & {
+  /** Guides made before 22 December 2026 have no onlyIf. */
+  stages: (Omit<DraftRoute["stages"][number], "onlyIf"> & { onlyIf?: string | null })[];
+};
 export type Holder = Route["stages"][number]["holder"];
 type DraftClaim = GuideDraft["claims"][number];
 
@@ -176,6 +180,7 @@ export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyM
           title: numbersHold(`title of ${place}`, s.title, own) ? s.title : PLAIN_TITLE[s.holder](draft.provider),
           detail: sentences(s.detail).filter((text) => numbersHold(place, text, own)).join(" "),
           claimIds: own,
+          onlyIf: s.onlyIf && !numbersHold(`condition of ${place}`, s.onlyIf, own) ? "your app is of the kind described here" : s.onlyIf,
           handsOnMinutes: s.holder === "you" ? s.handsOnMinutes : null,
         };
       }),

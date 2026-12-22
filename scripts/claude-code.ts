@@ -1,13 +1,14 @@
 // Runs the research agent through Claude Code, signed in with your own Claude plan. For your own testing only:
-// Anthropic does not allow a product to run other people's requests on a personal plan, so the website uses the API.
+// Anthropic does not allow a product to run other people's requests on a personal plan, so a hosted website uses the API.
+// `npm run dev:my-claude` uses this for the website on your own computer.
 import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSdkMcpServer, query, tool, type Options, type SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import {
-  createWorkbench, LIMIT_REACHED, readPageInput, SYSTEM, TOOL_TEXT,
-  type AgentEvent, type FinishedGuide, type Model, type NewEvent, type Outcome, type ResearchResult,
+  createStreamWatcher, createWorkbench, eventLog, LIMIT_REACHED, readPageInput, SYSTEM, TOOL_TEXT,
+  type AgentEvent, type FinishedGuide, type Model, type Outcome, type ResearchResult,
 } from "../lib/agent.ts";
 import { guideDraft } from "../lib/guide.ts";
 import { JUDGE_MODEL, JUDGE_SYSTEM, verdicts } from "../lib/live.ts";
@@ -61,12 +62,8 @@ export function claudeCodeJudge(onUsage: (usage: PlanUsage) => void = () => {}, 
 
 export async function researchWithClaudeCode(app: string, { model, onEvent, env }: { model: Model; onEvent?: (e: AgentEvent) => void; env?: Options["env"] }): Promise<ClaudeCodeRun> {
   const startedAt = Date.now();
-  const events: AgentEvent[] = [];
-  const emit = (event: NewEvent) => {
-    const full = { atMs: Date.now() - startedAt, ...event } as AgentEvent;
-    events.push(full);
-    onEvent?.(full);
-  };
+  const { events, emit } = eventLog(startedAt, Date.now, onEvent);
+  const watch = createStreamWatcher(emit);
   const judgeUsage: PlanUsage = [];
   const ask = claudeCodeJudge((u) => judgeUsage.push(...u), env);
   // The run carries on without the second check and says so, but the cause belongs on screen.
@@ -105,10 +102,11 @@ export async function researchWithClaudeCode(app: string, { model, onEvent, env 
   let usage: PlanUsage = [];
   try {
     const options = await isolated({
-      model, effort: "medium", systemPrompt: SYSTEM, maxTurns: 40, abortController, env,
+      model, effort: "medium", systemPrompt: SYSTEM, maxTurns: 40, abortController, env, includePartialMessages: true,
       tools: ["WebSearch"], mcpServers: { planner }, allowedTools: ["WebSearch", "mcp__planner__read_page", "mcp__planner__submit_guide"],
     });
     for await (const message of query({ prompt: `Research this app: ${app}`, options })) {
+      if (message.type === "stream_event" && message.parent_tool_use_id === null) watch(message.event);
       if (message.type === "result") {
         usage = usageOf(message);
         // A session that ran out of turns or hit an API error also ends with a result.
