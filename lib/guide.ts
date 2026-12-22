@@ -7,7 +7,8 @@ const question = z.enum(QUESTIONS as [Question, ...Question[]]);
 const claimIds = z.array(z.string()).describe("Ids of the claims that support this");
 
 const route = z.object({
-  approval: z.enum(["none", "needed", "unknown"]).describe("Whether the provider must approve the app for this audience. Use unknown unless a claim settles it"),
+  approval: z.enum(["none", "needed", "unknown"]).describe("Whether the provider must approve the app for this audience. It is about one app that the developer registers once. Use unknown unless a claim from the provider's own documentation settles it"),
+  connectsThrough: z.enum(["one_app", "customers_own_apps"]).describe("one_app: the developer registers one app and this group connects to it. customers_own_apps: the way these pages show needs each customer to register an app of their own"),
   headline: z.string().describe("One plain sentence that tells this developer what stands between them and launch. Any number must be in the quote of a claim that this route cites"),
   claimIds: claimIds.describe("Ids of the claims that settle the approval value. Leave empty only when it is unknown"),
   stages: z.array(z.object({
@@ -46,7 +47,8 @@ export const guideDraft = z.object({
   })),
 });
 export type GuideDraft = z.infer<typeof guideDraft>;
-export type Route = GuideDraft["routes"][Audience];
+type DraftRoute = GuideDraft["routes"][Audience];
+export type Route = Omit<DraftRoute, "connectsThrough">;
 export type Holder = Route["stages"][number]["holder"];
 type DraftClaim = GuideDraft["claims"][number];
 
@@ -90,6 +92,8 @@ export function findPage(url: string, pages: Page[]): Page | undefined {
 }
 
 const UNCONFIRMED = "The pages read do not settle whether approval is needed here.";
+const FORUM_ONLY = "Only a forum or another outside page speaks to this, so approval is not confirmed.";
+const OWN_APPS = "The only way the pages show without approval is that each customer registers an app of their own. They do not settle whether one shared app can connect them.";
 const ASK = "Check the provider's developer documentation or ask its developer support.";
 const PLAIN_TITLE: Record<Holder, (provider: string) => string> = {
   agent: () => "Do the next coding step",
@@ -108,7 +112,8 @@ const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
 
 /**
  * Keeps only claims whose quote is on a page read in this run and that were not judged a misreading.
- * Evidence labels are set here, not by the model, and an approval verdict without evidence becomes unknown.
+ * Evidence labels are set here, not by the model, and an approval verdict becomes unknown without evidence from the
+ * provider's own documentation, or when "none" would need every customer to register their own app.
  * The model's other wording is not checked for meaning, but a number in it must be in the quote of a kept claim.
  */
 export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyMap<string, string> = new Map()): VerifiedGuide {
@@ -149,13 +154,18 @@ export function verifyGuide(draft: GuideDraft, pages: Page[], misread: ReadonlyM
   const checkRoute = (audience: Audience): Route => {
     const r = draft.routes[audience];
     const ids = supported(r.claimIds);
-    const unproven = r.approval !== "unknown" && ids.length === 0;
-    if (unproven) problems.push(`no evidence: the approval value for ${audience} has no claim that passed. Support it or use unknown`);
-    const approval = unproven ? "unknown" : r.approval;
-    const headlineHolds = !unproven && numbersHold(`headline for ${audience}`, r.headline, [...ids, ...r.stages.flatMap((s) => s.claimIds)]);
+    /** Why the verdict cannot stand, as the headline readers see and the repair the model gets. */
+    const doubt = r.approval === "unknown" ? null
+      : ids.length === 0 ? { headline: UNCONFIRMED, fix: `no evidence: the approval value for ${audience} has no claim that passed. Support it or use unknown` }
+      : ids.every((id) => kept.get(id)?.evidence === "reported") ? { headline: FORUM_ONLY, fix: `weak evidence: the approval value for ${audience} rests only on forum posts or outside pages. Cite the provider's own documentation or use unknown` }
+      : r.approval === "none" && audience !== "my_team" && r.connectsThrough === "customers_own_apps" ? { headline: OWN_APPS, fix: `wrong value: none for ${audience} means one app of the developer's can connect them. If each customer must register an app of their own, use unknown, or needed if the pages say so, and say it in the headline` }
+      : null;
+    if (doubt) problems.push(doubt.fix);
+    const approval = doubt ? "unknown" : r.approval;
+    const headlineHolds = !doubt && numbersHold(`headline for ${audience}`, r.headline, [...ids, ...r.stages.flatMap((s) => s.claimIds)]);
     return {
       approval,
-      headline: headlineHolds ? r.headline : PLAIN_HEADLINE[approval](draft.provider),
+      headline: headlineHolds ? r.headline : doubt?.headline ?? PLAIN_HEADLINE[approval](draft.provider),
       claimIds: ids,
       stages: r.stages.map((s, i) => {
         const place = `step ${i + 1} for ${audience}`;

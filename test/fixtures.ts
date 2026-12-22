@@ -6,7 +6,7 @@ export const makePage = (url: string, text: string): Page => ({ requestedUrl: ur
 export const official = makePage("https://docs.acme.com/oauth", "Create a new OAuth application in workspace settings. Apps used by other companies must pass review.");
 
 const route = (approval: "none" | "needed" | "unknown", claimIds: string[]) => ({
-  approval, headline: "h", claimIds,
+  approval, connectsThrough: "one_app" as const, headline: "h", claimIds,
   stages: [{ title: "Create the app", holder: "you" as const, detail: "d", claimIds: ["c1"], optional: false, handsOnMinutes: 10 }],
 });
 

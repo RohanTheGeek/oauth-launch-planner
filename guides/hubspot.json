@@ -1,9 +1,9 @@
 {
   "app": "HubSpot",
   "provider": "HubSpot",
-  "summary": "HubSpot lets you connect up to 25 customer accounts without a review. Beyond that you need a Marketplace listing, which requires three active customers outside your company. New apps start in the command line tool, so many older tutorials no longer apply.",
   "otherMeanings": [],
   "checkedAt": "2026-12-22",
+  "summary": "HubSpot lets you connect up to 25 customer accounts without a review. Beyond that you need a Marketplace listing, which requires three active customers outside your company. New apps start in the command line tool, so many older tutorials no longer apply.",
   "claims": [
     {
       "id": "c1",

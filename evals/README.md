@@ -27,6 +27,8 @@ The full results are in `runs/`.
 - **Too cautious on approval.** Run 2 read that a Linear app can be set to public, but would not say that no approval is needed. The instructions now define "none", "needed" and "unknown". Run 6 gives an answer.
 - **Pages that need a browser.** Run 3 could not open Teamleader's developer pages. The test command can now use a local Chromium, and the website can use Firecrawl. Claims went from 13 to 27.
 
+- **"No approval" for the wrong reason.** In a later quality check, a Salesforce run said that any customer could connect without approval, because each could register an app of their own. The agent must now say whose app a route uses, and code turns that case into "Not confirmed".
+
 ## Which model
 
 Opus 5.6 stays the default. Both of its drafts passed every check the first time, while both Sonnet 5.6 runs after the fixes needed a repair. Two runs each is too few to call this settled. Sonnet costs half as much per token and also gave usable guides, so `RESEARCH_MODEL` can switch to it.

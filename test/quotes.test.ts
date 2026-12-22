@@ -39,3 +39,12 @@ test("finds numbers in loose text that no quote has", () => {
 test("does not mistake a tally, a name or a standard for a fact with a number", () => {
   assert.deepEqual(unsupportedNumbers("Two reviews: use OAuth 2.0 and OAuth2 with 2-step verification for Microsoft 365.", [], ["Microsoft 365"]), []);
 });
+test("leaves out numbers that belong to a name, in claims and in loose text", () => {
+  for (const text of ["Use the One Call v4.0 API", "Handle HTTP 401 and refresh", "Handle HTTP 401 or 403", "Refresh after a 401 error", "Use TLS 1.2 or OAuth 2.1", "RFC 7591", "SOC 2 Type 2 and ISO 27001", "Office 365", "Go back to Step 3", "API version 59.0", "HTTP/1.1"]) {
+    assert.deepEqual(unsupportedNumbers(text, []), [], text);
+    assert.deepEqual(checkQuote(text, "Use the API with a valid token.", "Use the API with a valid token."), { ok: true }, text);
+  }
+});
+test("stays strict about amounts, times and limits next to a name", () => {
+  for (const [text, n] of [["The API 500 calls a day", "500"], ["TLS 1.2 costs 90 dollars", "90"], ["HTTP 429 after 60 requests", "60"], ["Step 3 takes 10 days", "10"], ["The API 3 days later", "3"]] as const) assert.deepEqual(unsupportedNumbers(text, []), [n], text);
+});

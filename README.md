@@ -28,7 +28,7 @@ The library works without a key. On a hosted site, live research also needs an U
 2. It writes a draft made of claims. Each claim has an exact quote and a link.
 3. Code checks that every quote is on a page opened in this run, and that a claim adds no number of its own. Numbers in the summary, headlines and steps must be in a quote too.
 4. A second model, which cannot see the first one's reasoning, reads the text around each quote and drops claims that misread it.
-5. Failed claims go back to the agent once. Anything that still fails is removed. An approval verdict that loses its evidence becomes "Not confirmed". A summary or headline with an unsupported number is replaced by plain text built from the verdicts.
+5. Failed claims go back to the agent once. Anything that still fails is removed. An approval verdict that loses its evidence, or rests only on forum posts, becomes "Not confirmed". So does "No approval" when each customer would have to register an app of their own. A summary or headline with an unsupported number is replaced by plain text built from the verdicts.
 6. If not one claim passes, there is no guide. If the repair does not finish or the second check cannot run, the guide says so at the top, and the next person who asks for the app gets a new run.
 
 The progress list shows only things that have happened. Nothing in it is timed or simulated.
@@ -57,7 +57,7 @@ Seven live research runs and a test of the second check are in [evals](evals/REA
 
 - Only the first steps for Gmail and HubSpot were tried in real accounts. For Linear, one private test app was created and connected to its own workspace. Each guide says how far that got. Nothing was submitted for review.
 - The live path on the website has not yet run with a real model. The runs in `evals` used the same agent through Claude Code.
-- The summary, headlines and steps are the AI's own words. Code checks the numbers in them, not their meaning. Number words count only before a unit, as in "two weeks", so a tally such as "two reviews" is not checked.
+- The summary, headlines and steps are the AI's own words. Code checks the numbers in them, not their meaning. Numbers in names, such as TLS 1.2, are not checked. Number words count only before a unit, as in "two weeks", so a tally such as "two reviews" is not checked.
 - Hands-on times are estimates.
 - Claude Opus 5.6 needs an Anthropic organization that allows 30-day data retention.
 

@@ -2,7 +2,8 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { createReader, isPublicAddress, ReadError } from "../lib/reader.ts";
+import { getGlobalDispatcher, MockAgent, setGlobalDispatcher } from "undici";
+import { createReader, firecrawlRenderer, isPublicAddress, ReadError } from "../lib/reader.ts";
 
 const long = "Register your app in the developer console. ".repeat(30);
 let server: http.Server;
@@ -11,6 +12,7 @@ before(async () => {
   server = http.createServer((req, res) => {
     const html = (body: string, status = 200) => res.writeHead(status, { "content-type": "text/html; charset=utf-8" }).end(body);
     if (req.url === "/ok") return html(`<title>Docs</title><p>${long}</p>`);
+    if (req.url === "/language") return html(`<p>Language: ${req.headers["accept-language"]}. ${long}</p>`);
     if (req.url === "/moved") return res.writeHead(302, { location: "/ok" }).end();
     if (req.url === "/to-metadata") return res.writeHead(302, { location: "http://169.254.169.254/latest" }).end();
     if (req.url === "/loop") return res.writeHead(302, { location: "/loop" }).end();
@@ -83,4 +85,15 @@ test("cuts long text and says so", async () => {
   const page = await createReader({ allowAddress: isLocalOrPublic, maxChars: 600 })(`${base}/ok`);
   assert.equal(page.text.length, 600);
   assert.equal(page.truncated, true);
+});
+test("asks for English pages, directly and through Firecrawl", async () => {
+  assert.match((await createReader({ allowAddress: isLocalOrPublic })(`${base}/language`)).text, /Language: en\./);
+  const before = getGlobalDispatcher();
+  const mock = new MockAgent();
+  mock.disableNetConnect();
+  let sent: { location?: unknown } = {};
+  mock.get("https://api.firecrawl.dev").intercept({ path: "/v2/scrape", method: "POST" }).reply(200, (request) => { sent = JSON.parse(String(request.body)); return { data: { rawHtml: "<p>ok</p>" } }; });
+  setGlobalDispatcher(mock);
+  try { await firecrawlRenderer("key")("https://docs.acme.com/"); } finally { setGlobalDispatcher(before); }
+  assert.deepEqual(sent.location, { country: "US", languages: ["en"] });
 });

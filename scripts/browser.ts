@@ -58,7 +58,7 @@ async function load(executable: string, url: string): Promise<{ url: string; htm
   const profile = await mkdtemp(path.join(os.tmpdir(), "planner-browser-"));
   try {
     const { stdout } = await promisify(execFile)(executable, [
-      "--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking",
+      "--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--accept-lang=en-US,en",
       `--user-data-dir=${profile}`, `--proxy-server=http://127.0.0.1:${proxy.port}`,
       // Without this, Chromium goes around the proxy for local addresses.
       "--proxy-bypass-list=<-loopback>", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",

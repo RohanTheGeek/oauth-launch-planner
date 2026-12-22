@@ -80,7 +80,9 @@ export function createReader(options: ReaderOptions = {}): (url: string) => Prom
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const response = await fetch(url, {
         dispatcher, signal, redirect: "manual",
-        headers: { "user-agent": "oauth-guide-research/0.1", accept: "text/html,text/plain,text/markdown;q=0.9" },
+        headers: { "user-agent": "oauth-guide-research/0.1", accept: "text/html,text/plain,text/markdown;q=0.9",
+          // Without this, some sites pick a language at random.
+          "accept-language": "en" },
       });
       const location = response.headers.get("location");
       if (response.status < 300 || response.status >= 400 || !location) return { url, response };
@@ -148,7 +150,7 @@ export function firecrawlRenderer(apiKey: string): RenderPage {
       method: "POST",
       signal: AbortSignal.timeout(45_000),
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({ url, formats: ["rawHtml"] }),
+      body: JSON.stringify({ url, formats: ["rawHtml"], location: { country: "US", languages: ["en"] } }),
     });
     if (!response.ok) throw new ReadError("http_error", `Firecrawl answered ${response.status}`);
     const { data } = (await response.json()) as { data?: { rawHtml?: string; metadata?: { url?: string; statusCode?: number } } };

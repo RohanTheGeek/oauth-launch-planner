@@ -89,6 +89,8 @@ The approval value of a route says whether the provider must approve the app bef
 - none: the pages show this group can connect without the provider's review, for example through a setting the developer changes alone. No page has to say outright that there is no review. Cite the claims that show the way.
 - needed: the pages say the provider must approve first, or a reviewed listing is the only way the pages show for this group.
 - unknown: the pages leave it open. Say what is open in notFound.
+All three values are about one app that the developer registers once. If the only way without review is that each customer registers an app of their own, set connectsThrough to customers_own_apps and use unknown, or needed if the pages say so. Say it in the headline.
+A verdict must rest on the provider's own documentation for this product. A forum post, or a page about another product of the same provider, does not settle it.
 A review that is only for a marketplace listing, or an approval by the customer's own admin, does not make approval needed when the group can connect without the listing. Put it in a stage or the headline instead.
 
 If the provider does not let outside developers register an OAuth app, set oauth to not_available, cite the claim that shows it, and use the three routes for what developers use instead, such as an API key. Not finding a page about OAuth is unclear, not not_available.

@@ -21,6 +21,12 @@ test("no library guide states a number that its quotes do not have", () => {
     }
   }
 });
+test("no library verdict rests on forum posts alone", () => {
+  for (const g of LIBRARY) for (const a of AUDIENCES) {
+    const { approval, claimIds } = g.routes[a];
+    if (approval !== "unknown") assert.ok(claimIds.some((id) => g.claims.find((c) => c.id === id)?.evidence === "documented"), `${g.slug} ${a}`);
+  }
+});
 test("an optional listing does not make a launch look harder", () => {
   assert.equal(outlook(guide("quickbooks"), "anyone").level, "moderate");
   assert.equal(outlook(guide("quickbooks"), "anyone").waits, 1);

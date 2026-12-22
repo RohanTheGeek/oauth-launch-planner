@@ -125,3 +125,26 @@ test("gives a time only to the developer's own steps", () => {
   const d = makeDraft(); Object.assign(d.routes.anyone.stages[0]!, { holder: "agent", handsOnMinutes: 90 });
   assert.equal(verifyGuide(d, [official]).routes.anyone.stages[0]!.handsOnMinutes, null);
 });
+test("does not say no approval when each customer would need an app of their own", () => {
+  const d = makeDraft({ summary: "No approval is needed." });
+  for (const a of ["my_team", "few_customers", "anyone"] as const) Object.assign(d.routes[a], { approval: "none", claimIds: ["c1"], connectsThrough: "customers_own_apps" });
+  const g = verifyGuide(d, [official]);
+  assert.deepEqual([g.routes.my_team.approval, g.routes.few_customers.approval, g.routes.anyone.approval], ["none", "unknown", "unknown"]);
+  assert.match(g.routes.anyone.headline, /each customer registers an app of their own/);
+  assert.doesNotMatch(g.summary, /^No approval is needed/);
+  assert.match(g.problems.join(), /wrong value: none for anyone/);
+});
+test("keeps a needed verdict when customers could also register their own app", () => {
+  const d = makeDraft(); d.routes.anyone.connectsThrough = "customers_own_apps";
+  assert.equal(verifyGuide(d, [official]).routes.anyone.approval, "needed");
+});
+test("does not rest a verdict on forum posts alone", () => {
+  const forum = makePage("https://community.acme.com/t/review", official.text);
+  const d = makeDraft(); d.claims[1]!.sourceUrl = forum.url;
+  const g = verifyGuide(d, [official, forum]);
+  assert.equal(g.routes.anyone.approval, "unknown");
+  assert.match(g.routes.anyone.headline, /forum/);
+  assert.match(g.problems.join(), /weak evidence.*anyone/);
+  d.routes.anyone.claimIds.push("c1");
+  assert.equal(verifyGuide(d, [official, forum]).routes.anyone.approval, "needed");
+});

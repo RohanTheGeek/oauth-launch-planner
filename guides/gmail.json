@@ -1,9 +1,9 @@
 {
   "app": "Gmail",
   "provider": "Google",
-  "summary": "Gmail's rules depend on the scope you ask for. Sending mail is a sensitive scope. Reading mail is a restricted one, with a longer review and a yearly security assessment if data passes through a server. Apps used only inside your own Google Workspace organization skip verification.",
   "otherMeanings": [],
   "checkedAt": "2026-12-22",
+  "summary": "Gmail's rules depend on the scope you ask for. Sending mail is a sensitive scope. Reading mail is a restricted one, with a longer review and a yearly security assessment if data passes through a server. Apps used only inside your own Google Workspace organization skip verification.",
   "claims": [
     {
       "id": "c1",
