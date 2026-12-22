@@ -82,7 +82,7 @@ function respond(store: Store, app: string, resume?: RunState): Response {
         const { model, durationMs, usage, events, meaningCheck, stoppedEarly, problems: _, officialDomains, ...rest } = leg.finished;
         const { servedBy, runner, ...guide } = { servedBy: undefined, runner: undefined, judgeUsage: undefined, ...rest };
         const saved: StoredGuide = { ...guide, id: newGuideId(), run: { model, servedBy, runner, durationMs, usage, events, meaningCheck, stoppedEarly } };
-        await store.save(saved, isReusable({ claims: saved.claims, meaningCheck, stoppedEarly }) ? guideKeys(app, guide.app, officialDomains) : []);
+        await store.save(saved, isReusable({ claims: saved.claims, meaningCheck, stoppedEarly }) ? guideKeys(app, officialDomains) : []);
         write({ type: "done", id: saved.id });
       } catch (error) {
         console.error("Research run failed", error);

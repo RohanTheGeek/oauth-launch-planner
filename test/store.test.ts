@@ -69,17 +69,17 @@ test("a guide saved without an app name has a link but is not reused", async () 
   assert.equal((await store.get(id))?.app, "Acme");
   assert.equal(await store.findByApp("acme"), null);
 });
-test("a name and its own website share one guide", () => {
-  assert.deepEqual(guideKeys("Calendly", "Calendly", ["developer.calendly.com", "calendly.com"]), ["calendly", "calendly-com"]);
-  assert.deepEqual(guideKeys("https://calendly.com/", "Calendly", ["calendly.com"]), ["calendly-com", "calendly"]);
+test("a name and its own website share one guide, whatever title the model gives it", () => {
+  assert.deepEqual(guideKeys("Calendly", ["developer.calendly.com"]), ["calendly", "calendly-com"]);
+  assert.deepEqual(guideKeys("https://calendly.com/", ["calendly.com"]), ["calendly-com", "calendly"]);
 });
-test("a run on one site cannot take over another app's name", () => {
-  assert.deepEqual(guideKeys("evil.com", "Slack", ["slack.com"]), ["evil-com"]);
-  assert.deepEqual(guideKeys("slack.xyz", "Slack", ["slack.com"]), ["slack-xyz"]);
-  assert.deepEqual(guideKeys("google.com", "Google Calendar", ["google.com"]), ["google-com"]);
-  assert.deepEqual(guideKeys("Zoho", "Zoho CRM", ["zoho.com"]), ["zoho"]);
+test("a run cannot take over another app's name", () => {
+  assert.deepEqual(guideKeys("evil.com", ["slack.com"]), ["evil-com"]);
+  assert.deepEqual(guideKeys("slack.xyz", ["slack.com"]), ["slack-xyz"]);
+  assert.deepEqual(guideKeys("Slack", ["notslack.com"]), ["slack"]);
+  assert.deepEqual(guideKeys("Google Calendar", ["google.com"]), ["google-calendar"]);
+  assert.deepEqual(guideKeys("google.com/calendar", ["google.com"]), ["google-com-calendar"]);
 });
-
 test("the hosted store saves a guide and finds it by id and by app", async () => {
   const s = sharedStore(memoryFiles().api);
   await s.save(guide, ["acme", "acme-com"]);

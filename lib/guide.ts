@@ -23,7 +23,7 @@ const route = z.object({
 });
 
 export const guideDraft = z.object({
-  app: z.string().describe("The product, and the part of it if the guide covers only one part"),
+  app: z.string().describe("The product's everyday name, such as Calendly. Add the part of it only if the guide covers one part, such as Gmail API. No version numbers and no brackets"),
   provider: z.string().describe("The company that runs it, such as Google for Gmail"),
   officialDomains: z.array(z.string()).describe("Domains where the provider publishes its own documentation, such as slack.com"),
   summary: z.string().describe("Two plain sentences: is approval needed, for whom, and what is the main obstacle. Any number must be in the quote of a claim"),

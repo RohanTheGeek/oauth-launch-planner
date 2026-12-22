@@ -10,7 +10,7 @@ import type { Store } from "./store.ts";
 
 const HARD_STOP_MS = 280_000;
 /** Leaves most of the hosting limit for the longest single step, which is thinking about the guide and writing it. */
-const PAUSE_AFTER_MS = 100_000;
+const PAUSE_AFTER_MS = 60_000;
 export const JUDGE_MODEL = "claude-sonnet-5-6";
 export const verdicts = z.object({
   verdicts: z.array(z.object({ id: z.string(), reason: z.string().describe("One short sentence"), supported: z.boolean() })),
