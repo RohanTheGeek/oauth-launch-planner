@@ -17,6 +17,6 @@
       "The command line tool refused to create even a local project until an account was connected: “Config file not found, run hs account auth to configure your account”. That needs a personal access key, which a person has to create.",
       "The free account could open the projects and key pages without paying."
     ],
-    "notTried": ["Creating the app, installing it and signing the Acceptable Use Policy."]
+    "notTried": ["Creating the app, installing it and signing the Acceptable Use Policy. The attempt was set aside at the access key."]
   }
 }
