@@ -36,6 +36,21 @@ test("treats an error sent with status 200 as an error", () => standIn((_, respo
   await assert.rejects(ask, (error: { status?: number }) => error.status === 402);
 }));
 
+/** Streams one reply in the shape of the Messages API. */
+function streamText(response: ServerResponse, parts: string[]) {
+  response.writeHead(200, { "content-type": "text/event-stream" });
+  const send = (event: { type: string; [k: string]: unknown }) => response.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
+  send({ type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-6", content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 1 } } });
+  send({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } });
+  for (const text of parts) send({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text } });
+  send({ type: "content_block_stop", index: 0 });
+  send({ type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 5 } });
+  send({ type: "message_stop" });
+  response.end();
+}
+
+const claim = (id: string) => ({ id, statement: "S", quote: "Q", context: "C" });
+
 test("the second check asks for a stream, sends the key only as a bearer token, and reads JSON inside other text", () => {
   process.env.ANTHROPIC_API_KEY = "key-for-another-service";
   return standIn((request, response) => {
@@ -43,17 +58,24 @@ test("the second check asks for a stream, sends the key only as a bearer token, 
     assert.equal(request.headers.authorization, "Bearer k");
     assert.equal(request.headers["x-api-key"], undefined);
     assert.equal(request.body.stream, true);
-    response.writeHead(200, { "content-type": "text/event-stream" });
-    const send = (event: { type: string; [k: string]: unknown }) => response.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
-    send({ type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-6", content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 1 } } });
-    send({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } });
-    for (const text of ["```json\n{\"verdicts\":[{\"id\":\"c1\",", "\"reason\":\"Yes\",\"supported\":true}]}\n```"]) send({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text } });
-    send({ type: "content_block_stop", index: 0 });
-    send({ type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 5 } });
-    send({ type: "message_stop" });
-    response.end();
+    streamText(response, ["```json\n{\"verdicts\":[{\"id\":\"c1\",", "\"reason\":\"Yes\",\"supported\":true}]}\n```"]);
   }, async (address) => {
-    try { assert.deepEqual(await createJudge(kieClient("k", address))([]), [{ id: "c1", reason: "Yes", supported: true }]); }
+    try { assert.deepEqual(await createJudge(kieClient("k", address))([claim("c1")]), [{ id: "c1", reason: "Yes", supported: true }]); }
     finally { delete process.env.ANTHROPIC_API_KEY; }
+  });
+});
+
+test("the second check works in small groups, and another model takes over only the group that fails", () => {
+  const asked: string[] = [];
+  return standIn((request, response) => {
+    const ids = (JSON.parse(request.body.messages[0].content) as { id: string }[]).map((c) => c.id);
+    asked.push(`${request.body.model} ${ids.length}`);
+    if (ids.includes("c20") && request.body.model === "claude-sonnet-5-6") return response.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ type: "error", error: { type: "api_error", message: "Internal error" } }));
+    streamText(response, [JSON.stringify({ verdicts: ids.map((id) => ({ id, reason: "Yes", supported: true })) })]);
+  }, async (address) => {
+    const claims = Array.from({ length: 40 }, (_, i) => claim(`c${i + 1}`));
+    const verdicts = await createJudge(kieClient("k", address))(claims);
+    assert.deepEqual(verdicts.map((v) => v.id), claims.map((c) => c.id));
+    assert.deepEqual(asked.sort(), ["claude-opus-5-6 15", "claude-sonnet-5-6 10", "claude-sonnet-5-6 15", "claude-sonnet-5-6 15"]);
   });
 });

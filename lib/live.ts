@@ -3,7 +3,7 @@ import { defaultCredentials } from "@anthropic-ai/sdk/lib/credentials/credential
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { MODELS, researchLeg, type AgentEvent, type Leg, type Model, type ResearchResult, type RunState } from "./agent.ts";
-import type { Judge } from "./meaning.ts";
+import type { Judge, JudgeItem, Verdict } from "./meaning.ts";
 import { KIE_PRICES, kieClient, kieSearch } from "./kie.ts";
 import { createReader, firecrawlRenderer } from "./reader.ts";
 import type { Store } from "./store.ts";
@@ -12,6 +12,9 @@ const HARD_STOP_MS = 280_000;
 /** Leaves most of the hosting limit for the longest single step, which is thinking about the guide and writing it. */
 const PAUSE_AFTER_MS = 60_000;
 export const JUDGE_MODEL = "claude-sonnet-5-6";
+/** Takes over a group of claims that the first one could not answer. */
+const BACKUP_JUDGE_MODEL = "claude-opus-5-6";
+const CLAIMS_PER_CHECK = 15;
 export const verdicts = z.object({
   verdicts: z.array(z.object({ id: z.string(), reason: z.string().describe("One short sentence"), supported: z.boolean() })),
 });
@@ -30,9 +33,9 @@ Plain rewording is fine. Judge only from the text given, not from what you know.
 
 /** The second reader. It uses a fresh conversation, so it does not see the first agent's reasoning. */
 export function createJudge(client: Anthropic, signal?: AbortSignal): Judge {
-  return async (items) => {
+  async function check(items: JudgeItem[], model: string): Promise<Verdict[]> {
     const stream = client.messages.stream({
-      model: JUDGE_MODEL,
+      model,
       max_tokens: 16_000,
       system: JUDGE_SYSTEM,
       messages: [{ role: "user", content: JSON.stringify(items) }],
@@ -47,6 +50,16 @@ export function createJudge(client: Anthropic, signal?: AbortSignal): Judge {
     }
     if (stopReason !== "end_turn") throw new Error(`The second check stopped early: ${stopReason}`);
     return verdicts.parse(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1))).verdicts;
+  }
+  // Small groups are faster, and one that fails does not take the rest with it.
+  return async (items) => {
+    const groups = Array.from({ length: Math.ceil(items.length / CLAIMS_PER_CHECK) }, (_, i) => items.slice(i * CLAIMS_PER_CHECK, (i + 1) * CLAIMS_PER_CHECK));
+    const verdictsOf = await Promise.all(groups.map((group) => check(group, JUDGE_MODEL).catch((error) => {
+      if (signal?.aborted) throw error;
+      console.error(`The second check failed for ${group.map((c) => c.id).join(", ")}, so another model tries it`, error);
+      return check(group, BACKUP_JUDGE_MODEL);
+    })));
+    return verdictsOf.flat();
   };
 }
 

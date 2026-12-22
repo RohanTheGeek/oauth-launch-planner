@@ -252,10 +252,3 @@ test("goes on without the earlier thinking when the service rejects its signatur
   assert.deepEqual(requests[2]!.messages[2], requests[1]!.messages[2]);
   await assert.rejects(attempt(2), /signature/);
 });
-test("tries the second check once more, so that a passing fault does not leave a warning on the guide", async () => {
-  let checks = 0;
-  const r = await run([reply("tool_use", [call("a", "read_page", { url: page.url })]), reply("tool_use", [call("b", "submit_guide", good)])],
-    { judge: async (items) => { if (++checks === 1) throw new Error("overloaded"); return items.map((i) => ({ id: i.id, supported: true, reason: "" })); } }).result;
-  assert.equal(r.meaningCheck, "passed");
-  assert.equal(checks, 2);
-});
