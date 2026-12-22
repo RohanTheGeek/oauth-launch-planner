@@ -21,14 +21,16 @@
   },
   "linear": {
     "on": "2026-12-22",
-    "summary": "An agent created a private test OAuth app in a new Linear workspace. The workspace's owner signed up and signed in.",
+    "summary": "An agent created a private test OAuth app in a new Linear workspace and connected that workspace to it. The workspace's owner signed up, signed in and approved the connection.",
     "saw": [
       "The app was created from one web form, under API in the workspace settings. No terms, payment or review step appeared.",
       "The form accepted an http://localhost redirect address. The icon, developer URL and description could be left blank.",
       "Next to the developer URL, the form said “Required for public applications.” The Public switch was off by default.",
       "The new app was marked “Private to this workspace”, and its client ID and secret were available at once.",
-      "The consent page named the app, the workspace and the one permission we asked for: “Read access to your workspace”."
+      "The consent page named the app, the workspace and the one permission we asked for: “Read access to your workspace”.",
+      "The connection worked with PKCE and without the client secret. Linear returned an access token that lasts 24 hours and a refresh token.",
+      "One read of the workspace succeeded, the refresh token gave a new pair, and Linear accepted the request to revoke the access at the end."
     ],
-    "notTried": ["Approving the connection and exchanging the code for a token.", "Making the app public, installing it in a second workspace, and the directory listing."]
+    "notTried": ["Making the app public, installing it in a second workspace, and the directory listing."]
   }
 }
