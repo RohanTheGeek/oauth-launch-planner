@@ -28,14 +28,14 @@ export function progress(events: AgentEvent[]): { steps: Step[]; now: string } {
   const finished = new Set(events.flatMap((e) => (e.type === "page_read" ? e.asked : e.type === "page_failed" ? e.url : [])));
   const opening = [...new Set(events.flatMap((e) => (e.type === "opening_page" ? e.url : [])))].filter((url) => !finished.has(url));
   const searches = count("searched");
-  const pages = count("page_read");
+  const pages = new Set(events.flatMap((e) => (e.type === "page_read" ? e.url : []))).size;
   const quotes = last("quotes_checked");
   const checked = last("guide_checked");
   const repairing = Boolean(events.find((e) => e.type === "guide_checked" && e.attempt === 1 && e.problems));
   const written = last("writing_guide")?.characters ?? 0;
 
   const at = repairing ? 4
-    : latest === "guide_checked" || latest === "quotes_checked" ? 3
+    : checked || latest === "quotes_checked" ? 3
     : latest === "checking_guide" ? 2
     : latest === "writing_guide" ? 1
     : 0;
@@ -47,11 +47,12 @@ export function progress(events: AgentEvent[]): { steps: Step[]; now: string } {
     ...(repairing ? [{ name: "Repair what failed, and check again", detail: "" }] : []),
   ].map((step, i): Step => ({ ...step, state: i < at ? "done" : i === at ? "now" : "todo" }));
 
+  // After the last check the model still says a closing word, which is not a new step.
   const now = opening.length > 0 ? `Opening ${opening.length === 1 ? opening[0] : plural(opening.length, "page")}`
     : latest === "writing_guide" ? `Writing the ${repairing ? "repaired " : ""}guide`
     : latest === "checking_guide" ? "Looking for each quote on its page"
     : latest === "quotes_checked" ? `A second model is comparing ${plural(quotes!.accepted, "claim")} with the pages`
-    : latest === "guide_checked" && !(repairing && checked?.attempt === 1) ? "Saving the guide"
+    : checked && (checked.attempt > 1 || !checked.problems) ? "Saving the guide"
     : repairing ? "Working out how to repair what failed"
     : pages > 0 ? "Deciding what to read or write next"
     : searches > 0 ? "Choosing which pages to open"

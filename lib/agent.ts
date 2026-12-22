@@ -133,7 +133,7 @@ Rules for claims:
 - Registering an app, letting other accounts install it, and being listed in a marketplace are different things. Keep them apart.
 
 The guide has three routes, one for each group that may need to connect:
-- my_team: only people in the developer's own company or workspace
+- my_team: only the developer, or people in their own company or workspace. If someone with a personal account needs another way than a company does, say so
 - few_customers: a handful of outside accounts, such as pilot customers
 - anyone: any customer, without asking the provider each time
 Write each route in full, even when two are the same. Stages run from creating the app to the first real connection. Mark a stage optional only when no app needs it to connect the group, such as a listing that is not required, together with any wait that belongs to it. A stage that only some apps need, such as a security assessment for certain permissions, is not optional. Put the condition in onlyIf, so that its time is shown as an extra for those apps. Leave onlyIf null on every step that all apps need.
@@ -235,7 +235,7 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
     const { app: name, provider, officialDomains, otherMeanings } = parsed.data;
     const guide: FinishedGuide = {
       app: name, provider, officialDomains, otherMeanings, ...checked, meaningCheck,
-      checkedAt: new Date().toISOString(), sources: pages.map(({ url, title, readAt }) => ({ url, title, readAt })),
+      checkedAt: new Date().toISOString(), sources: [...new Map(pages.map(({ url, title, readAt }) => [url, { url, title, readAt }])).values()],
     };
     if (checked.problems.length > 0 && submissions === 1) {
       firstDraft = guide;

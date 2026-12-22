@@ -278,19 +278,22 @@
   "routes": {
     "my_team": {
       "approval": "none",
-      "headline": "No verification if everyone is in your Google Workspace organization and you mark the app Internal.",
+      "headline": "No verification if everyone is in your Google Workspace organization and you mark the app Internal. With a personal Google account, an app for only you or a few people you know is also exempt, but it shows a warning screen.",
       "claimIds": [
-        "c7"
+        "c7",
+        "c28"
       ],
       "stages": [
         {
-          "title": "Create the project in your organization",
+          "title": "Create the project and pick who can use it",
           "holder": "you",
-          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. Then create the project and set the user type to Internal. If you cannot see that option, the project is outside your organization.",
+          "detail": "Turn on 2-step verification for your Google account first, because Google's console stays closed without it. In a Workspace organization, create the project there and set the user type to Internal. A personal account has no organization, so list yourself as a test user instead. Access then ends every seven days.",
           "claimIds": [
             "c29",
             "c6",
-            "c7"
+            "c7",
+            "c8",
+            "c9"
           ],
           "optional": false,
           "onlyIf": null,

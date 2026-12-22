@@ -2,7 +2,12 @@ import type { Holder, Route } from "./guide.ts";
 import type { Level, Outlook } from "./outlook.ts";
 import type { Audience } from "./questions.ts";
 
-export const AUDIENCE_NAME: Record<Audience, string> = { my_team: "My team", few_customers: "A few customers", anyone: "Anyone" };
+export const AUDIENCE_NAME: Record<Audience, string> = { my_team: "Just me or my team", few_customers: "A few customers", anyone: "Anyone" };
+export const AUDIENCE_NOTE: Record<Audience, string> = {
+  my_team: "You, or people in your own company",
+  few_customers: "A handful of outside accounts, such as a pilot",
+  anyone: "Any customer, without asking first",
+};
 export const APPROVAL_NAME: Record<Route["approval"], string> = { none: "No approval", needed: "Approval needed", unknown: "Not confirmed" };
 export const HOLDER_NAME: Record<Holder, (provider: string) => string> = {
   agent: () => "Your coding agent can do this",

@@ -67,6 +67,7 @@ Live research runs with the real model and a test of the second check are in [ev
 | Command | What it does |
 |---|---|
 | `npm test` | Runs the tests. No key needed. |
+| `npm run dev:my-claude` | Runs the site on your own computer with live research through your own Claude Code sign-in, so no key is needed. It works only in development mode and never in a hosted copy. |
 | `npm run research -- "Linear"` | Runs live research in the terminal. |
 | `npm run my-claude -- research "Linear"` | Runs the same research through Claude Code on your own computer, with your own sign-in. For your own testing only. Set `CHROMIUM_PATH` to read pages that need a browser. |
 | `npm run my-claude -- judge evals/judge-items.json` | Tests the second check on 18 claims, four of them wrong on purpose. |

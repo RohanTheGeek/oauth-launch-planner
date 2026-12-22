@@ -6,8 +6,10 @@ import type { StreamLine } from "../app/api/research/route.ts";
 import type { AgentEvent } from "../lib/agent.ts";
 import { describeEvent, progress } from "../lib/events.ts";
 import { findInLibrary } from "../lib/find.ts";
+import { suggest } from "../lib/suggest.ts";
 import { AUDIENCES, type Audience } from "../lib/questions.ts";
-import { AUDIENCE_NAME } from "../lib/words.ts";
+import { AUDIENCE_NAME, AUDIENCE_NOTE } from "../lib/words.ts";
+import { ChoiceButton, SuggestField } from "./menu.tsx";
 
 type Entry = { slug: string; app: string; aliases: string[] };
 /** A clock that moves while the visitor waits, also when no event arrives. */
@@ -93,16 +95,19 @@ export function Ask({ library, live }: { library: Entry[]; live: boolean }) {
 
   const shown = events.flatMap((e) => { const text = describeEvent(e); return text ? [{ atMs: e.atMs, text }] : []; });
   const { steps, now } = progress(events);
+  const choices = suggest(app, library, live).map((s) => ({ key: s.app, label: s.app, note: s.ready ? "Ready guide" : "Researched live" }));
+  const typed = app.trim();
+  const footer = typed.length < 2 || choices.some((c) => c.label.toLowerCase() === typed.toLowerCase()) || findInLibrary(typed, library).exact ? undefined
+    : live ? `Press Enter to use “${typed}”` : `There is no ready guide for “${typed}”`;
   return (
     <section className="ask">
       <form onSubmit={submit}>
         <h1>
           <label htmlFor="app">I want to connect my product to</label>{" "}
-          <input id="app" value={app} onChange={(e) => setApp(e.target.value)} placeholder="Linear" required minLength={2} maxLength={100} autoComplete="off" readOnly={running} />{" "}
+          <SuggestField id="app" value={app} onChange={setApp} choices={choices} footer={footer} busy={running} placeholder="Linear" />{" "}
           <label htmlFor="audience">for</label>{" "}
-          <select id="audience" value={audience} onChange={(e) => setAudience(e.target.value as Audience)} disabled={running}>
-            {AUDIENCES.map((a) => <option key={a} value={a}>{AUDIENCE_NAME[a].toLowerCase()}</option>)}
-          </select>
+          <ChoiceButton id="audience" label="Who needs to connect" value={audience} onChange={(a) => setAudience(a as Audience)} busy={running}
+            choices={AUDIENCES.map((a) => ({ key: a, label: AUDIENCE_NAME[a], note: AUDIENCE_NOTE[a] }))} />
         </h1>
         <button ref={button} type="submit" aria-disabled={running}>{running ? "Researching" : "Plan the launch"}</button>
         <p className="ask-note">Enter a name or a website. {live ? "If the app is not in the library, an agent reads the provider’s public pages now, which can take up to five minutes. It does not sign in anywhere or register an app for you." : "Live research is off here, so only the apps below have a guide."}</p>

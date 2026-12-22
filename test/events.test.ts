@@ -27,6 +27,12 @@ test("shows a repair as a step of its own, only when there is one", () => {
   assert.deepEqual(now([...read, ...draft, checked(["bad quote"])]), [4, "Working out how to repair what failed"]);
   assert.deepEqual(now([...read, ...draft, checked(["bad quote"]), draft[0]!]), [4, "Writing the repaired guide"]);
 });
+test("a closing word from the model after the last check is not another repair", () => {
+  const checked = (attempt: number, problems?: string[]): NewEvent => ({ type: "guide_checked", accepted: 9, rejected: 0, attempt, meaningCheck: "passed", ...(problems && { problems }) });
+  assert.deepEqual(now([...read, ...draft, checked(1, ["bad quote"]), ...draft, checked(2), { type: "model_working" }]), [4, "Saving the guide"]);
+  assert.deepEqual(now([...read, ...draft, checked(1), { type: "model_working" }]), [3, "Saving the guide"]);
+});
+test("a page opened twice counts once", () => assert.equal(progress(at([...read, ...read])).steps[0]!.detail, "2 searches, 1 page read"));
 test("logs only finished things, and keeps passing events out of the saved record", () => {
   assert.deepEqual(at(read).map(describeEvent).filter(Boolean), ["Searched for “acme oauth”", "Read OAuth (docs.acme.com)"]);
   const heard: string[] = [];
