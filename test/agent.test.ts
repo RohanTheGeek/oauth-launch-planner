@@ -172,3 +172,19 @@ test("says nothing could be confirmed when the model stops after an empty draft 
   // A run that breaks off for another reason keeps its own error.
   await assert.rejects(run(upToRefusal()).result, /script ran out/);
 });
+
+test("runs its own searches when the model service has none, and stops at the limit", async () => {
+  const asked: string[] = [];
+  const search = async (query: string) => { asked.push(query); if (query === "broken") throw new Error("down"); return { results: [{ title: "OAuth", url: page.url, about: "" }], usd: 0.02 }; };
+  const { result, requests, events } = run([
+    reply("tool_use", [call("a", "web_search", { query: "acme oauth" }), call("b", "web_search", { query: "broken" }), call("c", "web_search", { query: "one too many" })]),
+    reply("tool_use", [call("d", "read_page", { url: page.url })]),
+    reply("tool_use", [call("e", "submit_guide", good)]),
+  ].map((r) => ({ ...r, usage: { ...usage, server_tool_use: null } }) as ModelReply), { search, maxSearches: 2 });
+  const r = await result;
+  assert.deepEqual(asked, ["acme oauth", "broken"]);
+  assert.equal(r.usage.searches, 2);
+  assert.deepEqual(lastBlocks(requests[1]!).filter((b) => b.type === "tool_result").map((b) => b.is_error ?? false), [false, true, true]);
+  assert.deepEqual(events.filter((e) => e.type === "searching" || e.type === "searched").map((e) => e.type), ["searching", "searching", "searched", "searched"]);
+  assert.ok(!("fallbacks" in requests[0]!) && requests[0]!.tools!.every((t) => !("type" in t) || !t.type?.startsWith("web_search")));
+});

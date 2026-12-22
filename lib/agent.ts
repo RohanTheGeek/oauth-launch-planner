@@ -12,6 +12,7 @@ export type ModelReply = Anthropic.Beta.BetaMessage;
 export type AgentEvent = { atMs: number } & (
   | { type: "model_replied"; stopReason: string | null; servedBy: string }
   | { type: "searched"; query: string }
+  | { type: "searching"; query: string }
   | { type: "opening_page"; url: string }
   | { type: "page_read"; /** The address the model asked for. */ asked: string; url: string; title: string; via: Page["via"]; characters: number }
   | { type: "page_failed"; url: string; reason: string }
@@ -26,7 +27,7 @@ export type AgentEvent = { atMs: number } & (
 export type NewEvent = AgentEvent extends infer E ? (E extends AgentEvent ? Omit<E, "atMs"> : never) : never;
 
 /** Events that say what is going on right now. They are shown live and not kept with the guide. */
-const PASSING = new Set<AgentEvent["type"]>(["model_working", "opening_page", "writing_guide"]);
+const PASSING = new Set<AgentEvent["type"]>(["model_working", "searching", "opening_page", "writing_guide"]);
 
 /** Stamps each event, keeps the ones that belong in the record, and passes all of them on. */
 export function eventLog(startedAt: number, now: () => number, onEvent?: (event: AgentEvent) => void) {
@@ -86,8 +87,14 @@ export type ResearchResult = VerifiedGuide & {
   model: string; servedBy: string[]; events: AgentEvent[]; usage: Usage; durationMs: number;
 };
 
+/** A search the site runs itself, for a model service that has no web search of its own. */
+export type Search = (query: string) => Promise<{ results: { title: string; url: string; about: string }[]; usd: number }>;
+
 export type ResearchOptions = {
   model: Model;
+  /** Leave it out to use the web search that Anthropic runs. */
+  search?: Search;
+  prices?: Prices;
   /** Passes on the raw stream when it has one, so that progress can be shown before the reply is complete. */
   send: (request: ModelRequest, onStream: (event: Anthropic.Beta.BetaRawMessageStreamEvent) => void) => Promise<ModelReply>;
   readPage: (url: string) => Promise<Page>;
@@ -110,6 +117,7 @@ const PRICES = {
 };
 const USD_PER_SEARCH = 0.01;
 export type Model = keyof typeof PRICES;
+export type Prices = Record<Model, { input: number; cacheWrite: number; cacheRead: number; output: number }>;
 export const MODELS = Object.keys(PRICES) as Model[];
 
 export const SYSTEM = `You research how a developer sets up an OAuth app with a provider and gets it approved. Your guide is used to plan real launches, so a wrong answer costs more than a missing one.
@@ -158,6 +166,7 @@ export const readPageInput = z.object({ url: z.string().describe("Full https add
 
 export const TOOL_TEXT = {
   read_page: "Opens one public web page and returns its text and links. Quotes in your guide must come from pages opened with this tool.",
+  web_search: "Searches the web and returns page titles and addresses. They only help you choose pages. They are not evidence.",
   submit_guide: "Submits the finished guide. Every quote is checked against the pages you opened, and a second reader checks that each claim says what its quote means. If any check fails you get one chance to repair the guide by submitting it again in full.",
 };
 export const LIMIT_REACHED = "The time or search limit is reached. Submit the guide now with what you have. List anything missing in notFound.";
@@ -165,9 +174,11 @@ export const LIMIT_REACHED = "The time or search limit is reached. Submit the gu
 // The API applies this limit to each request, not to the whole run.
 const SEARCHES_PER_REQUEST = 4;
 
-const TOOLS: ModelRequest["tools"] = [
-  // "direct" keeps each search as its own visible step instead of running inside generated code.
-  { type: "web_search_20260318", name: "web_search", max_uses: SEARCHES_PER_REQUEST, allowed_callers: ["direct"] },
+const searchInput = z.object({ query: z.string() });
+// "direct" keeps each search as its own visible step instead of running inside generated code.
+const HOSTED_SEARCH = { type: "web_search_20260318", name: "web_search", max_uses: SEARCHES_PER_REQUEST, allowed_callers: ["direct"] } satisfies Anthropic.Beta.BetaToolUnion;
+const OWN_SEARCH = { name: "web_search", description: TOOL_TEXT.web_search, input_schema: jsonSchema(searchInput), strict: true } satisfies Anthropic.Beta.BetaToolUnion;
+const TOOLS: Anthropic.Beta.BetaToolUnion[] = [
   { name: "read_page", description: TOOL_TEXT.read_page, input_schema: jsonSchema(readPageInput), strict: true },
   { name: "submit_guide", description: TOOL_TEXT.submit_guide, input_schema: jsonSchema(guideDraft), strict: true },
 ];
@@ -254,7 +265,7 @@ export function createWorkbench({ readPage, judge, emit, maxPages }: {
 }
 
 export async function research(app: string, options: ResearchOptions): Promise<ResearchResult> {
-  const { model, send, readPage, judge, onEvent, effort = "medium", maxPages = 12, maxSearches = 8, maxTurns = 16, wrapUpMs = 150_000, now = Date.now } = options;
+  const { model, search, prices = PRICES, send, readPage, judge, onEvent, effort = "medium", maxPages = 12, maxSearches = 8, maxTurns = 16, wrapUpMs = 150_000, now = Date.now } = options;
   const startedAt = now();
   const { events, emit } = eventLog(startedAt, now, onEvent);
   const announced = new Set<string>();
@@ -298,19 +309,38 @@ export async function research(app: string, options: ResearchOptions): Promise<R
         continue;
       }
       servedBy.add(reply.model);
-      addUsage(usage, reply, model);
+      addUsage(usage, reply, prices[model]);
       emit({ type: "model_replied", stopReason: reply.stop_reason, servedBy: reply.model });
       if (resent || reply.stop_reason !== "schema_enforcement_failed") return reply;
+    }
+  }
+
+  async function runSearch(input: unknown): Promise<Outcome> {
+    const parsed = searchInput.safeParse(input);
+    if (!parsed.success) return { text: z.prettifyError(parsed.error), isError: true };
+    if (!search || usage.searches >= maxSearches) return { text: `Search limit of ${maxSearches} reached.`, isError: true };
+    const { query } = parsed.data;
+    usage.searches++;
+    emit({ type: "searching", query });
+    try {
+      const { results, usd } = await search(query);
+      usage.estimatedUsd += usd;
+      return { text: JSON.stringify(results) };
+    } catch (error) {
+      console.error("A search failed", error);
+      return { text: "This search failed. Try other words, or open an address you already have.", isError: true };
+    } finally {
+      emit({ type: "searched", query });
     }
   }
 
   async function work(): Promise<FinishedGuide> {
     for (let turn = 0; turn < maxTurns; turn++) {
       const reply = await ask({
-        model, max_tokens: 32_000, system: SYSTEM, tools: TOOLS, messages,
+        model, max_tokens: 32_000, system: SYSTEM, tools: [search ? OWN_SEARCH : HOSTED_SEARCH, ...TOOLS], messages,
         output_config: { effort }, cache_control: { type: "ephemeral" },
-        // If a safety filter declines the request, the API retries it on Anthropic's default fallback model.
-        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        // If a safety filter declines the request, Anthropic's API retries it on its default fallback model. Resellers may not know this setting.
+        ...(!search && { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
         ...(container && { container }),
       });
       container = reply.container?.id ?? container;
@@ -334,8 +364,9 @@ export async function research(app: string, options: ResearchOptions): Promise<R
       const calls = reply.content.filter((b) => b.type === "tool_use");
       // Reads come first, so a guide submitted in the same reply is checked against them.
       const outcomes = new Map<string, Outcome>();
-      await Promise.all(calls.filter((c) => c.name === "read_page").map(async (c) => outcomes.set(c.id, await runRead(c.input))));
-      for (const c of calls.filter((c) => c.name !== "read_page")) {
+      const lookups: Record<string, (input: unknown) => Promise<Outcome>> = { read_page: runRead, web_search: runSearch };
+      await Promise.all(calls.map(async (c) => { const look = lookups[c.name]; if (look) outcomes.set(c.id, await look(c.input)); }));
+      for (const c of calls.filter((c) => !lookups[c.name])) {
         outcomes.set(c.id, c.name === "submit_guide" ? await runSubmit(c.input) : { text: `Unknown tool ${c.name}`, isError: true });
       }
       const finished = [...outcomes.values()].find((o) => o.finished)?.finished;
@@ -352,13 +383,12 @@ export async function research(app: string, options: ResearchOptions): Promise<R
   }
 }
 
-function addUsage(total: Usage, reply: ModelReply, model: Model): void {
+function addUsage(total: Usage, reply: ModelReply, price: Prices[Model]): void {
   const u = reply.usage;
   const added = {
     inputTokens: u.input_tokens, cacheWriteTokens: u.cache_creation_input_tokens ?? 0, cacheReadTokens: u.cache_read_input_tokens ?? 0,
     outputTokens: u.output_tokens, searches: u.server_tool_use?.web_search_requests ?? 0,
   };
   for (const key of Object.keys(added) as (keyof typeof added)[]) total[key] += added[key];
-  const price = PRICES[model];
   total.estimatedUsd += (added.inputTokens * price.input + added.cacheWriteTokens * price.cacheWrite + added.cacheReadTokens * price.cacheRead + added.outputTokens * price.output) / 1e6 + added.searches * USD_PER_SEARCH;
 }

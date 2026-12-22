@@ -12,6 +12,7 @@ const now = (events: NewEvent[]) => { const p = progress(at(events)); return [p.
 
 test("follows a run from its first search to the second check", () => {
   assert.deepEqual(now([]), [0, "Working out which product you mean"]);
+  assert.deepEqual(now([{ type: "searching", query: "acme oauth" }]), [0, "Searching for “acme oauth”"]);
   assert.deepEqual(now(read.slice(0, 2)), [0, "Choosing which pages to open"]);
   assert.deepEqual(now(read.slice(0, 3)), [0, `Opening ${url}`]);
   assert.deepEqual(now(read), [0, "Deciding what to read or write next"]);

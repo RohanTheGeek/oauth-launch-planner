@@ -16,7 +16,7 @@ Needs Node 22.9 or later.
 
 ```bash
 npm install
-cp .env.example .env.local   # add ANTHROPIC_API_KEY
+cp .env.example .env.local   # add ANTHROPIC_API_KEY or KIE_API_KEY
 npm run dev
 ```
 
@@ -41,7 +41,8 @@ The progress list shows only things that have happened. Nothing in it is timed o
 - **A website can match the library.** An exact name or site opens the guide. Another page or subdomain, such as `developers.notion.com`, offers it before starting a paid run.
 - **Page text is treated as data.** The reader refuses private addresses, and stops when a site refuses it.
 - **Spending is limited.** 3 live runs per visitor and 15 per day by default, and each run stops within 5 minutes. A dropped connection or a reply in a broken format is sent again once.
-- **Fallback model.** If a safety filter declines a request, the API retries it on Anthropic's default fallback model. The guide data records which model answered.
+- **Fallback model.** If a safety filter declines a request, the API retries it on Anthropic's default fallback model. The guide data records which model answered. This works only with Anthropic's own API.
+- **Two ways to reach the models.** With `ANTHROPIC_API_KEY`, Anthropic also runs the web searches. With `KIE_API_KEY`, the same Claude models come from kie.ai, a reseller, and a GPT model on the same key does the searching (`lib/kie.ts`). In both cases a quote counts only if it is on a page that the site opened itself.
 
 ## Where the library guides come from
 

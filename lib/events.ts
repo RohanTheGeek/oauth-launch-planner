@@ -14,7 +14,7 @@ export function describeEvent(e: AgentEvent): string | null {
     case "guide_checked": return e.meaningCheck === "failed"
       ? "The second check could not run. The guide will say so"
       : `A second model compared the claims with their pages. ${plural(e.accepted, "claim")} kept, ${e.rejected} dropped in all${e.problems && e.attempt === 1 ? `. Sent ${plural(e.problems.length, "problem")} back for repair` : ""}`;
-    case "model_replied": case "model_working": case "opening_page": case "writing_guide": return null;
+    case "model_replied": case "model_working": case "searching": case "opening_page": case "writing_guide": return null;
   }
 }
 
@@ -48,7 +48,9 @@ export function progress(events: AgentEvent[]): { steps: Step[]; now: string } {
   ].map((step, i): Step => ({ ...step, state: i < at ? "done" : i === at ? "now" : "todo" }));
 
   // After the last check the model still says a closing word, which is not a new step.
-  const now = opening.length > 0 ? `Opening ${opening.length === 1 ? opening[0] : plural(opening.length, "page")}`
+  const asking = events.findLast((e) => e.type === "searching" || e.type === "searched");
+  const now = asking?.type === "searching" ? `Searching for “${asking.query}”`
+    : opening.length > 0 ? `Opening ${opening.length === 1 ? opening[0] : plural(opening.length, "page")}`
     : latest === "writing_guide" ? `Writing the ${repairing ? "repaired " : ""}guide`
     : latest === "checking_guide" ? "Looking for each quote on its page"
     : latest === "quotes_checked" ? `A second model is comparing ${plural(quotes!.accepted, "claim")} with the pages`
