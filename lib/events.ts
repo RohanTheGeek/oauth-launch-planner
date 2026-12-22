@@ -13,7 +13,7 @@ export function describeEvent(e: AgentEvent): string | null {
     case "quotes_checked": return `Looked for every quote on its page: ${plural(e.accepted, "claim")} passed, ${e.rejected} did not`;
     case "guide_checked": return e.meaningCheck === "failed"
       ? "The second check could not run. The guide will say so"
-      : `A second model compared the claims with their pages. ${plural(e.accepted, "claim")} kept, ${e.rejected} dropped in all${e.problems && e.attempt === 1 ? `. Sent ${plural(e.problems.length, "problem")} back for repair` : ""}`;
+      : `A second reader compared the claims with their pages. ${plural(e.accepted, "claim")} kept, ${e.rejected} dropped in all${e.problems && e.attempt === 1 ? `. Sent ${plural(e.problems.length, "problem")} back for repair` : ""}`;
     case "model_replied": case "model_working": case "searching": case "opening_page": case "writing_guide": return null;
   }
 }
@@ -43,7 +43,7 @@ export function progress(events: AgentEvent[]): { steps: Step[]; now: string } {
     { name: "Find and read the provider’s pages", detail: searches + pages > 0 ? `${plural(searches, "search", "searches")}, ${plural(pages, "page")} read` : "" },
     { name: "Write the guide", detail: written > 0 ? `${written.toLocaleString("en")} characters` : "" },
     { name: "Find every quote on its page", detail: quotes ? `${quotes.accepted} of ${quotes.accepted + quotes.rejected} passed` : "" },
-    { name: "Have a second model check the meaning", detail: checked ? (checked.meaningCheck === "failed" ? "could not run" : `${plural(checked.accepted, "claim")} kept`) : "" },
+    { name: "Have a second reader check the meaning", detail: checked ? (checked.meaningCheck === "failed" ? "could not run" : `${plural(checked.accepted, "claim")} kept`) : "" },
     ...(repairing ? [{ name: "Repair what failed, and check again", detail: "" }] : []),
   ].map((step, i): Step => ({ ...step, state: i < at ? "done" : i === at ? "now" : "todo" }));
 
@@ -53,7 +53,7 @@ export function progress(events: AgentEvent[]): { steps: Step[]; now: string } {
     : opening.length > 0 ? `Opening ${opening.length === 1 ? opening[0] : plural(opening.length, "page")}`
     : latest === "writing_guide" ? `Writing the ${repairing ? "repaired " : ""}guide`
     : latest === "checking_guide" ? "Looking for each quote on its page"
-    : latest === "quotes_checked" ? `A second model is comparing ${plural(quotes!.accepted, "claim")} with the pages`
+    : latest === "quotes_checked" ? `A second reader is comparing ${plural(quotes!.accepted, "claim")} with the pages`
     : checked && (checked.attempt > 1 || !checked.problems) ? "Saving the guide"
     : repairing ? "Working out how to repair what failed"
     : pages > 0 ? "Deciding what to read or write next"

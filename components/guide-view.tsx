@@ -200,7 +200,7 @@ export function GuideView({ guide, composio }: { guide: Guide; composio?: Compos
           {!guide.run
             ? "The second check, for claims that misread their quote, was not run on it."
             : guide.run.meaningCheck === "passed"
-              ? "A second model then checked that each claim says what its quote means."
+              ? "A second reader, an AI that could not see the first one’s reasoning, then checked that each claim says what its quote means."
               : "The second check, for claims that misread their quote, could not run."}{" "}
           How hard it is comes from a fixed rule: whether approval is needed, how often you wait, and your estimated time. Optional steps are left out.{" "}
           {guide.attempt ? "Only the steps listed under “What happened when we tried it” were tried in a real account." : "Nobody has tried these steps in a real account."} Providers change their rules, so confirm anything that affects a launch date.
